@@ -19,8 +19,9 @@ const data = [
   ['threads', {id: 't2', a: 'g', b: 'n1', color: 'azul', slack: .5, labels: [{id: 'x', v: 'seguir acá', lp: .5}], updated: now}],
 ];
 (async () => {
-  const b = await chromium.launch({args: ['--disable-features=LocalNetworkAccessChecks']}), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async n => { await p.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
+  const b = await chromium.launch({args: ['--disable-features=LocalNetworkAccessChecks']}), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async (n, q = p) => { await q.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
   await p.goto('http://localhost:8133/'); await p.locator('.ghf').waitFor(); await p.keyboard.press('Escape');
+  { const c = await b.newContext({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), q = await c.newPage(); await q.goto('http://localhost:8133/'); await q.locator('.ghf').waitFor(); await q.keyboard.press('Escape'); await q.locator('[data-e=demo]').click(); await q.waitForTimeout(800); await q.click('#vFree'); await q.mouse.move(700, 845); await q.addStyleTag({content: '#toast,.toast{display:none!important}'}); await q.waitForTimeout(2500); await snap('captura', q); await c.close(); }
   await p.evaluate(async d => { const db = await claude.use('db'); for (const [k, o] of d) await db.doc(`data/users/yo/${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, data);
   const view = async v => { await p.click('#v' + v); await p.mouse.move(700, 845); await p.waitForTimeout(2500); };
   await p.reload(); await p.waitForTimeout(1200); await view('Free'); await snap('cordel'); await view('Map'); await snap('mapa'); await view('Grid');
