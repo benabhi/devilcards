@@ -765,8 +765,7 @@ mark.hl{color:inherit;padding:0 .14em;margin:0 -.1em;border-radius:.25em .1em .3
 
 /* notas en los resaltados */
 mark.hl.noted{cursor:help}
-mark.hl.noted{position:relative}
-mark.hl.noted::after{content:"*";position:absolute;right:-.28em;top:-.18em;font:700 .8em/1 'Caveat',cursive;color:#b2261b;pointer-events:none}
+mark.hl.noted::after{content:"*";position:absolute;/* sin left ni top: queda donde termina el texto, también si ocupa varios renglones */margin:-.1em 0 0 -.5em;font:700 .8em/1 'Caveat',cursive;color:#b2261b;pointer-events:none}
 #taHl mark.hl.noted::after{color:#b2261b}
 .slip{position:fixed;z-index:300;max-width:260px;padding:10px 14px 9px;font:20px/1.15 'Caveat',cursive;color:#1f2b63;pointer-events:none;
  background:linear-gradient(#0000 0 26px,#9db6d855 26px 27px,#0000 27px) 0 2px/100% 23px,#fbf8ef;
