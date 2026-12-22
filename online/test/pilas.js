@@ -73,7 +73,7 @@ async function dedo(b) {
     'apoyar sin mover abre el menú': async () => { const [x, y] = await mid('.pile[data-pile=pe]'); await t('touchStart', x, y); await w(700); await t('touchEnd'); await w(300); await shot('p-dedo-menu'); await ctx('Poner en una pila'); await ctx('Libro'); assert.strictEqual((await pile('pe')).up, 'pa'); },
     'camino angosto': async () => { await go('pc'); assert.strictEqual(await way(), 'Tablero>…>Personajes>Elfos'); await shot('p-dedo-camino'); const o = await p.evaluate(() => document.documentElement.scrollWidth); assert(o <= 390, 'ancho ' + o); await p.locator('#cMore').tap(); await ctx('Libro'); assert.strictEqual(await way(), 'Tablero>Libro'); await shot('p-dedo-pila'); },
     'en lista': async () => { await view('List'); await shot('p-dedo-lista'); await drag('.card[data-id=b]', '.pile[data-pile=pd]', 650); assert.strictEqual((await card('b')).stack, 'pd'); },
-    'en el corcho, con el dedo': async () => { await go(''); await view('Free'); await shot('p-dedo-corcho'); const q = '.bi[data-id=px]'; await drag(q, '.bi[data-id=pa]', 30); assert.strictEqual((await pile('px')).up, 'pa'); }
+    'en el corcho, con el dedo': async () => { await go(''); await view('Free'); await shot('p-dedo-corcho'); for (let i = 0; i < 3; i++) { await p.locator('#zout').tap(); await p.waitForTimeout(250); } const q = '.bi[data-id=px]'; await drag(q, '.bi[data-id=pa]', 12); assert.strictEqual((await pile('px')).up, 'pa'); }
   });
 }
 (async () => { const b = await chromium.launch(), only = process.argv[3]; await Promise.all([vistas, corcho, dedo].filter(f => !only || f.name === only).map(f => f(b))); if (errs.length) { bad++; console.log('errores de la página', errs); } await b.close(); s.close(); process.exit(bad ? 1 : 0); })();
