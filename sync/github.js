@@ -94,7 +94,7 @@ function merge(key, w, r, b){
 /* las dos versiones cambiaron el texto: gana la más nueva y la otra queda en "Versiones anteriores" */
 function keepLoser(key, w, r, won, touched){
   if (kindOf(key) !== 'cards') return; const lost = won === w ? r : w; if (!lost.text?.trim() || lost.text === won.text) return;
-  const hk = 'history:' + idOf(key), h = W.get(hk) || {id:idOf(key), v:[]}; if (h.v.some(e => e.text === lost.text)) return;
+  const hk = 'history:' + idOf(key), h = (touched.has(hk) ? touched.get(hk) : W.get(hk)) || {id:idOf(key), v:[]}; if (h.v.some(e => e.text === lost.text)) return;
   touched.set(hk, {...h, v:[...h.v, {t:+lost.updated || Date.now(), text:lost.text, ...(lost.marks?.length ? {marks:lost.marks} : {})}].sort((x, y) => x.t - y.t), updated:Date.now()});
 }
 async function pull(){
@@ -111,7 +111,8 @@ async function pull(){
   await Promise.all(Array.from({length:6}, async () => { while (i < list.length){ const p = list[i++]; for (const [k, o] of parse(p, await repo(`/git/blobs/${now[p]}`, {raw:true}))) { const q = R.get(k); if (!q || (+q.updated || 0) <= (+o.updated || 0)) R.set(k, o); } } }));
   const keys = new Set(R.keys()); for (const [k, o] of B) if (changed.has(pathOf(k, o))) keys.add(k);
   const kinds = new Set(), touched = new Map(), base = [];
-  for (const k of keys){
+  /* el historial va primero: si no, al combinarlo se pisaría el texto que keepLoser acaba de guardar */
+  for (const k of [...keys].sort((x, y) => (kindOf(y) === 'history') - (kindOf(x) === 'history'))){
     const r = R.get(k), b = B.get(k), w = W.get(k); if (same(r, b)) continue;
     let v = w;
     if (same(w, b)) v = r; else if (!same(w, r) && r) v = w ? merge(k, w, r, b) : r; // borrada en un lado y editada en el otro: se conserva

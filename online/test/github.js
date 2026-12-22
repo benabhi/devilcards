@@ -30,7 +30,7 @@ module.exports = function (port) {
       if (p === '/git/ref/heads/main') { const e = `"${r.head}"`; return q.headers['if-none-match'] === e ? out(304) : out(200, {object: {sha: r.head}}, {ETag: e}); }
       if ((x = /^\/git\/commits\/(\w+)$/.exec(p))) return out(200, {tree: {sha: r.commits.get(x[1]).tree}});
       if ((x = /^\/git\/trees\/(\w+)$/.exec(p))) return out(200, {tree: Object.entries(r.trees.get(x[1])).map(([path, s]) => ({path, type: 'blob', sha: s}))});
-      if ((x = /^\/git\/blobs\/(\w+)$/.exec(p))) return raw ? out(200, r.blobs.get(x[1])) : out(500);
+      if ((x = /^\/git\/blobs\/(\w+)$/.exec(p))) { const c = r.blobs.get(x[1]); return raw ? setTimeout(() => out(200, c), G.slow?.(c.toString()) ? 500 : 0) : out(500); }
       if (p === '/git/blobs') { const c = Buffer.from(b.content, 'base64'), s = sha('blob', c); r.blobs.set(s, c); return out(201, {sha: s}); }
       if (p === '/git/trees') { const t = {...r.trees.get(b.base_tree)}; for (const f of b.tree) { if (f.sha === null) { if (!t[f.path]) return out(422, {message: 'GitRPC::BadObjectState'}); delete t[f.path]; } else if (f.content !== undefined) { const c = Buffer.from(f.content), s = sha('blob', c); r.blobs.set(s, c); t[f.path] = s; } else { if (!r.blobs.has(f.sha)) return out(422, {message: 'bad sha'}); t[f.path] = f.sha; } } const s = sha('tree', Buffer.from(JSON.stringify(t))); r.trees.set(s, t); return out(201, {sha: s}); }
       if (p === '/git/commits') { const s = sha('commit', Buffer.from(b.tree + b.parents + b.message + Math.random())); r.commits.set(s, {tree: b.tree, parent: b.parents[0], message: b.message}); if (G.race) { const f = G.race; G.race = null; f(); } return out(201, {sha: s}); }

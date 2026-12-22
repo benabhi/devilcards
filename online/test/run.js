@@ -49,6 +49,14 @@ test('conflicto: gana lo último y lo otro queda en versiones anteriores', async
   G.down = false; await until(() => lines().find(c => c.id === 'c1')?.text.includes('de B') && lines().some(c => c.id === 'solo-a'), 'combinado', 60000);
   const hist = () => Object.keys(G.files(G.repos[R])).filter(f => f.startsWith('datos/historial/')).flatMap(lines); await until(() => hist().some(h => h.id === 'c1' && h.v.some(e => e.text.includes('de A'))), 'historial', 30000); await okState(A); await okState(B);
 });
+test('conflicto con el historial llegando último: no se pierde ningún texto', async () => {
+  const r = G.repos[R], fs = G.files(r), hp = Object.keys(fs).find(f => f.startsWith('datos/historial/') && lines(f).some(h => h.id === 'c1')); assert(hp);
+  G.down = true; await put(A, 'c1', 'Eru\nperdedora local', {updated: Date.now() - 5000}); await until(async () => /por subir|conexión/i.test(await status(A)), 'pendiente en A');
+  const jl = l => l.map(o => JSON.stringify(o)).join('\n') + '\n', t = Date.now() + 5000;
+  G.commit(r, {'datos/main/fichas.jsonl': jl(lines().map(o => o.id === 'c1' ? {...o, text: 'Eru\nganadora remota', updated: t} : o)), [hp]: jl(lines(hp).map(h => h.id === 'c1' ? {...h, v: [...h.v, {t, text: 'otra versión remota'}], updated: t} : h))});
+  G.slow = c => c.includes('otra versión remota'); G.down = false; await until(() => seen(A, 'ganadora remota'), 'la remota en A', 20000); await okState(A); G.slow = null; await okState(B);
+  const v = lines(hp).find(h => h.id === 'c1').v.map(e => e.text); assert(v.includes('otra versión remota') && v.includes('Eru\nperdedora local'), JSON.stringify(v));
+});
 test('dos equipos que suben a la vez no se pisan', async () => {
   G.race = () => { const r = G.repos[R], f = 'datos/main/fichas.jsonl'; G.commit(r, {[f]: G.files(r)[f] + JSON.stringify({id: 'medio', text: 'Colada\nen el medio', stack: 'bandeja', created: 2, updated: 7000}) + '\n'}); };
   await put(A, 'c3', 'Melkor\nx'); await until(() => lines().some(c => c.id === 'c3') && lines().some(c => c.id === 'medio'), 'los dos'); await until(() => seen(A, 'Colada'), 'colada en A');
