@@ -1,0 +1,32 @@
+# Publica como release los instaladores que están en la rama "instaladores".
+# Se corre solo a mano: Actions → "Publicar DevilCards" → Run workflow.
+# Esa rama trae los archivos ya compilados y firmados, latest.json, notas.md y commit.txt.
+name: Publicar DevilCards
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versión a publicar (tiene que ser la de la rama)'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: instaladores
+
+      - name: Crear el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          test "$(jq -r .version latest.json)" = "$VERSION" || { echo "La rama no tiene la versión $VERSION"; exit 1; }
+          sha256sum -c sumas.txt
+          gh release create "v$VERSION" DevilCards_"$VERSION"_* latest.json --repo "$GITHUB_REPOSITORY" \
+            --target "$(cat commit.txt)" --title "DevilCards $VERSION" --notes-file notas.md --latest

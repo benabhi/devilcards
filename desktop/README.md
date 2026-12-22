@@ -68,7 +68,8 @@ npx tauri build --config src-tauri/tauri.release.json …   # deja un .sig al la
 python3 tools/latest.py v1.2.3 "Primera novedad" "Segunda" -- instalador.exe paquete.deb > latest.json
 ```
 
-En el release van los instaladores y `latest.json`.
+Los instaladores y `latest.json` van a la rama `instaladores`, junto con `notas.md`, `commit.txt` (el commit que se compiló) y
+`sumas.txt` (`sha256sum`). Después, en GitHub: **Actions → Publicar DevilCards → Run workflow**, que arma el release con eso.
 
 ## Compilar en GitHub
 
