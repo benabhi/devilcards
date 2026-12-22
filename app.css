@@ -148,7 +148,10 @@ main{padding:16px max(12px,2.5vw) 80px}
 .slot{position:relative}
 .slot .newpile{font-size:19px}
 .pilelink{position:absolute;right:10px;bottom:9px;display:flex;align-items:center;gap:6px;border:0;border-radius:20px;padding:5px 10px;background:#0000004d;color:#e9d9cc;font:13px var(--ui-font);cursor:pointer}
-.pilelink svg{width:20px;height:17px}
+.pilelink svg{width:20px;height:17px;flex:none}.pilelink .ps{display:none}
+.slot{container-type:inline-size}
+@container (max-width:155px){.slot .pilelink svg{display:none}}
+@container (max-width:215px){.pilelink .pw{display:none}.pilelink .ps{display:inline}.slot .pilelink{padding:5px 7px;gap:5px;right:5px}.slot .pilelink.bl{left:5px}}
 .pilelink:hover{background:#00000080;color:#fff}
 .list .slot .newpile{min-height:56px}
 @media (max-width:520px){.list .slot .newpile{justify-items:start;padding-left:16px}}
@@ -1408,7 +1411,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .bar .ib.plus{width:40px;height:40px;min-width:40px;min-height:40px}
 }
 @media (max-width:640px){
-  .slot .newpile{font-size:15px;padding:8px 4px 34px;white-space:nowrap}
+  .slot .newpile{font-size:15px;padding:8px 4px 34px;white-space:nowrap}.list .slot .newpile{padding:10px 4px 46px 16px}
   #sync{display:inline-block!important;font-size:13px}
   .btools:not(.folded){--th:42px;left:8px;right:8px;max-width:none;padding:6px;gap:0}
   .btools:not(.folded) .tbody{display:flex;flex-wrap:wrap;flex:1;gap:6px;min-width:0}
