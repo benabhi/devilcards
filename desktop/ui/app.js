@@ -228,7 +228,7 @@ const byOrd = (a,b) => (!!b.pinned - !!a.pinned) || (ordKey(a) - ordKey(b));
 const cardsIn = sid => [...S.cards.values()].filter(c=>stackOf(c)===sid).sort(byOrd);
 function search(q){
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean); if (!ws.length) return [];
-  return [...S.cards.values()].filter(c=>{ const t = norm(c.alias?.length ? c.text + '\n' + c.alias.join('\n') : c.text), k = norm(c.code||''); return ws.every(w=>t.includes(w) || (k && (w===k || w==='n'+k || w==='#'+k || w==='nro'+k || w==='nro.'+k))); }).sort(byNew);
+  return [...S.cards.values()].filter(c=>{ const t = norm(c.alias?.length || c.mk?.s ? [c.text, ...akaOf(c), ...(c.mk?.s || []).map(x=>x.t)].join('\n') : c.text), k = norm(c.code||''); return ws.every(w=>t.includes(w) || (k && (w===k || w==='n'+k || w==='#'+k || w==='nro'+k || w==='nro.'+k))); }).sort(byNew);
 }
 
 /* ---------- 3. Vistas ---------- */
@@ -244,9 +244,20 @@ let pendingRender = false;
 
 function cardStyle(c){
   const f = by(FONTS,c.font), p = by(PAPERS,c.paper), k = by(INKS,c.ink);
-  return `--paper:${p.hex};--ink:${k.hex};--ff:${f.fam};--s:${f.s}`;
+  return `--paper:${p.hex};--ink:${k.hex};--ff:${f.fam};--s:${f.s}${c.mk?.p?.length ? ';--pd:' + c.mk.p.length : ''}`;
 }
-const cardClass = c => 'card r-' + by(RULES,c.rule).id + (isDevil(c.text) ? ' devil' : '') + (c.pinned ? ' pinned' : '');
+const cardClass = c => 'card r-' + by(RULES,c.rule).id + (isDevil(c.text) ? ' devil' : '') + (c.pinned ? ' pinned' : '') + (c.mk?.f?.length ? ' hasf' : '') + (c.mk?.p?.length ? ' hasp' : '') + (c.mk?.s?.length ? ' hass' : '');
+/* marcas: sellos (s), banderitas (f) y puntos (p). Campo `mk`, opcional: {s:[{t,c,d,x,y,r}], f:[{c,t}], p:[c]}. Sin filtros ni mezclas, para que miles de fichas sigan livianas */
+const INKST = [{id:'azul',hex:'#24509a'},{id:'roja',hex:'#b3261e'},{id:'verde',hex:'#2f7d3a'},{id:'negra',hex:'#2a2522'}];
+const FLAGS = [{id:'roja',hex:'#e4483b'},{id:'naranja',hex:'#f0a02c'},{id:'amarilla',hex:'#f2d545'},{id:'verde',hex:'#5fae5a'},{id:'azul',hex:'#4a8fd0'},{id:'violeta',hex:'#a06cc0'}];
+const DOTS = [{id:'rojo',hex:'#d3352a'},{id:'naranja',hex:'#ee8f22'},{id:'amarillo',hex:'#f0cf35'},{id:'verde',hex:'#3f9a50'},{id:'azul',hex:'#3a76bd'},{id:'negro',hex:'#2a2522'}];
+const stDate = d => { const [y,m,x] = String(d).split('-').map(Number); return `${x} ${['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][m-1] || ''} ${y}`; };
+const stampHTML = (x, i) => `<i class="stamp" data-mk="s${i}" style="--c:${by(INKST,x.c).hex};left:${((+x.x || .6)*100).toFixed(1)}%;top:${((+x.y || .66)*100).toFixed(1)}%;--sr:${+x.r || 0}deg">${esc(x.t)}${x.d ? `<small>${esc(stDate(x.d))}</small>` : ''}</i>`;
+function marksHTML(c){
+  const m = c.mk; if (!m) return ''; const s = m.s || [], p = m.p || [];
+  return (s.length || p.length ? `<div class="mks" aria-hidden="true">${s.map(stampHTML).join('')}${p.map((v,i)=>`<i class="dotm" data-mk="p${i}" style="--c:${by(DOTS,v).hex};--i:${i}"></i>`).join('')}</div>` : '')
+    + (m.f || []).map((v,i)=>`<i class="flg" aria-hidden="true" data-mk="f${i}" style="--c:${by(FLAGS,v.c).hex};--i:${i}">${esc(v.t||'')}</i>`).join('');
+}
 const WL_RE = /\[\[([^\[\]\n]{1,60})\]\]/g;
 const wikiOf = t => [...String(t||'').matchAll(WL_RE)].map(m=>m[1].trim()).filter(Boolean);
 /* alias: otros nombres de una ficha (campo `alias`, opcional). Un enlace busca primero por número, después por título y al final por alias */
@@ -299,16 +310,31 @@ function cardHTML(c){
   const [t,b] = split(c.text), n = len(c.text);
   return `<article class="${cardClass(c)}" tabindex="0" role="button" draggable="true" data-id="${esc(c.id)}" aria-label="Abrir ficha ${esc(t)}" style="${cardStyle(c)}">${c.pinned ? '<i class="cpin" aria-hidden="true"></i>' : ''}
     <div class="face"><div class="ttl">${lnText(t)||'&nbsp;'}</div><div class="txt">${fmtMarks(fmtText(withMarks(b, c.marks)), c.marks)}</div>
-    <div class="foot"><span>${isArch(c) && !fview() ? 'En ' + esc(fileName(c.file)) : archOf(stackOf(c)) ? 'En ' + esc(fileName(archOf(stackOf(c)))) : c.src ? esc(srcName(c.src)) : fmtDate(c.created)}</span><span class="fcode">${esc(codeLabel(c))}</span></div></div></article>`;
+    <div class="foot"><span>${isArch(c) && !fview() ? 'En ' + esc(fileName(c.file)) : archOf(stackOf(c)) ? 'En ' + esc(fileName(archOf(stackOf(c)))) : c.src ? esc(srcName(c.src)) : fmtDate(c.created)}</span><span class="fcode">${esc(codeLabel(c))}</span></div></div>${marksHTML(c)}</article>`;
 }
-function pileHTML(st){
+/* un sobre es una pila con `env`: guarda lo mismo y se ve distinto. Abierto o cerrado es de cada equipo (P.envo) */
+const envOpen = id => !!P.envo?.[id]; let envNew = null;
+function envHTML(st, board){
+  const cs = cardsIn(st.id), subs = subPiles(st.id), on = board===true && envOpen(st.id), n = cs.length + subs.length;
+  const cnt = [cs.length || !subs.length ? `${cs.length} ${cs.length===1?'ficha':'fichas'}` : '', subs.length ? `${subs.length} ${subs.length===1?'pila':'pilas'}` : ''].filter(Boolean).join(' · ');
+  const pk = on ? cs.slice(0,3).map((c,i)=>{ const [t,b] = split(c.text); return `<span class="pk k${i}" data-pk="${esc(c.id)}" style="${cardStyle(c)}" title="Abrir «${esc(t)}»"><b>${esc(t) || '&nbsp;'}</b>${esc(b.slice(0,60))}</span>`; }).reverse().join('') : '';
+  return `<a class="pile sob${on ? ' open' : ''}${on && envNew===st.id ? ' just' : ''}" href="#${esc(st.id)}" data-pile="${esc(st.id)}" aria-label="Sobre ${esc(st.name)}, ${cnt}"><div class="env">${on
+    ? `<svg class="ebk" viewBox="0 0 230 222" aria-hidden="true"><path class="eflap" d="M0 85L115 1 230 85z" fill="#b8935b" stroke="#8a6a3a88"/><rect y="84" width="230" height="138" rx="2" fill="#9c7b49"/></svg>${pk || (n ? '' : '<span class="evac">Vacío</span>')}<svg class="efr" viewBox="0 0 230 138" aria-hidden="true"><path d="M0 0L115 74 230 0V136a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2z" fill="#d2af76"/><path d="M0 138L90 58M230 138L140 58" stroke="#8a6a3a66" stroke-width="1.200"/></svg>`
+    : `<svg class="efr shut" viewBox="0 0 230 138" preserveAspectRatio="none" aria-hidden="true"><path d="M0 138L90 65M230 138L140 65" stroke="#8a6a3a66" stroke-width="1.200"/><path d="M0 1L115 86 230 1z" fill="#dfc28e" stroke="#8a6a3a88"/></svg><i class="lacre"></i>`}
+    <span class="enm">${esc(st.name)}</span><span class="ect">${cnt}</span></div></a>`;
+}
+function envToggle(id){ const m = {...(P.envo||{})}, on = !m[id]; if (on) m[id] = 1; else delete m[id]; P.envo = m; savePrefs(); envNew = on ? id : null; sfx('paper'); render(); envNew = null; }
+/* tocar un sobre: cerrado, se abre; abierto, la ficha que asoma se abre, la solapa lo cierra y el resto entra */
+function envTap(id, t){ if (!envOpen(id) || t?.closest?.('.eflap')) return envToggle(id); const k = t?.closest?.('.pk'); if (k) open(k.dataset.pk); else location.hash = id; }
+function pileHTML(st, board){
+  if (st.env && P.view!=='list') return envHTML(st, board);
   const cs = cardsIn(st.id), top = cs[0], subs = subPiles(st.id), all = cs.length + subs.length;
   const LAY = [{x:'7px',y:'9px',r:'2.2deg'},{x:'-5px',y:'6px',r:'-2.6deg'},{x:'3px',y:'4px',r:'1deg'}];
   const n = all ? Math.min(3, Math.max(2, all - 1)) : 0;
   const under = LAY.slice(0, n).map((l,i)=>{ const c = cs[i+1] || cs[0]; return `<span class="under" style="--paper:${by(PAPERS,c?.paper).hex};--x:${l.x};--y:${l.y};--r:${l.r}"></span>`; }).join('');
   const sty = top ? cardStyle(top) : '';
   const sn = top ? split(top.text) : ['',''];
-  return `<a class="pile" href="#${esc(st.id)}" data-pile="${esc(st.id)}" aria-label="Pila ${esc(st.name)}">${under}
+  return `<a class="pile${st.env ? ' sob' : ''}" href="#${esc(st.id)}" data-pile="${esc(st.id)}" aria-label="${st.env ? 'Sobre' : 'Pila'} ${esc(st.name)}">${under}
     <div class="card r-rayada" style="${sty};--ff:'Special Elite';--s:1;--k:1">
       <div class="face"><div class="ttl">${esc(st.name)}</div>${st.desc?.trim() ? `<div class="txt pdesc">${fmtText(st.desc.trim())}</div>` : `<div class="txt" style="opacity:.6">${top ? fmtPlain(sn[0] + (sn[1] ? ' — ' + sn[1].slice(0,160) : '')) : subs.length ? esc(subs.map(p=>p.name).join(' · ')) : 'Vacía'}</div>`}
       <div class="foot"><span>${cs.length || !subs.length ? `${cs.length} ${cs.length===1?'ficha':'fichas'}` : ''}${cs.length && subs.length ? ' · ' : ''}${subs.length ? `${subs.length} ${subs.length===1?'pila':'pilas'}` : ''}</span></div></div></div></a>`;
@@ -467,7 +493,7 @@ function render(){
   document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); mapReady();
   if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); });
-  $('btools').hidden = !$('board'); if (!$('board')) setLasso(false); TRACE = null; paintPick();
+  $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
 }
 
 /* tamaño de letra que se ajusta a la cantidad de texto */
@@ -561,14 +587,14 @@ const refOf = n => { const o = S.cards.get(n?.ref) || S.stacks.get(n?.ref); retu
 const stackable = key => key[0]==='c' || key[0]==='s' || !!(key[0]==='n' && S.notes.get(key.slice(2))?.ref);
 const pileTaken = v => nameTaken('s', v) ? 'Ya hay una pila con ese nombre' : '';
 /* pila nueva en el nivel abierto; con q queda en ese lugar del corcho que se está viendo */
-function addPile(name, q){
+function addPile(name, q, env){
   const id = newId('p'), t = Date.now(), b = baseScope(), sh = onSheet(), cg = q && $('board') && hostAt(q.x + BW/2, q.y + 70)?.id;
-  put('s', {id, name, ...(b!==INBOX ? {up:b} : {}), created:t, updated:t, zt:t, ...(q && !sh ? {bx:Math.round(q.x), by:Math.round(q.y), ...(cg ? {cg} : {})} : {})});
+  put('s', {id, name, ...(env ? {env:true} : {}), ...(b!==INBOX ? {up:b} : {}), created:t, updated:t, zt:t, ...(q && !sh ? {bx:Math.round(q.x), by:Math.round(q.y), ...(cg ? {cg} : {})} : {})});
   if (q && sh) placeCard(id, q.x, q.y, cg); return id;
 }
-function newPile(at, anchor){
+function newPile(at, anchor, env){
   if (!$('board')) return;
-  askBoardName('Nombre de la pila', '', anchor, v=>{ lastRec = 0; const id = addPile(v, at || freeSpot()); render(); sfx('paper'); const el = document.querySelector(`.bi .pile[data-pile="${CSS.escape(id)}"]`)?.closest('.bi'); if (el){ el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 1400); } }, pileTaken);
+  askBoardName(env ? 'Nombre del sobre' : 'Nombre de la pila', '', anchor, v=>{ lastRec = 0; const id = addPile(v, at || freeSpot(), env); render(); sfx('paper'); const el = document.querySelector(`.bi .pile[data-pile="${CSS.escape(id)}"]`)?.closest('.bi'); if (el){ el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 1400); } }, pileTaken);
 }
 /* qué pila (o tramo del camino, arriba) hay debajo del puntero, sin contar lo que se arrastra */
 function pileAt(e, skip){
@@ -581,7 +607,8 @@ function markDrop(p){ document.querySelectorAll('.drop').forEach(x=>{ if (x!==p)
 /* guardar fichas y pilas en una pila, vengan de donde vengan; se deshace todo junto */
 function moveInto(keys, sid, fresh){
   if (sid!==INBOX && !S.stacks.has(sid)) return false; const name = stackName(sid), t = Date.now(); let nc = 0, np = 0, why = ''; if (!fresh) lastRec = 0;
-  const go = o => { const {cg, bx, by:_, ln, file, up, ...r} = o; return {...r, updated:t + nc + np}; };
+  const kset = new Set(keys), whole = id => [['c',S.cards],['n',S.notes]].every(([k,m])=>[...m.values()].every(o=>o.clip!==id || kset.has(k + ':' + o.id)));
+  const go = o => { const {cg, bx, by:_, ln, file, up, ...r} = o; if (r.clip && !whole(r.clip)) delete r.clip; return {...r, updated:t + nc + np}; };
   for (const k of keys){
     const o = keyObj(k); if (!o || !stackable(k)) continue; const c = k[0]!=='s' && S.cards.get(o.ref || o.id), p = !c && S.stacks.get(o.ref || o.id);
     if (c){ if (stackOf(c)===sid && !isArch(c)){ why ||= `Ya está en «${name}»`; continue; } put('c', {...go(c), stack:sid}); nc++; }
@@ -615,6 +642,7 @@ function keepSpots(){
     mapOf(k).set(o.id, {...o, bx:q.x, by:q.y, updated:(+o.updated || 0) + 1 + Math.floor(Math.random()*900)}); touch(k, o.id); // casi la misma fecha, y no la de ahora: cualquier edición real le gana, y si dos equipos la acomodan a la vez no empatan. No entra en deshacer
   }
 }
+const clipSVG = n => { const d = 'M4 24V13a11 11 0 0 1 22 0v52a8 8 0 0 1-16 0V26'; return `<button class="clipb" style="--d:${Math.min(n-1,4)}" title="Clip: ${n} fichas" aria-label="Clip con ${n} fichas"><svg viewBox="0 0 30 84" fill="none" stroke-linecap="round" aria-hidden="true"><path d="${d}" transform="translate(1.600 2.200)" stroke="#0006" stroke-width="3.200"/><path d="${d}" stroke="#aeb5bb" stroke-width="3"/><path d="${d}" transform="translate(-.6 -.4)" stroke="#f5f7f8" stroke-width="1" opacity=".9"/></svg></button>`; };
 function boardHTML(items, empty){
   const cols = Math.max(3, Math.floor((($('desk').clientWidth || 1000) - 40) / GX));
   let auto = 0, maxX = 0, maxY = 0;
@@ -624,15 +652,19 @@ function boardHTML(items, empty){
   const walls = [...[...S.cartons.values()].filter(g=>(g.scope||INBOX)===here).map(g=>[g.x, g.y, g.w, g.h]), ...[...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===here).map(n=>[n.x, n.y, n.w || 190, n.img ? (n.w || 200)*1.15 : n.h || 160])];
   const taken = (x,y) => at.some(q=>Math.abs(q[0]-x) < BW*.6 && Math.abs(q[1]-y) < 90) || walls.some(w=>w[0] < x+BW && w[0]+w[2] > x && w[1] < y+140 && w[1]+w[3] > y);
   items.forEach(([k,o])=>{ const q = AUTO.get(key(k,o)); if (q && !Number.isFinite(o.bx)) at.push([q.x, q.y]); });
-  const pcs = items.map(([k,o])=>{
-    let x = o.bx, y = o.by;
+  /* fichas con clip: todas se dibujan donde está la de adelante, la última en el orden */
+  const CL = new Map(), atClip = new Map(); items.forEach(([k,o])=>{ if (!o.clip || k==='s' || S.stacks.has(o.ref) || (o.ln && S.lines.has(o.ln))) return; let l = CL.get(o.clip); if (!l) CL.set(o.clip, l = []); l.push([k,o]); });
+  CL.forEach((l, id)=>{ if (l.length > 1){ const lead = l.at(-1); l.forEach(([,o], i)=>atClip.set(o, {id, lead, d:l.length-1-i, n:l.length})); } });
+  const pcs = items.map(([k0,o0])=>{
+    const cl = atClip.get(o0); let [k, o] = cl ? cl.lead : [k0, o0]; let x = o.bx, y = o.by;
     const hl = o.ln && S.lines.get(o.ln), hung = hl && onB(hl) && (hl.scope||INBOX)===bscope() && Number.isFinite(x); if (hung) y = lineY(hl, x + BW/2) + HANG;
     if (!Number.isFinite(x) || !Number.isFinite(y)){ const q = AUTO.get(key(k,o)); if (q){ x = q.x; y = q.y; } else { do { x = 24 + (auto % cols) * GX; y = 26 + Math.floor(auto / cols) * GY; auto++; } while (taken(x, y)); AUTO.set(key(k,o), {x, y}); } autoT ||= setTimeout(keepSpots, 1500); } // la que no tiene lugar propio no tapa a otra
-    maxX = Math.max(maxX, x + BW); maxY = Math.max(maxY, y + 170);
+    maxX = Math.max(maxX, x + BW); maxY = Math.max(maxY, y + 170); k = k0; o = o0;
     const pl = k==='s' ? o : k==='n' && S.stacks.get(o.ref);
-    const inner = pl ? (k==='n' && !o.pl && !onSheet() ? pileHTML(pl).replace(/<\/div><\/a>$/, '<i class="sello" aria-hidden="true">Duplicado</i></div></a>') : pileHTML(pl)) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
+    const inner = pl ? (k==='n' && !o.pl && !onSheet() ? pileHTML(pl, true).replace(/<\/div><\/a>$/, '<i class="sello" aria-hidden="true">Duplicado</i></div></a>') : pileHTML(pl, true)) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
     const pc = pl ? '#2457c5' : k==='n' && !o.pl ? '#8a86c4' : (isDevil(k==='n' ? S.cards.get(o.ref).text : o.text) ? '#111' : '#d0241a');
-    return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}" data-k="${k}" data-id="${esc(o.id)}" style="left:${x}px;top:${y}px;--r:${tilt(o.id)}deg">${inner}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo"></span></div>`;
+    const fd = cl && Math.min(cl.d, 4), ab = pl?.env && envOpen(pl.id), dn = ab ? Math.max(0, Math.round(92 - y)) : 0;
+    return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}${cl ? cl.d ? ' clp atras' : ' clp' : ''}${ab ? ' abre' : ''}" data-k="${k}" data-id="${esc(o.id)}"${cl ? ` data-cl="${esc(cl.id)}"` : ''} style="left:${x}px;top:${y}px;--r:${cl ? (-1 + fd*1.3).toFixed(1) : tilt(o.id)}deg${fd ? `;--fx:${fd*8}px;--fy:${fd*-7}px` : ''}${dn ? `;--dn:${dn}px` : ''}">${inner}${cl && !cl.d ? clipSVG(cl.n) : ''}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo"></span></div>`;
   });
   const scope = bscope();
   const gs = [...S.cartons.values()].filter(g=>(g.scope||INBOX)===scope).sort((a,b)=>((a.zt||0)-(b.zt||0)) || ((b.w*b.h)-(a.w*a.h)));
@@ -642,7 +674,7 @@ function boardHTML(items, empty){
   const ns = [...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===scope).sort((a,b)=>(a.zt||0)-(b.zt||0));
   ns.forEach(n=>{ maxX = Math.max(maxX, n.x + (n.w || 170)); maxY = Math.max(maxY, n.y + (n.h ? n.h - 150 : 0)); });
   /* fichas, pilas, notas y fotos comparten un solo orden: lo último que se movió o se trajo al frente va arriba */
-  const html = [...items.map(([,o],i)=>[o.zt||0, pcs[i]]), ...ns.map(n=>[n.zt||0, noteHTML(n)])].sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('');
+  const html = [...items.map(([,o],i)=>[(atClip.get(o)?.lead[1] || o).zt||0, pcs[i]]), ...ns.map(n=>[n.zt||0, noteHTML(n)])].sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('');
   return sheetTabs() + `<div class="bwrap" id="bwrap"><div class="bsizer" id="bsizer"><div class="board" id="board" data-w="${maxX + 700}" data-h="${maxY + 600}" style="--z:${Z()};--iz:${1/Z()}">${gh}<svg class="threads" id="threads"></svg>${html}<div id="lines"></div></div></div>${empty && onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? '<div class="mnone"><h2>Este corcho está vacío</h2><p>Arrastrá fichas desde el cajón, o sumá notas, fotos, cartones y cordeles.</p></div>' : ''}${empty && !onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? `<div class="binvite"><div class="card r-rayada" style="--ff:'Special Elite'"><span class="ipin"></span><div class="face"><div class="ttl">El corcho está libre</div><div class="txt">Clavá tu primera ficha, pegá una nota o armá un cartón para agrupar.</div></div></div><div class="ebtns"><button class="ebtn main" data-e="new">+ Nueva ficha</button><button class="ebtn" data-e="note">Pegar nota</button><button class="ebtn" data-e="carton">Clavar cartón</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}</div></div>` : ''}</div>` + drawerPanel();
 }
 const NCOLS = [{id:'amarilla',hex:'#f7e27a'},{id:'rosa',hex:'#f6b6c8'},{id:'verde',hex:'#bfe3a4'},{id:'celeste',hex:'#a9d6f0'},{id:'naranja',hex:'#f8c08a'}];
@@ -1414,7 +1446,7 @@ function drawThreads(){
   todo = later; }
   const head = (p, c, r=9.5) => `${softDisc(p.x+2, p.y+4, r-.5)}<circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${c}"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="url(#shine)"/>`;
   const gheads = Object.entries(corners).map(([id, ps])=>hd(id, ps.map(p=>head(p, pcs[id], 7.5)).join('')));
-  const heads = [...gheads, ...[...bd.querySelectorAll('.bi:not(.hung)')].map(el=>{ const p = pos[el.dataset.id], c = el.querySelector('.pin')?.style.getPropertyValue('--pc') || '#d0241a';
+  const heads = [...gheads, ...[...bd.querySelectorAll('.bi:not(.hung)')].filter(el=>!el.dataset.cl || ends.has(el.dataset.id)).map(el=>{ const p = pos[el.dataset.id], c = el.querySelector('.pin')?.style.getPropertyValue('--pc') || '#d0241a';
     return hd(el.dataset.id, `${softDisc(p.x+2, p.y+4, 9)}<circle cx="${p.x}" cy="${p.y}" r="9.5" fill="${c}"/><circle cx="${p.x}" cy="${p.y}" r="9.5" fill="url(#shine)"/>`); })];
   const pheads = [...[...bd.querySelectorAll('.sticky.pinend')].filter(el=>{ const on = ends.has(el.dataset.n); el.classList.toggle('tied', on); return on; }).map(el=>hd(el.dataset.n, head(pos[el.dataset.n], '#c9241a', 8))),
     ...[...bd.querySelectorAll('.mpin')].filter(el=>{ const on = ends.has(endId(el)); el.classList.toggle('tied', on); return on && !el.classList.contains('off'); }).map(el=>hd(endId(el), head(pos[endId(el)], el.style.getPropertyValue('--pc'), 7)))];
@@ -1438,8 +1470,20 @@ function paintThreadTools(){
   const el = $('thColors');
   el.innerHTML = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="spoolShade" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".35" stop-color="#fff" stop-opacity=".25"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs></svg>'
     + THREADS.map(x=>`<button class="spool" data-v="${x.id}" title="Hilo ${x.name.toLowerCase()}" aria-label="Hilo ${x.name.toLowerCase()}" aria-pressed="${x.id===by(THREADS, P.thread).id}">${spoolSVG(x.hex)}</button>`).join('');
-  el.onclick = e => { const b = e.target.closest('[data-v]'); if (b){ P.thread = b.dataset.v; savePrefs(); paintThreadTools(); } };
+  const now = by(THREADS, P.thread), t = $('tTone'); t.innerHTML = spoolSVG(now.hex) + '<svg class="up" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.500 10.500l4.500-4.500 4.500 4.500"/></svg>'; t.title = 'Color del hilo: ' + now.name.toLowerCase(); t.setAttribute('aria-label', t.title);
+  el.onclick = e => { const b = e.target.closest('[data-v]'); if (b){ P.thread = b.dataset.v; savePrefs(); paintThreadTools(); trayPop(null); t.focus({preventScroll:true}); } };
 }
+/* lo que se despliega de la bandeja: carreteles, zoom y el cajón de agregar. Uno por vez; se cierra con Esc, al elegir o al tocar afuera */
+function trayPop(which){
+  for (const [btn, box] of [['tTone','thColors'],['tAdd','cajon']]){ const on = which===box; $(box).hidden = !on; $(btn).setAttribute('aria-expanded', on); }
+  $('tZoom').classList.toggle('open', which==='tZoom'); $('zlvl').setAttribute('aria-expanded', which==='tZoom'); $('zlvl').title = which==='tZoom' ? 'Volver a 100%' : 'Acercar o alejar';
+}
+const trayOpen = () => ['thColors','cajon'].find(x=>!$(x).hidden) || ($('tZoom').classList.contains('open') ? 'tZoom' : null);
+$('tTone').onclick = () => trayPop(trayOpen()==='thColors' ? null : 'thColors');
+$('tAdd').onclick = () => { trayPop(trayOpen()==='cajon' ? null : 'cajon'); if (!$('cajon').hidden) sfx('paper'); };
+$('cajon').addEventListener('click', e=>{ if (e.target.closest('button')) trayPop(null); });
+document.addEventListener('pointerdown', e=>{ if (trayOpen() && !e.target.closest('.tpop, #tTone, #tAdd, #tZoom')) trayPop(null); }, true);
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && trayOpen()){ const b = {thColors:'tTone', cajon:'tAdd', tZoom:'zlvl'}[trayOpen()]; trayPop(null); $(b).focus({preventScroll:true}); e.preventDefault(); e.stopPropagation(); } }, true);
 paintThreadTools();
 let noClick = false;
 $('desk').addEventListener('pointerdown', e=>{
@@ -1479,7 +1523,7 @@ $('desk').addEventListener('pointerdown', e=>{
   }
   e.preventDefault();
   const r = bd.getBoundingClientRect();
-  BD = {it, pin:!!pin, sx:e.clientX, sy:e.clientY, ox:it.offsetLeft, oy:it.offsetTop, r, moved:false, id:e.pointerId};
+  BD = {it, tg:e.target, pin:!!pin, sx:e.clientX, sy:e.clientY, ox:it.offsetLeft, oy:it.offsetTop, r, moved:false, id:e.pointerId};
   BD.ln = !pin && e.target.closest('.wl, .ul'); BD.lk = !pin && (viewLocked() || !!mapOf(it.dataset.k).get(it.dataset.id)?.lock);
   it.setPointerCapture?.(e.pointerId);
 });
@@ -1565,7 +1609,7 @@ $('pens').addEventListener('click', e=>{
 });
 $('twTgl').onclick = () => { P.tw = !P.tw; savePrefs(); $('twTgl').setAttribute('aria-pressed', !!P.tw); $('twTgl').textContent = P.tw ? 'Activada: sonido de teclas y ficha que sale del rodillo' : 'Sonido de teclas y ficha que sale del rodillo'; if (P.tw){ twCtx(); twBell(); } };
 setTimeout(()=>{ $('twTgl').setAttribute('aria-pressed', !!P.tw); if (P.tw) $('twTgl').textContent = 'Activada: sonido de teclas y ficha que sale del rodillo'; }, 0);
-$('zin').onclick = () => zStep(1); $('zout').onclick = () => zStep(-1); $('zlvl').onclick = () => setZoom(1);
+$('zin').onclick = () => zStep(1); $('zout').onclick = () => zStep(-1); $('zlvl').onclick = () => trayOpen()==='tZoom' ? setZoom(1) : trayPop('tZoom');
 function endBD(e){
   if (!BD || BD.ext) return; const b = BD; BD = null; $('guides')?.remove(); requestAnimationFrame(drawMini); document.body.classList.remove('threading');
   if (b.shape){ if (e.type!=='pointerup' || Math.hypot(b.st.x2-b.st.x1, b.st.y2-b.st.y1) < 8*inkMult()*(b.st.z||1)){ b.shape.remove(); return; } saveInk(b.st); const i = (drawObj()?.ink?.length||1)-1; b.shape.dataset.i = i; DRAW.sel = i; paintSel(); return; }
@@ -1601,7 +1645,7 @@ function endBD(e){
   if (b.it.matches('.mpin') && !b.moved){ $('tmp')?.removeAttribute('d'); if (e.type==='pointerup') showPhoto(b.it.dataset.n); return; }
   b.it.classList.remove('drag');
   document.querySelectorAll('.pin.target,.carton.target').forEach(p=>p.classList.remove('target')); $('tring')?.remove();
-  if (!b.moved){ if (b.ln && e.type==='pointerup') goLink(b.ln); else if (!b.pin && e.type==='pointerup'){ const k = b.it.dataset.k, id = b.it.dataset.id; if (k==='c') open(id); else { const r = k==='n' ? S.notes.get(id)?.ref : id; if (S.stacks.has(r)) location.hash = r; else open(r); } } $('tmp')?.removeAttribute('d'); return; }
+  if (!b.moved){ if (b.ln && e.type==='pointerup') goLink(b.ln); else if (!b.pin && e.type==='pointerup'){ const k = b.it.dataset.k, id = b.it.dataset.id; if (k==='c') open(id); else { const r = k==='n' ? S.notes.get(id)?.ref : id; if (S.stacks.get(r)?.env) envTap(r, b.tg); else if (S.stacks.has(r)) location.hash = r; else open(r); } } $('tmp')?.removeAttribute('d'); return; }
   noClick = true; setTimeout(()=>noClick = false, 0);
   const k = b.it.dataset.k, id = b.it.dataset.id;
   if (b.pin){
@@ -1762,7 +1806,7 @@ function paintEditor(){
   card.className = cardClass(c) + (card.classList.contains('flipped') ? ' flipped' : ''); // cambiar algo desde el dorso no la da vuelta
   card.setAttribute('style', cardStyle(c));
   if (!wasDevil && isDevil(c.text)){ void card.offsetWidth; card.classList.add('possess'); }
-  mark($('swPaper'), by(PAPERS,c.paper).id); mark($('swInk'), by(INKS,c.ink).id);
+  $('edMks').innerHTML = marksHTML(c); mark($('swPaper'), by(PAPERS,c.paper).id); mark($('swInk'), by(INKS,c.ink).id);
   $('fontName').textContent = by(FONTS,c.font).name;
   const rl = by(RULES,c.rule);
   $('ruleBtn').innerHTML = RULE_ICON[rl.id]; $('ruleBtn').title = 'Hoja ' + rl.name.toLowerCase(); $('ruleBtn').setAttribute('aria-label','Hoja ' + rl.name.toLowerCase());
@@ -2216,7 +2260,7 @@ function moveToBoard(k, id, to){
   const o = mapOf(k).get(id); if (!o) return;
   const all0 = k==='s' ? inside(id) : new Set(), pack = k==='s' ? [...[...all0].map(x=>['s', S.stacks.get(x)]), ...[...S.cards.values()].filter(c=>all0.has(stackOf(c))).map(c=>['c', c])] : [['c', o]];
   const ids = new Set(pack.map(([,x])=>x.id));
-  for (const [kk, x] of pack) put(kk, {...x, ws:to, ...(kk==='c' && k==='c' ? {stack:INBOX, bx:undefined, by:undefined} : {}), ...(x.id===id && k==='s' ? {bx:undefined, by:undefined, up:undefined, cg:undefined, ln:undefined} : {}), file:undefined, updated:Date.now()});
+  for (const [kk, x] of pack) put(kk, {...x, ws:to, ...(kk==='c' && k==='c' ? {stack:INBOX, bx:undefined, by:undefined, clip:undefined} : {}), ...(x.id===id && k==='s' ? {bx:undefined, by:undefined, up:undefined, cg:undefined, ln:undefined} : {}), file:undefined, updated:Date.now()});
   if (k==='s'){ const shs = [...all0].flatMap(sheetsOf), scs = new Set([...all0, ...shs.map(v=>v.id)]); shs.forEach(v=>put('v', {...v, ws:to, updated:Date.now()})); // sus corchos van con la pila
     for (const kk of ['n','g','l']) [...mapOf(kk).values()].filter(x=>scs.has(x.scope)).forEach(x=>{ ids.add(x.id); put(kk, {...x, ws:to, updated:Date.now()}); }); }
   const all = [...S.threads.values()], goes = e => ids.has(baseEnd(e)); for (let n = -1; n !== ids.size;){ n = ids.size; all.forEach(t=>{ if (goes(t.a) && goes(t.b)) ids.add(t.id); }); }
@@ -2293,9 +2337,12 @@ document.addEventListener('contextmenu', e=>{
   const t = e.target;
   if (t.closest('input, textarea, select, [contenteditable="true"], .tnote')) return; // menú nativo para escribir, pegar, ortografía
   e.preventDefault(); ctxClose();
-  const lockRow = (k, id, o) => ({icon: o?.lock ? IC.unlock : IC.lock, label: o?.lock ? 'Destrabar' : 'Trabar en su lugar', run:()=>setObj(k, id, {lock:!o?.lock})});
+  const clEl = t.closest('.bi[data-cl]'), clKs = clEl ? mates(clEl).map(selKey) : null;
+  const lockRow = (k, id, o) => { const on = clKs ? clKs.some(x=>keyObj(x)?.lock) : !!o?.lock; return {icon: on ? IC.unlock : IC.lock, label: on ? 'Destrabar' : 'Trabar en su lugar', run:()=>{ lastRec = 0; clKs?.forEach(x=>put(x[0], {...keyObj(x), lock:!on, updated:Date.now()})); setObj(k, id, {lock:!on}); }}; };
+  const mkRow = id => ({icon:IC.mark, label:'Marcas…', run:()=>marksOpen([id])}), envRows = id => { const p = S.stacks.get(id); return [...(p.env && $('board')?.contains(t) ? [{icon:IC.env, label:envOpen(id) ? 'Cerrar el sobre' : 'Abrir el sobre', run:()=>envToggle(id)}] : []), {icon:p.env ? IC.box : IC.env, label:p.env ? 'Volver a pila' : 'Guardar en un sobre', run:()=>setObj('s', id, {env:p.env ? undefined : true})}]; };
   const renRow = (id, el) => ({icon:IC.pen, label:'Renombrar…', run:()=>askBoardName('Nombre de la pila', S.stacks.get(id).name, el, v=>setObj('s', id, {name:v}), v=>nameTaken('s', v, id) ? 'Ya hay una pila con ese nombre' : '')});
-  const zRows = (k, id) => [{icon:IC.front, label:'Traer al frente', run:()=>setObj(k, id, {zt:zFront()})}, {icon:IC.back, label:'Mandar al fondo', run:()=>setObj(k, id, {zt:zBack()})}];
+  const zClip = z => { lastRec = 0; clKs.forEach((x,i)=>put(x[0], {...keyObj(x), zt:z+i, updated:Date.now()})); render(); };
+  const zRows = (k, id) => [{icon:IC.front, label:'Traer al frente', run:()=>clKs ? zClip(zFront()) : setObj(k, id, {zt:zFront()})}, {icon:IC.back, label:'Mandar al fondo', run:()=>clKs ? zClip(zBack()) : setObj(k, id, {zt:zBack()})}, ...(clEl ? clipRows(clEl) : [])];
   const lnE = t.closest('#lines [data-l]'), lnO = lnE && S.lines.get(lnE.dataset.l);
   if (lnO) return ctxOpen(e, [{icon:IC.name, label:'Nombre…', run:()=>lineMenu(lnO.id, e)}, {icon:IC.row, label:'Ordenar parejo', run:()=>lineEven(lnO.id)}, {icon:IC.back, label:'Descolgar todo', run:()=>lineClear(lnO.id)}, '-', lockRow('l', lnO.id, lnO), {icon:IC.trash, label:'Borrar cordel', danger:true, run:()=>delLine(lnO.id)}]);
   const lb = t.closest('.lightbox');
@@ -2310,11 +2357,11 @@ document.addEventListener('contextmenu', e=>{
   if (bd && bd.contains(t)){
     const it = t.closest('.bi'), st = !it && t.closest('.sticky'), cg = !it && !st && t.closest('.carton');
     if (it?.dataset.k==='n'){ const id = it.dataset.id, o = S.notes.get(id); if (!o) return;
-      if (S.stacks.has(o.ref)) return ctxOpen(e, [{icon:IC.open, label:'Abrir pila', key:'clic', run:()=>{ location.hash = o.ref; }}, renRow(o.ref, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(o.ref, it)}, {icon:IC.find, label:'Verla en el corcho principal', run:()=>jumpTo('s', o.ref)}, intoRow(['n:' + id], e), ...hungRows('n', id), '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:'Sacar de este corcho', danger:true, run:()=>delCopy(id)}]);
-      return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', key:'clic', run:()=>open(o.ref)}, {icon:IC.find, label:o.pl ? 'Verla en el corcho principal' : 'Ir a la original', run:()=>jumpTo('c', o.ref)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(o.ref)}, ...(o.pl ? [intoRow(['n:' + id], e)] : []), ...hungRows('n', id), {icon:IC.dup, label:o.pl ? 'Duplicar' : 'Otro duplicado', run:()=>dupCard(o.ref, it)}, '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:o.pl ? 'Sacar de este corcho' : 'Quitar duplicado', danger:true, run:()=>delCopy(id)}]); }
+      if (S.stacks.has(o.ref)) return ctxOpen(e, [{icon:IC.open, label:'Ver todo lo de adentro', run:()=>{ location.hash = o.ref; }}, ...envRows(o.ref), renRow(o.ref, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(o.ref, it)}, {icon:IC.find, label:'Verla en el corcho principal', run:()=>jumpTo('s', o.ref)}, intoRow(['n:' + id], e), ...hungRows('n', id), '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:'Sacar de este corcho', danger:true, run:()=>delCopy(id)}]);
+      return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', key:'clic', run:()=>open(o.ref)}, {icon:IC.find, label:o.pl ? 'Verla en el corcho principal' : 'Ir a la original', run:()=>jumpTo('c', o.ref)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(o.ref)}, mkRow(o.ref), ...(o.pl ? [intoRow(['n:' + id], e)] : []), ...hungRows('n', id), {icon:IC.dup, label:o.pl ? 'Duplicar' : 'Otro duplicado', run:()=>dupCard(o.ref, it)}, '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:o.pl ? 'Sacar de este corcho' : 'Quitar duplicado', danger:true, run:()=>delCopy(id)}]); }
     if (it){ const k = it.dataset.k, id = it.dataset.id, o = mapOf(k).get(id);
       const rows = [{icon:IC.open, label: k==='c' ? 'Abrir ficha' : 'Abrir pila', key:'clic', run:()=> k==='c' ? open(id) : (location.hash = id)}];
-      if (k==='s') rows.push(renRow(id, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, it)}, intoRow(['s:' + id], e), ...hungRows(k, id)); else rows.push(intoRow(['c:' + id], e), ...hungRows(k, id), ...(o?.src ? [{icon:IC.open, label:`Ver en el PDF, página ${+o.src.p||1}`, run:()=>goSrc(o.src)}] : []), ...(histOf(id).length ? [{icon:IC.back, label:'Versiones anteriores…', run:()=>histDlg(id)}] : []), {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, {icon:IC.dup, label:'Duplicar', run:()=>dupCard(id, it)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])});
+      if (k==='s') rows.push(...envRows(id), renRow(id, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, it)}, intoRow(['s:' + id], e), ...hungRows(k, id)); else rows.push(intoRow(['c:' + id], e), ...hungRows(k, id), ...(o?.src ? [{icon:IC.open, label:`Ver en el PDF, página ${+o.src.p||1}`, run:()=>goSrc(o.src)}] : []), ...(histOf(id).length ? [{icon:IC.back, label:'Versiones anteriores…', run:()=>histDlg(id)}] : []), {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, mkRow(id), {icon:IC.dup, label:'Duplicar', run:()=>dupCard(id, it)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])});
       if ((k==='c' || k==='s') && boards().length > 1) rows.push('-', ...boards().filter(b=>b.id!==BOARD).map(b=>({icon:IC.box, label:`Mover a «${b.name}»`, run:()=>moveToBoard(k, id, b.id)})));
       rows.push('-', lockRow(k, id, o), ...zRows(k, id));
       if (k==='c') rows.push('-', {icon:IC.trash, label:'Tirar a la papelera', danger:true, run:()=>{ trashCard(o); render(); }});
@@ -2334,13 +2381,13 @@ document.addEventListener('contextmenu', e=>{
     if (cg){ const id = cg.dataset.g, g = S.cartons.get(id);
       return ctxOpen(e, [{icon:IC.name, label:'Título y material…', run:()=>openGMenu(id, cg.querySelector('.gname'))}, {icon:IC.pen, label:'Dibujar con fibrón', run:()=>startDraw(id,'g')}, '-', lockRow('g', id, g), ...zRows('g', id), '-', {icon:IC.trash, label:'Borrar cartón', danger:true, run:()=>delCarton(id)}]); }
     if (t.closest('.hit, .tlabel, .tmenu')) return;
-    return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, {icon:IC.note, label:'Pegar una nota', run:()=>newNote()}, {icon:IC.box, label:'Nueva pila acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}); }}, {icon:IC.box, label:'Clavar un cartón', run:()=>newCarton()}, {icon:IC.line, label:'Tender un cordel', run:()=>newLine()}, {icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}, {icon:IC.plus, label:'Nuevo corcho…', run:()=>newSheet(document.querySelector('[data-shnew]'))}, {icon:IC.photo, label:'Pegar una foto…', run:()=>$('photoIn')?.click()}, '-', {icon:IC.grid, label:'Lazo', key:'L', run:()=>setLasso(true)}, {icon: viewLocked() ? IC.unlock : IC.lock, label: viewLocked() ? 'Destrabar la vista' : 'Trabar la vista', key:'T', run:()=>setViewLock(!viewLocked())}, {icon:IC.print, label:'Imprimir y exportar…', key:'Ctrl+P', run:()=>exportDlg()}]);
+    return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, {icon:IC.note, label:'Pegar una nota', run:()=>newNote()}, {icon:IC.box, label:'Nueva pila acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}); }}, {icon:IC.env, label:'Nuevo sobre acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}, true); }}, {icon:IC.box, label:'Clavar un cartón', run:()=>newCarton()}, {icon:IC.line, label:'Tender un cordel', run:()=>newLine()}, {icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}, {icon:IC.plus, label:'Nuevo corcho…', run:()=>newSheet(document.querySelector('[data-shnew]'))}, {icon:IC.photo, label:'Pegar una foto…', run:()=>$('photoIn')?.click()}, '-', {icon:IC.grid, label:'Lazo', key:'L', run:()=>setLasso(true)}, {icon: viewLocked() ? IC.unlock : IC.lock, label: viewLocked() ? 'Destrabar la vista' : 'Trabar la vista', key:'T', run:()=>setViewLock(!viewLocked())}, {icon:IC.print, label:'Imprimir y exportar…', key:'Ctrl+P', run:()=>exportDlg()}]);
   }
   const pl = t.closest('.pile[data-pile]');
-  if (pl){ const id = pl.dataset.pile; return ctxOpen(e, [{icon:IC.open, label:'Abrir pila', run:()=>{ location.hash = id; }}, renRow(id, pl), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, pl)}, intoRow(['s:' + id], e), ...mvRows('s', id)]); }
+  if (pl){ const id = pl.dataset.pile; return ctxOpen(e, [{icon:IC.open, label:'Abrir pila', run:()=>{ location.hash = id; }}, ...envRows(id), renRow(id, pl), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, pl)}, intoRow(['s:' + id], e), ...mvRows('s', id)]); }
   const card = t.closest('.grid .card[data-id], .list .card[data-id], .mnode[data-id], .mloose[data-id]');
   if (card){ const id = card.dataset.id, c = S.cards.get(id); if (!c) return;
-    return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', run:()=>open(id)}, {icon:IC.find, label:'Ver en el corcho', run:()=>jumpTo('c', id)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, {icon:IC.dup, label:'Duplicar en el corcho', run:()=>dupCard(id)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])}, {icon:IC.pin, label: c.pinned ? 'Desfijar' : 'Fijar arriba de todo', run:()=>setObj('c', id, {pinned:!c.pinned})}, intoRow(['c:' + id], e), ...mvRows('c', id), '-', {icon:IC.trash, label:'Tirar a la papelera', danger:true, run:()=>{ trashCard(c); render(); }}]); }
+    return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', run:()=>open(id)}, {icon:IC.find, label:'Ver en el corcho', run:()=>jumpTo('c', id)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, mkRow(id), {icon:IC.dup, label:'Duplicar en el corcho', run:()=>dupCard(id)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])}, {icon:IC.pin, label: c.pinned ? 'Desfijar' : 'Fijar arriba de todo', run:()=>setObj('c', id, {pinned:!c.pinned})}, intoRow(['c:' + id], e), ...mvRows('c', id), '-', {icon:IC.trash, label:'Tirar a la papelera', danger:true, run:()=>{ trashCard(c); render(); }}]); }
   if (t.closest('#desk')) return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, ...(canBring() ? [{icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}] : [])]);
 });
 document.addEventListener('pointerdown', e=>{ if (!e.target.closest('#ctx')) ctxClose(); }, true);
@@ -2482,7 +2529,7 @@ function dropOnPile(p){ moveInto([dragId ? 'c:' + dragId : 's:' + dragSid], p.da
 $('q').addEventListener('input', render);
 $('add').onclick = create;
 $('addCarton').onclick = newCarton;
-$('addPile').onclick = e => newPile(null, e.currentTarget);
+$('addPile').onclick = () => newPile(null, $('tAdd')); $('addEnv').onclick = () => newPile(null, $('tAdd'), true); $('addMarks').onclick = () => marksOpen();
 $('addNote').onclick = newNote;
 $('vGrid').onclick = () => { P.view='grid'; savePrefs(); render(); };
 $('vList').onclick = () => { P.view='list'; savePrefs(); render(); };
@@ -2713,6 +2760,9 @@ const SEL = new Set(); let LASSO = false;
 const selKey = el => el.matches('.bi') ? el.dataset.k + ':' + el.dataset.id : el.matches('.sticky') ? 'n:' + el.dataset.n : 'g:' + el.dataset.g;
 const keyObj = key => mapOf(key[0]).get(key.slice(2));
 const boardEls = () => [...($('board')?.querySelectorAll('.bi, .sticky, .carton') || [])];
+/* las que comparten clip van siempre juntas */
+const mates = el => el.dataset.cl ? [...$('board').querySelectorAll(`.bi[data-cl="${CSS.escape(el.dataset.cl)}"]`)] : [el];
+const selFlip = el => { const ks = mates(el).map(selKey), on = SEL.has(selKey(el)); ks.forEach(k=>on ? SEL.delete(k) : SEL.add(k)); };
 const selEls = () => boardEls().filter(el=>SEL.has(selKey(el)));
 const rectOf = el => ({x:el.offsetLeft, y:el.offsetTop, w:el.offsetWidth, h:el.offsetHeight});
 const moveObj = (key, x, y, extra) => { const o = keyObj(key); if (!o) return; const xy = /^[cs]/.test(key) || o.ref ? {bx:Math.round(x), by:Math.round(y)} : {x:Math.round(x), y:Math.round(y)}; put(key[0], {...o, ...(o.ln ? {ln:undefined} : {}), ...xy, ...extra, updated:Date.now()}); };
@@ -2725,14 +2775,14 @@ function paintPick(){
   const bar = $('selbar'), n = SEL.size; bar.hidden = !n || !!DRAW; if (!n) return;
   const objs = [...SEL].map(keyObj), locked = objs.every(o=>o?.lock), cards = [...SEL].filter(k=>k[0]==='c').length, st = [...SEL].filter(stackable).length;
   $('selN').textContent = n===1 ? '1 cosa' : `${n} cosas`;
-  $('selLock').textContent = locked ? 'Destrabar' : 'Trabar'; $('selPile').hidden = !st; $('selExp').hidden = !cards; $('selOrd').hidden = n < 2;
+  $('selLock').textContent = locked ? 'Destrabar' : 'Trabar'; $('selPile').hidden = !st; $('selExp').hidden = !cards; { const l = selEls().filter(clippable), c = clipIds(l); $('selClip').hidden = l.length < 2; $('selClip').textContent = c.size===1 && !c.has('') ? 'Sacar clip' : 'Clip'; $('selMk').hidden = !l.length; } $('selOrd').hidden = n < 2;
 }
 /* el lazo se dibuja con el mismo hilo trenzado del corcho */
 function threadPaths(d, col){ const hi = `color-mix(in srgb, ${col} 45%, #fff)`, lo = `color-mix(in srgb, ${col} 60%, #000)`;
   return `<path d="${d}" transform="translate(2,5)" stroke="#0000004d" stroke-width="2.8" fill="none"/><path d="${d}" stroke="${lo}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${col}" stroke-width="2.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" stroke="${hi}" stroke-width="1" fill="none" stroke-dasharray="2 3" stroke-linecap="round" opacity=".8"/>`; }
 const inPoly = (x, y, ps) => { let c = false; for (let i = 0, j = ps.length-1; i < ps.length; j = i++){ const [xi,yi] = ps[i], [xj,yj] = ps[j]; if ((yi > y) !== (yj > y) && x < (xj-xi)*(y-yi)/(yj-yi) + xi) c = !c; } return c; };
 function dragWith(e, mv, up){
-  BD = {ext:true, id:-1};
+  BD = {ext:true, id:-1, stop:()=>u({pointerId:e.pointerId, type:'pointercancel', stop:true})};
   const m = ev => { if (ev.pointerId === e.pointerId) mv(ev); }, u = ev => { if (ev.pointerId !== e.pointerId) return; document.removeEventListener('pointermove', m); document.removeEventListener('pointerup', u); document.removeEventListener('pointercancel', u); BD = null; $('guides')?.remove();
     const stop = c => { c.stopPropagation(); c.preventDefault(); }; document.addEventListener('click', stop, {capture:true, once:true}); setTimeout(()=>document.removeEventListener('click', stop, {capture:true}), 60);
     up(ev); if (pendingRender) setTimeout(render, 0); };
@@ -2745,14 +2795,14 @@ function startLasso(e, el){
     sv.innerHTML = threadPaths(strokePath(pts), col) + (pts.length > 6 ? `<path d="M${pts[pts.length-1]} L${pts[0]}" stroke="${col}" stroke-width="1.4" stroke-dasharray="5 5" opacity=".6"/>` : ''); },
   ev=>{ sv.remove(); setLasso(false); if (ev.type==='pointercancel') return;
     const small = pts.length < 6; if (!add) SEL.clear();
-    if (small){ if (el && add){ const k = selKey(el); SEL.has(k) ? SEL.delete(k) : SEL.add(k); } paintPick(); return; }
+    if (small){ if (el && add) selFlip(el); paintPick(); return; }
     boardEls().forEach(x=>{ if (x.classList.contains('cfout')) return; const r = x.getBoundingClientRect(), inn = (a,b) => inPoly(r.left + r.width*a, r.top + r.height*b, pts);
-      if (x.matches('.carton') ? [[.04,.04],[.96,.04],[.04,.96],[.96,.96]].every(q=>inn(...q)) : inn(.5,.5)) SEL.add(selKey(x)); });
+      if (x.matches('.carton') ? [[.04,.04],[.96,.04],[.04,.96],[.96,.96]].every(q=>inn(...q)) : inn(.5,.5)) mates(x).forEach(m=>SEL.add(selKey(m))); });
     paintPick(); if (!SEL.size) toast('El lazo no agarró nada. Encerrá el centro de las cosas'); });
 }
-function groupDrag(e){
+function groupDrag(e, only, tap){
   if (viewLocked()){ dragWith(e, ()=>{}, ()=>toast('La vista está trabada')); return; }
-  const keys = new Set(SEL), cg = new Set([...SEL].filter(k=>k[0]==='g').map(k=>k.slice(2)));
+  const keys = new Set(only || SEL), cg = new Set([...keys].filter(k=>k[0]==='g').map(k=>k.slice(2)));
   boardEls().forEach(el=>{ const o = keyObj(selKey(el)); if (o?.cg && cg.has(o.cg)) keys.add(selKey(el)); });
   const ms = boardEls().filter(el=>keys.has(selKey(el)) && !keyObj(selKey(el))?.lock).map(el=>({el, key:selKey(el), ...rectOf(el)}));
   if (!ms.length){ dragWith(e, ()=>{}, ()=>toast('Está todo trabado')); return; }
@@ -2761,20 +2811,21 @@ function groupDrag(e){
   dragWith(e, ev=>{ dx = (ev.clientX-e.clientX)/Z(); dy = (ev.clientY-e.clientY)/Z(); if (!moved && Math.hypot(dx,dy)*Z() < 5) return; moved = true;
     const q = snapTo(box, Math.max(0, x0+dx), Math.max(8, y0+dy), skip, ev); dx = q.x-x0; dy = q.y-y0;
     ms.forEach(m=>{ m.el.style.left = m.x+dx + 'px'; m.el.style.top = m.y+dy + 'px'; }); into = stk ? pileAt(ev, el=>skip.has(el)) : null; markDrop(into); drawThreads(); },
-  ev=>{ markDrop(null); if (!moved){ clearSel(); return; } if (into && ev.type==='pointerup'){ moveInto(ms.map(m=>m.key), into.dataset.pile); return; } const t = Date.now(); lastRec = 0; sfx('pin');
+  ev=>{ markDrop(null); if (ev.stop){ render(); return; } if (!moved){ if (!tap) clearSel(); else if (ev.type==='pointerup' && !lpEat) tap(e); return; } if (into && ev.type==='pointerup'){ moveInto(ms.map(m=>m.key), into.dataset.pile); return; } const t = Date.now(); lastRec = 0; sfx('pin');
     ms.sort((a,b)=>(keyObj(a.key)?.zt||0)-(keyObj(b.key)?.zt||0)).forEach((m,i)=>{ const o = keyObj(m.key), ex = {zt:t+i};
       if (m.key[0]!=='g' && !(o?.cg && cg.has(o.cg))) ex.cg = hostAt(m.x+dx+m.w/2, m.y+dy+m.h/2)?.id; moveObj(m.key, m.x+dx, m.y+dy, ex); });
     render(); });
 }
 $('desk').addEventListener('pointerdown', e=>{
   if (!$('board') || e.button || DRAW || BD || e.target.closest('.tmenu, .binvite, .sdrawer, .shtabs')) return;
-  const el = e.target.closest('.bi, .sticky, .carton');
+  const el = e.target.closest('.bi, .sticky, .carton'); if (MARK && !MARK.ids && e.target.closest('.card[data-id]')){ e.stopPropagation(); return; }
   if (!LASSO && e.target.closest('.srcchip, .ndel, .gdel, .gpen, .gres, .pres, .frg, .mplay, .mpin, .pin, .ppin, .gpin, .tlabel, .hit')) return;
   const take = () => { e.stopPropagation(); e.preventDefault(); closeTMenu(); traceOff(); if (document.activeElement?.closest?.('.sticky')) document.activeElement.blur(); };
   if (LASSO || (e.shiftKey && (!el || el.matches('.carton')))){ take(); startLasso(e, el); return; }
-  if (e.shiftKey && el){ take(); const k = selKey(el); SEL.has(k) ? SEL.delete(k) : SEL.add(k); paintPick(); dragWith(e, ()=>{}, ()=>{}); return; }
+  if (e.shiftKey && el){ take(); selFlip(el); paintPick(); dragWith(e, ()=>{}, ()=>{}); return; }
   if (el && SEL.has(selKey(el))){ take(); groupDrag(e); return; }
   if (SEL.size) clearSel();
+  if (el?.dataset.cl && !viewLocked() && !mates(el).some(m=>keyObj(selKey(m))?.lock)){ take(); groupDrag(e, mates(el).map(selKey), clipTap); }
 }, true);
 function selLock(){ const ks = [...SEL], on = !ks.every(k=>keyObj(k)?.lock); lastRec = 0; ks.forEach(k=>put(k[0], {...keyObj(k), lock:on, updated:Date.now()})); render(); toast(on ? 'Trabado en su lugar' : 'Destrabado', undo); }
 function selTrash(){
@@ -2793,7 +2844,7 @@ function selStack(btn){
 function arrange(mode){
   if (viewLocked()){ toast('La vista está trabada'); return; }
   const cg = new Set([...SEL].filter(k=>k[0]==='g').map(k=>k.slice(2)));
-  const it = selEls().filter(el=>{ const o = keyObj(selKey(el)); return !o?.lock && !(o?.cg && cg.has(o.cg)); }).map(el=>({el, key:selKey(el), ...rectOf(el)}));
+  const it = selEls().filter(el=>{ if (el.matches('.atras')) return false; const o = keyObj(selKey(el)); return !o?.lock && !(o?.cg && cg.has(o.cg)); }).map(el=>({el, key:selKey(el), ...rectOf(el)}));
   if (it.length < 2){ toast('Hacen falta dos cosas sin trabar'); return; }
   const x0 = Math.min(...it.map(m=>m.x)), y0 = Math.min(...it.map(m=>m.y)), G = 30, mh = Math.max(...it.map(m=>m.h));
   const read = [...it].sort((a,b)=>Math.abs((a.y+a.h/2)-(b.y+b.h/2)) > mh*.5 ? a.y-b.y : a.x-b.x);
@@ -2804,19 +2855,51 @@ function arrange(mode){
   else { const cols = Math.ceil(Math.sqrt(it.length)), cw = Math.max(...it.map(m=>m.w)) + G; let y = y0;
     for (let i = 0; i < read.length; i += cols){ const row = read.slice(i, i+cols), h = Math.max(...row.map(m=>m.h)); row.forEach((m,j)=>{ m.nx = x0 + j*cw + (cw-G-m.w)/2; m.ny = y; }); y += h + G; } }
   lastRec = 0; const all = [];
-  it.forEach(m=>{ all.push([m.el, m.nx, m.ny]); moveObj(m.key, m.nx, m.ny);
+  it.forEach(m=>{ mates(m.el).forEach(x=>{ all.push([x, m.nx, m.ny]); moveObj(selKey(x), m.nx, m.ny); });
     if (m.key[0]==='g') boardEls().forEach(el=>{ const k = selKey(el), o = keyObj(k); if (o?.cg===m.key.slice(2) && k[0]!=='g'){ const r = rectOf(el), nx = r.x+m.nx-m.x, ny = r.y+m.ny-m.y; all.push([el, nx, ny]); moveObj(k, nx, ny); } }); });
+  glide(all);
+}
+/* lleva cada cosa a su lugar nuevo, con los hilos detrás, y después redibuja */
+function glide(all){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches){ render(); return; }
   all.forEach(([el])=>el.classList.add('glide')); void $('board').offsetWidth; all.forEach(([el,x,y])=>{ el.style.left = x+'px'; el.style.top = y+'px'; });
   const t0 = performance.now(), tick = () => { if (!$('board')) return; drawThreads(); if (performance.now()-t0 < 340) requestAnimationFrame(tick); else render(); }; tick(); sfx('paper');
 }
 $('tLasso').onclick = () => setLasso(!LASSO);
+/* ---------- Clip: junta fichas sin hacer una pila. Campo `clip` (el mismo id en todas); el orden es el de siempre, `zt` ---------- */
+const clippable = el => el.matches('.bi') && !el.querySelector('.pile');
+const clipIds = els => new Set(els.map(el=>el.dataset.cl || ''));
+function clipSel(){
+  const els = selEls().filter(clippable); if (els.length < 2){ toast('Elegí dos fichas o más para ponerles un clip'); return; }
+  if (viewLocked() || els.some(el=>keyObj(selKey(el))?.lock)){ toast(viewLocked() ? 'La vista está trabada' : 'Hay fichas trabadas'); return; }
+  const ids = clipIds(els); if (ids.size===1 && !ids.has('')) return unclip(els);
+  /* en orden de lectura; dentro de un clip que ya estaba, como estaban */
+  const it = els.map((el,i)=>({el, i, key:selKey(el), ...rectOf(el)})).sort((a,b)=>Math.abs(a.y-b.y) > 70 ? a.y-b.y : a.x-b.x || b.i-a.i), f = it[0], x = f.x, y = Math.max(34, f.y), cg = hostAt(x + f.w/2, y + f.h/2)?.id;
+  const id = newId('k'), t = Date.now(); lastRec = 0; it.forEach((m,i)=>moveObj(m.key, x, y, {clip:id, cg, zt:t + it.length - i}));
+  SEL.clear(); paintPick(); sfx('pin'); glide(it.map(m=>[m.el, x, y])); toast(`${it.length} fichas con clip`, undo);
+}
+function unclip(els){
+  const l = [...els].reverse(), r = rectOf(l[0]), t = Date.now(); lastRec = 0; // la última dibujada es la de adelante
+  const all = l.map((el,i)=>[el, r.x + i*34, r.y + i*46]); all.forEach(([el,x,y],i)=>moveObj(selKey(el), x, y, {clip:undefined, cg:hostAt(x + r.w/2, y + r.h/2)?.id, zt:t+i}));
+  SEL.clear(); paintPick(); $('board').querySelectorAll('.clipb').forEach(b=>{ if (els.includes(b.parentNode)) b.remove(); }); sfx('paper'); glide(all); toast('Clip afuera', undo);
+}
+/* pone una adelante; las demás conservan el orden y el lugar */
+function clipFront(els, el){ const r = rectOf(els.at(-1)), i = els.indexOf(el), l = [...els.slice(i+1), ...els.slice(0, i+1)], t = Date.now(); lastRec = 0; l.forEach((x,j)=>moveObj(selKey(x), r.x, r.y, {zt:t+j})); sfx('paper'); render(); }
+function clipOut(els, el){ if (els.length < 3) return unclip(els); const r = rectOf(el); lastRec = 0; moveObj(selKey(el), r.x + r.w + 26, r.y, {clip:undefined, zt:Date.now(), cg:hostAt(r.x + r.w*1.5 + 26, r.y + r.h/2)?.id}); sfx('paper'); render(); }
+const clipRows = el => { const l = mates(el); if (l.length < 2) return []; const back = el!==l.at(-1);
+  return ['-', back ? {icon:IC.front, label:'Poner adelante', run:()=>clipFront(l, el)} : {icon:IC.front, label:'Pasar a la que sigue', run:()=>clipFront(l, l.at(-2))}, {icon:IC.out, label:'Sacar esta del clip', run:()=>clipOut(l, el)}, {icon:IC.clip, label:'Sacar el clip', run:()=>unclip(l)}]; };
+function clipTap(e){
+  const t = e.target, el = t.closest('.bi'), o = keyObj(selKey(el)), l = t.closest('.wl, .ul');
+  if (t.closest('.clipb')){ const r = t.closest('.clipb').getBoundingClientRect(); ctxOpen({clientX:r.right + 4, clientY:r.top + 20}, clipRows(el).slice(1).filter(x=>x.label!=='Sacar esta del clip')); }
+  else if (l) goLink(l); else open(o.ref || o.id);
+}
 $('tFollow').onclick = () => { $('tgFollow').click(); toast(P.follow ? 'Seguir hilos: activado' : 'Seguir hilos: apagado'); };
 $('selbar').addEventListener('click', e=>{ const b = e.target.closest('button'); if (!b) return; const r = b.getBoundingClientRect(), at = {clientX:r.left, clientY:r.bottom+8};
-  if (b.id==='selX') clearSel(); else if (b.id==='selLock') selLock(); else if (b.id==='selTrash') selTrash(); else if (b.id==='selPile') selStack(b);
+  if (b.id==='selX') clearSel(); else if (b.id==='selLock') selLock(); else if (b.id==='selTrash') selTrash(); else if (b.id==='selPile') selStack(b); else if (b.id==='selClip') clipSel(); else if (b.id==='selMk') marksOpen();
   else if (b.id==='selExp') exportDlg([...SEL].filter(k=>k[0]==='c').map(k=>k.slice(2)));
   else if (b.id==='selOrd') ctxOpen(at, [{icon:IC.grid, label:'En grilla', run:()=>arrange('grid')}, {icon:IC.row, label:'En fila', run:()=>arrange('row')}, {icon:IC.col, label:'En columna', run:()=>arrange('col')}, '-', {icon:IC.left, label:'Alinear a la izquierda', run:()=>arrange('left')}, {icon:IC.top, label:'Alinear arriba', run:()=>arrange('top')}]); });
 Object.assign(IC, {
+  clip:'<svg viewBox="0 0 24 24"><path d="M8 9V7a4 4 0 0 1 8 0v10a3 3 0 0 1-6 0V9"/></svg>', out:'<svg viewBox="0 0 24 24"><path d="M4 9h9v10H4zM12 12l8-8M14.500 4H20v5.500"/></svg>', mark:'<svg viewBox="0 0 24 24"><path d="M10 4h4c1.500 2-1 4 .5 8h-5C11 8 8.500 6 10 4zM5 12h14v4H5zM6 20h12"/></svg>', env:'<svg viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg>',
   grid:'<svg viewBox="0 0 24 24"><path d="M4 5h7v5H4zM13 5h7v5h-7zM4 14h7v5H4zM13 14h7v5h-7z"/></svg>', row:'<svg viewBox="0 0 24 24"><path d="M3 8h5v8H3zM9.500 8h5v8h-5zM16 8h5v8h-5z"/></svg>', col:'<svg viewBox="0 0 24 24"><path d="M8 3h8v5H8zM8 9.500h8v5H8zM8 16h8v5H8z"/></svg>',
   left:'<svg viewBox="0 0 24 24"><path d="M4 3v18M7 6h12v4H7zM7 14h7v4H7z"/></svg>', top:'<svg viewBox="0 0 24 24"><path d="M3 4h18M6 7v12h4V7zM14 7v7h4V7z"/></svg>', print:'<svg viewBox="0 0 24 24"><path d="M7 9V4h10v5M7 17H4V9h16v8h-3M7 14h10v6H7z"/></svg>', find:'<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M15.500 15.500L20 20"/></svg>'});
 
@@ -2843,10 +2926,11 @@ function traceSet(key){
   all.forEach(t=>[t.a, t.b].forEach(e=>{ const b = baseEnd(e); (at.get(b) || at.set(b, []).get(b)).push(t.id); }));
   for (const k of ['c','s','n']) for (const o of mapOf(k).values()) if (o.cg && S.cartons.has(o.cg)){ (inn.get(o.cg) || inn.set(o.cg, []).get(o.cg)).push(o.id); home.set(o.id, o.cg); }
   const twin = new Map(); S.notes.forEach(n=>{ if (n.ref){ twin.set(n.id, [n.ref]); (twin.get(n.ref) || twin.set(n.ref, []).get(n.ref)).push(n.id); } });
+  const cm = new Map(); for (const k of ['c','n']) for (const o of mapOf(k).values()) if (o.clip) (cm.get(o.clip) || cm.set(o.clip, []).get(o.clip)).push(o.id);
   const add = id => { const st = S.threads.has(id) ? ts : els; if (!st.has(id)){ st.add(id); todo.push(id); } };
   add(key.startsWith('t:') ? key.slice(2) : key);
   while (todo.length){ const id = todo.pop(); (at.get(id) || []).forEach(add); const t = S.threads.get(id); if (t){ add(baseEnd(t.a)); add(baseEnd(t.b)); }
-    (inn.get(id) || []).forEach(add); (twin.get(id) || []).forEach(add); const h = home.get(id); if (h && at.has(h)) add(h); }
+    (inn.get(id) || []).forEach(add); (twin.get(id) || []).forEach(add); { const c = (S.cards.get(id) || S.notes.get(id))?.clip; if (c) cm.get(c).forEach(add); } const h = home.get(id); if (h && at.has(h)) add(h); }
   return ts.size ? {ts, els} : null;
 }
 function paintTrace(){ const bd = $('board'); if (!bd) return; bd.classList.toggle('tracing', !!TRACE); if (!TRACE) return;
@@ -2897,6 +2981,7 @@ function jumpTo(k, id, lid){
   if (P.view!=='free' || Z() < .65){ P.view = 'free'; if (Z() < .65) P.zoom = 1; savePrefs(); }
   $('q').value = ''; CF = null; if (location.hash.replace('#','') !== h) location.hash = h; render();
   setTimeout(()=>{ const el = k==='t' ? document.querySelector(`.tlabel[data-t="${id}"][data-l="${lid}"]`) : k==='n' ? document.querySelector(`.sticky[data-n="${id}"]`) : k==='g' ? document.querySelector(`.carton[data-g="${id}"]`) : document.querySelector(`.bi[data-id="${id}"]`);
+    if (el?.matches('.atras')) return clipFront(mates(el), el), jumpTo(k, id, lid);
     const w = $('bwrap'); if (!el || !w) return; const r = el.getBoundingClientRect(), v = w.getBoundingClientRect();
     w.scrollTo({left:w.scrollLeft + r.left + r.width/2 - v.left - v.width/2, top:w.scrollTop + r.top + r.height/2 - v.top - v.height/2, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
     el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 2200); }, 140);
@@ -2980,6 +3065,7 @@ async function cardsPdf(cards, four, tick){
 }
 async function boardPng(){
   const bd = $('board'), H = await shotLib(), rs = boardEls().map(rectOf).concat(scopeLines().map(l=>({x:l.x1-12, y:Math.min(l.y1,l.y2)-36, w:l.x2-l.x1+24, h:90}))); bd.querySelectorAll('.dtag:not(.none)').forEach(t=>rs.push({x:t.offsetLeft-t.offsetWidth/2, y:t.offsetTop, w:t.offsetWidth, h:t.offsetHeight})); if (!rs.length) throw new Error('El corcho está vacío');
+  bd.querySelectorAll('.pile.open').forEach(l=>{ const r = rectOf(l.closest('.bi')); rs.push({...r, y:r.y-90, h:r.h+180}); });
   bd.querySelectorAll('.tlabel').forEach(l=>rs.push({x:l.offsetLeft-60, y:l.offsetTop, w:120, h:60})); Object.values(TGEOM).forEach(g=>{ if (S.threads.size) rs.push({x:Math.min(g.a.x,g.b.x), y:Math.min(g.a.y,g.b.y), w:Math.abs(g.a.x-g.b.x), h:Math.max(g.a.y,g.b.y,(g.a.y+g.b.y)/4+g.c.y/2)-Math.min(g.a.y,g.b.y)}); });
   const pad = 50, x0 = Math.min(...rs.map(r=>r.x))-pad, y0 = Math.min(...rs.map(r=>r.y))-pad, W = Math.ceil(Math.max(...rs.map(r=>r.x+r.w))+pad-x0), Hh = Math.ceil(Math.max(...rs.map(r=>r.y+r.h))+pad-y0);
   const st = stage(), wr = document.createElement('div'), c = bd.cloneNode(true); wr.className = 'xboard'; wr.style.cssText = `width:${W}px;height:${Hh}px`;
@@ -3325,6 +3411,7 @@ function sfx(kind){
   const noise = (at, dur, type, f0, f1, vol, q=.8) => { const b = a.createBuffer(1, Math.ceil(a.sampleRate*dur), a.sampleRate), x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random()*2-1; const s = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(); s.buffer = b; f.type = type; f.Q.value = q; f.frequency.setValueAtTime(f0, at); f.frequency.exponentialRampToValueAtTime(f1, at+dur); g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(vol, at+dur*.15); g.gain.exponentialRampToValueAtTime(.0005, at+dur); s.connect(f).connect(g).connect(a.destination); s.start(at); };
   const thud = (at, f, vol, dur=.07) => { const o = a.createOscillator(), g = a.createGain(); o.frequency.setValueAtTime(f, at); o.frequency.exponentialRampToValueAtTime(f*.5, at+dur); g.gain.setValueAtTime(vol, at); g.gain.exponentialRampToValueAtTime(.0005, at+dur); o.connect(g).connect(a.destination); o.start(at); o.stop(at+dur+.02); };
   if (kind==='pin'){ thud(t0, 190, .16); noise(t0, .025, 'bandpass', 2600, 1400, .1); }
+  else if (kind==='stamp'){ thud(t0, 120, .22, .09); noise(t0, .04, 'lowpass', 900, 300, .16); }
   else if (kind==='paper') noise(t0, .2, 'bandpass', 1800, 4200, .07);
   else if (kind==='tape'){ for (let i = 0; i < 7; i++) noise(t0+i*.028+Math.random()*.008, .03, 'highpass', 2600+i*260, 4200, .05); }
   else if (kind==='snip'){ noise(t0, .03, 'highpass', 5200, 3600, .11); noise(t0+.075, .035, 'highpass', 6200, 4200, .13); }
@@ -3518,10 +3605,83 @@ $('pad').addEventListener('pointerdown', e=>{
 document.querySelector('.padh').addEventListener('dblclick', e=>{ if (!e.target.closest('button')) $('padFloat').click(); });
 addEventListener('resize', ()=>{ if (!$('pad').hidden) padPlace(); });
 
+/* ---------- Marcas: sellos, banderitas y puntos ---------- */
+let MARK = null; // {k:'s'|'f'|'p'|'x', v, ids}: lo elegido en el panel; con ids se aplica a esas fichas, sin ids se toca la ficha
+const STAMPS = [['REVISADO','azul'],['URGENTE','roja'],['DUDOSO','roja'],['LISTO','verde']], MKMAX = {s:3, f:4, p:4};
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
+/* los de siempre, los propios y los que ya se usaron en alguna ficha (así aparecen también en otro equipo) */
+function stampList(){ const m = new Map(STAMPS); (P.stamps||[]).forEach(([t,c])=>m.set(t, c)); for (const c of S.cards.values()) for (const x of c.mk?.s || []) if (!m.has(x.t)) m.set(x.t, x.c); return [...m].map(([t,c])=>[t, P.stInk?.[t] || c]); }
+function setMarks(id, f){ // f cambia una copia de las marcas de la ficha
+  const c = S.cards.get(id); if (!c) return false; const m = {s:[...(c.mk?.s||[])], f:[...(c.mk?.f||[])], p:[...(c.mk?.p||[])]}; if (f(m)===false) return false;
+  const mk = Object.fromEntries(Object.entries(m).filter(([,l])=>l.length)); put('c', {...c, mk:Object.keys(mk).length ? mk : undefined, updated:Date.now()});
+  const n = S.cards.get(id); document.querySelectorAll(`#desk .card[data-id="${CSS.escape(id)}"]`).forEach(el=>{ el.querySelectorAll('.mks, .flg').forEach(x=>x.remove()); el.insertAdjacentHTML('beforeend', marksHTML(n)); el.classList.toggle('hasf', !!n.mk?.f); el.classList.toggle('hasp', !!n.mk?.p); el.classList.toggle('hass', !!n.mk?.s); el.style.setProperty('--pd', n.mk?.p?.length || 0); });
+  return true;
+}
+const sameMk = (k, a, b) => k==='p' ? a===b : k==='f' ? a.c===b.c && (a.t||'')===(b.t||'') : a.t===b.t;
+const hasMk = (id, k, v) => (S.cards.get(id)?.mk?.[k] || []).some(x=>sameMk(k, x, v));
+function addMk(id, k, v, at){
+  return setMarks(id, m=>{ const l = m[k], i = l.findIndex(x=>sameMk(k, x, v)); if (k==='s'){ const q = {...v, r:Math.round((Math.random()*14-8)*10)/10, x:at?.x ?? .6 - l.length*.06, y:at?.y ?? .68 - l.length*.2}; if (i >= 0) l.splice(i, 1); else if (l.length >= MKMAX.s){ toast('Entran tres sellos por ficha'); return false; } l.push(q); return; }
+    if (i >= 0) return false; if (l.length >= MKMAX[k]){ toast(k==='f' ? 'Entran cuatro banderitas por ficha' : 'Entran cuatro puntos por ficha'); return false; } l.push(v); });
+}
+const offMk = (id, k, v) => setMarks(id, m=>{ m[k] = m[k].filter(x=>!sameMk(k, x, v)); });
+function markNow(){ // la marca elegida, con lo que diga el panel en este momento
+  const {k, v} = MARK; if (k==='s') return {t:v, c:(stampList().find(x=>x[0]===v) || [0,'azul'])[1], ...(P.stDate ? {d:today()} : {})}; if (k==='f') return {c:v, ...(MARK.ch ? {t:MARK.ch} : {})}; return v;
+}
+function markPick(k, v){
+  if (!MARK) return; const same = MARK.k===k && MARK.v===v; Object.assign(MARK, {k, v}); lastRec = 0;
+  if (MARK.ids){ const ids = MARK.ids.filter(id=>S.cards.has(id)), m = markNow();
+    if (k==='x') ids.forEach(id=>S.cards.get(id).mk && setMarks(id, m=>{ m.s = []; m.f = []; m.p = []; }));
+    else { const all = ids.every(id=>hasMk(id, k, m)); ids.forEach(id=>all ? offMk(id, k, m) : hasMk(id, k, m) || addMk(id, k, m)); }
+    sfx(k==='s' ? 'stamp' : 'paper'); }
+  else if (same) MARK.k = MARK.v = null;
+  markPaint();
+}
+function marksOpen(ids){
+  ids ||= [...new Set(selEls().filter(clippable).map(el=>{ const o = keyObj(selKey(el)); return o.ref || o.id; }))]; if (!ids.length) ids = null;
+  if ($('marks') && !ids && !MARK?.ids){ marksClose(); return; }
+  marksClose(); if ($('bring')) bringClose(); MARK = {k:null, v:null, ids, ch:''}; const d = document.createElement('div'); d.id = 'marks'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Marcas'); document.body.appendChild(d); document.body.classList.add('marking'); markPaint(); sfx('paper');
+}
+function marksClose(){ MARK = null; $('marks')?.remove(); document.body.classList.remove('marking','mkarm','mkx'); }
+function markPaint(){
+  const d = $('marks'); if (!d) return; const {k, v, ids} = MARK, on = (a, b) => ids ? a!=='x' && ids.every(id=>hasMk(id, a, a==='s' ? {t:b} : a==='f' ? {c:b, t:MARK.ch} : b)) : k===a && v===b, own = new Set((P.stamps||[]).map(x=>x[0]));
+  const cur_ = k==='s' ? v : null, ink = cur_ && stampList().find(x=>x[0]===cur_)?.[1];
+  const hint = ids ? (ids.length===1 ? `Para «${esc(titleOf(S.cards.get(ids[0]) || {text:''}) || 'esta ficha')}»` : `Para ${ids.length} fichas`) : k==='x' ? 'Tocá la marca que quieras quitar' : k ? 'Tocá las fichas donde va' : 'Elegí una marca y tocá las fichas';
+  d.innerHTML = `<div class="mkh"><span aria-live="polite">${hint}</span><button class="bx" data-mx aria-label="Cerrar">×</button></div><div class="mkb">
+    <h6>Sellos</h6><div class="tinteros">${stampList().map(([t,c])=>`<span class="stq"><button class="stc" data-st="${esc(t)}" aria-pressed="${on('s',t)}" style="--c:${by(INKST,c).hex}">${esc(t)}</button>${own.has(t) ? `<button class="stx" data-stx="${esc(t)}" aria-label="Quitar el sello ${esc(t)} de la lista">×</button>` : ''}</span>`).join('')}<input class="stnew" id="stNew" maxlength="14" placeholder="+ NUEVO" autocomplete="off" aria-label="Sello nuevo: escribí el texto y Enter"></div>
+    <p><span>Fecha de hoy</span><button class="mkl" data-mdate aria-pressed="${!!P.stDate}">${P.stDate ? 'Sí' : 'No'}</button></p>
+    ${cur_ ? `<p><span>Tinta de ${esc(cur_)}</span><span class="mki">${INKST.map(x=>`<button data-ink="${x.id}" aria-label="Tinta ${x.id}" aria-pressed="${x.id===ink}" style="--c:${x.hex}"></button>`).join('')}</span></p>` : ''}
+    <h6>Banderitas</h6><div class="tinteros fila">${FLAGS.map(x=>`<button class="flq" data-fl="${x.id}" aria-label="Banderita ${x.id}" aria-pressed="${on('f',x.id)}" style="--c:${x.hex}"></button>`).join('')}</div>
+    <p><label for="mkCh">Letra o número</label><input id="mkCh" maxlength="2" autocomplete="off" value="${esc(MARK.ch)}" placeholder="–"></p>
+    <h6>Puntos</h6><div class="tinteros fila">${DOTS.map(x=>`<button class="dtq" data-dt="${x.id}" aria-label="Punto ${x.id}" aria-pressed="${on('p',x.id)}" style="--c:${x.hex}"></button>`).join('')}</div>
+    <button class="tb mkdel" data-mdel aria-pressed="${!ids && k==='x'}">${ids ? 'Quitar todas las marcas' : 'Quitar marcas'}</button></div>`;
+  document.body.classList.toggle('mkarm', !ids && !!k); document.body.classList.toggle('mkx', !ids && k==='x');
+}
+document.addEventListener('click', e=>{
+  if (!MARK) return; const d = $('marks'), b = e.target.closest('button');
+  if (d.contains(e.target)){ if (!b){ if (e.target.closest('.mkh') && innerWidth < 700 && document.body.classList.contains('mkarm')) markPick(MARK.k, MARK.v); return; } const q = b.dataset;
+    if ('mx' in q) marksClose(); else if (q.st) markPick('s', q.st); else if (q.fl) markPick('f', q.fl); else if (q.dt) markPick('p', q.dt); else if ('mdel' in q) markPick('x', 1);
+    else if ('mdate' in q){ P.stDate = !P.stDate; savePrefs(); markPaint(); }
+    else if (q.ink){ P.stInk = {...(P.stInk||{}), [MARK.v]:q.ink}; savePrefs(); if (MARK.ids){ lastRec = 0; MARK.ids.forEach(id=>hasMk(id, 's', {t:MARK.v}) && setMarks(id, m=>{ m.s = m.s.map(x=>x.t===MARK.v ? {...x, c:q.ink} : x); })); } markPaint(); }
+    else if (q.stx){ P.stamps = (P.stamps||[]).filter(x=>x[0]!==q.stx); savePrefs(); if (MARK.v===q.stx) MARK.k = MARK.v = null; markPaint(); }
+    return; }
+  if (MARK.ids || !MARK.k) return; const c = e.target.closest('#desk .card[data-id]'); if (!c || c.closest('.trashed')) return;
+  e.preventDefault(); e.stopPropagation(); const id = c.dataset.id, x = e.target.closest('[data-mk]'); lastRec = 0;
+  if (MARK.k==='x'){ if (x && setMarks(id, m=>{ m[x.dataset.mk[0]].splice(+x.dataset.mk.slice(1), 1); })) sfx('paper'); return; }
+  const m = markNow(); if (MARK.k!=='s'){ if (hasMk(id, MARK.k, m)) offMk(id, MARK.k, m); else addMk(id, MARK.k, m); sfx('paper'); return; }
+  const r = c.getBoundingClientRect(), lim = (v, a) => Math.round(Math.max(a, Math.min(1-a, v))*1000)/1000; if (addMk(id, 's', m, P.view==='list' && !$('board') ? null : {x:lim((e.clientX-r.left)/r.width, .2), y:lim((e.clientY-r.top)/r.height, .14)})) sfx('stamp');
+}, true);
+document.addEventListener('input', e=>{ if (e.target.id==='mkCh' && MARK){ MARK.ch = e.target.value.trim().toUpperCase(); if (MARK.k && MARK.k!=='f') MARK.k = MARK.v = null; } });
+document.addEventListener('keydown', e=>{
+  if (!MARK || e.isComposing) return;
+  if (e.target.id==='stNew' && e.key==='Enter'){ e.preventDefault(); const t = e.target.value.trim().replace(/\s+/g,' ').toUpperCase(); if (!t) return; if (!stampList().some(x=>x[0]===t)){ P.stamps = [...(P.stamps||[]), [t,'azul']]; savePrefs(); } if (!(MARK.k==='s' && MARK.v===t)) markPick('s', t); return; }
+  if (e.target.id==='mkCh' && e.key==='Enter'){ e.preventDefault(); e.target.blur(); return; }
+  if (e.key==='Escape' && !$('ctx') && $('ed').hidden){ e.preventDefault(); e.stopPropagation(); if (!MARK.ids && MARK.k){ MARK.k = MARK.v = null; markPaint(); } else marksClose(); }
+}, true);
+
 /* ---------- Pantallas táctiles ---------- */
 /* dedo apoyado = clic derecho. Android lo avisa solo; iOS no, así que se cuenta acá y se evita el doble */
 let LP = null, lpAt = 0, lpEat = false, TD = null;
-const dropBD = () => { if (!BD || BD.ext) return; markDrop(null); const b = BD; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else render(); };
+const dropBD = () => { if (BD?.ext) return BD.stop?.(); if (!BD) return; markDrop(null); const b = BD; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else render(); };
 const lpStop = () => { if (LP) clearTimeout(LP.t); LP = null; };
 document.addEventListener('pointerdown', e=>{
   lpStop(); lpEat = false; lastTouch = e.pointerType==='touch'; if (e.pointerType!=='touch' || !e.isPrimary || DRAW) return;
@@ -3773,7 +3933,7 @@ async function updBoot(){
 
 /* ---------- Escritorio: ventana, base de datos, respaldos ---------- */
 const dbSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1).replace('.', ',') + ' MB';
-const today = () => { const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+const dayStamp = () => { const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 const plural = (n, a, b) => `${nf(n)} ${n===1 ? a : b}`;
 let DBI = null;
 const totalCards = () => typeof allOf === 'function' ? allOf(S.cards).length : S.cards.size;   // de todos los tableros
@@ -3801,7 +3961,7 @@ function woodDialog({title, html, actions}){
 }
 async function exportDb(){
   await flushNow();
-  const path = await DC.pickSave(`DevilCards ${today()}.sqlite`).catch(()=>null);
+  const path = await DC.pickSave(`DevilCards ${dayStamp()}.sqlite`).catch(()=>null);
   if (!path) return;
   try{ const size = await DC.exportDb(path); toast(`Base exportada (${dbSize(size)}): ${plural(totalCards(), 'ficha', 'fichas')}`); }
   catch(e){ toast('No pude exportar: ' + String(e?.message||e)); }

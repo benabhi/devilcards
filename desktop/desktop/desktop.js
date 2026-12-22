@@ -1,6 +1,6 @@
 /* ---------- Escritorio: ventana, base de datos, respaldos ---------- */
 const dbSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1).replace('.', ',') + ' MB';
-const today = () => { const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
+const dayStamp = () => { const d = new Date(), z = n => String(n).padStart(2,'0'); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`; };
 const plural = (n, a, b) => `${nf(n)} ${n===1 ? a : b}`;
 let DBI = null;
 const totalCards = () => typeof allOf === 'function' ? allOf(S.cards).length : S.cards.size;   // de todos los tableros
@@ -28,7 +28,7 @@ function woodDialog({title, html, actions}){
 }
 async function exportDb(){
   await flushNow();
-  const path = await DC.pickSave(`DevilCards ${today()}.sqlite`).catch(()=>null);
+  const path = await DC.pickSave(`DevilCards ${dayStamp()}.sqlite`).catch(()=>null);
   if (!path) return;
   try{ const size = await DC.exportDb(path); toast(`Base exportada (${dbSize(size)}): ${plural(totalCards(), 'ficha', 'fichas')}`); }
   catch(e){ toast('No pude exportar: ' + String(e?.message||e)); }
