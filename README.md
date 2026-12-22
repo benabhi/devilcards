@@ -38,6 +38,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 
 **Ordenar**
 - Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
+- Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
 - Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
 - Cuatro vistas de lo mismo: tarjetas, lista, corcho libre y mapa de vínculos.
 - Buscador de fichas, pilas, notas, carteles y archivos.
