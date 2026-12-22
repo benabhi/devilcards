@@ -22,6 +22,7 @@ Los cambios de la app se hacen en `web/`. La versión online y la de escritorio 
 python3 online/build.py                     # arma dist/
 npm i --no-save playwright && npx playwright install chromium
 node online/test/run.js                     # prueba contra un GitHub de mentira
+node online/test/tactil.js                  # gestos con los dedos en un celular simulado
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
 

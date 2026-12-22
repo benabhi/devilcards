@@ -17,9 +17,9 @@ function ghDlg(again){
     <ol class="ghs"><li><a href="${GH_REPO}" target="_blank" rel="noopener">Creá el repo de datos</a>. Dejalo privado y vacío.</li>
       <li><a href="${GH_KEY}" target="_blank" rel="noopener">Creá una clave</a>. En «Repository access» elegí «Only select repositories» y marcá ese repo. El permiso «Contents» va en «Read and write».</li>
       <li>Completá los dos datos:</li></ol>
-    <form class="ghf"><label>Repo<input name="repo" placeholder="usuario/devilcards-datos" value="${esc(c?.repo || '')}" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
-      <label>Clave<input name="key" type="password" placeholder="github_pat_…" autocomplete="off" required></label>
-      <p class="gherr" role="alert"></p><p class="bkinfo">La clave queda solo en este navegador y se usa únicamente para hablar con GitHub.</p>
+    <form class="ghf"><label>Repo<input name="repo" placeholder="usuario/devilcards-datos" value="${esc(c?.repo || '')}" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>
+      <label>Clave<input name="key" type="password" placeholder="github_pat_…" autocomplete="current-password" required></label>
+      <p class="gherr" role="alert"></p><p class="bkinfo">La clave queda solo en este navegador. Dejá que el navegador la guarde como contraseña y no vas a tener que copiarla en tu próxima compu.</p>
       <div class="xb"><span class="xst"></span><button type="button" class="tb" data-x>Ahora no</button><button class="tb main">Conectar</button></div></form>`;
   const f = body.querySelector('form'), er = body.querySelector('.gherr'), ok = f.querySelector('.main'); f.elements.repo.focus();
   f.onsubmit = async e => { e.preventDefault(); if (job.busy) return; job.busy = ok.disabled = true; ok.textContent = 'Conectando…'; er.textContent = '';
