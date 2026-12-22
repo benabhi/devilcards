@@ -264,7 +264,7 @@ body.freeview{overflow:hidden}
 .zoom button{min-width:26px;height:26px;border:0;background:none;color:#d9cbb8;font:600 15px/1 var(--ui-font);border-radius:3px;cursor:pointer;padding:0 6px}
 .zoom #zlvl{font-size:12px;min-width:44px;font-variant-numeric:tabular-nums}
 .zoom button:hover{background:linear-gradient(#5a3e2c,#3e2a1e);color:#fff;box-shadow:0 1px 0 #ffffff1f inset,0 1px 2px #0009}
-.sticky{position:absolute;z-index:6;width:160px;min-height:var(--nh,150px);padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
+.sticky{position:absolute;z-index:3;width:160px;min-height:var(--nh,150px);padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
   background-color:var(--nc);
   background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nMTYwJz48ZmlsdGVyIGlkPSdmJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjknIG51bU9jdGF2ZXM9JzInIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIC4xMSAwJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI2YpJy8+PC9zdmc+"),
     linear-gradient(180deg,#0000000f 0 20px,#0000 22px),
@@ -273,7 +273,7 @@ body.freeview{overflow:hidden}
     linear-gradient(0deg,#0000001a,#0000 14%);
   border-radius:1px 1px 2px 2px / 1px 1px 14px 6px;
   box-shadow:0 1px 1px #0003,0 2px 0 -1px #0000001a,3px 16px 12px -12px #000c}
-.sticky.drag{cursor:grabbing;z-index:7;box-shadow:0 1px 1px #0003,6px 26px 22px -14px #000d}
+.sticky.drag{cursor:grabbing;z-index:4;box-shadow:0 1px 1px #0003,6px 26px 22px -14px #000d}
 .sticky .tape{position:absolute;left:50%;top:-10px;width:78px;height:25px;margin-left:-39px;transform:rotate(var(--tr));
   background:linear-gradient(180deg,#fffdf3c4,#f1ead4b0);box-shadow:0 1px 1px #0002;backdrop-filter:blur(.4px);
   clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,91% 0,94% 9%,97% 1%,100% 7%,98% 22%,100% 38%,97% 54%,100% 70%,97% 86%,100% 100%,94% 94%,90% 100%,10% 98%,6% 92%,3% 100%,0 95%,2% 78%,0 62%,3% 46%,0 30%,2% 16%)}
@@ -324,6 +324,7 @@ body.freeview{overflow:hidden}
 .threads{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
 #board .pin{background:none;box-shadow:none}
 .bi.drag{z-index:4}
+.bi.drag,.sticky.drag,.fresh{will-change:transform}
 .threads .hit{pointer-events:stroke;cursor:pointer}
 .bi{position:absolute;width:230px;touch-action:none;transform:rotate(var(--r));z-index:3;cursor:grab}
 .bi.drag{cursor:grabbing;z-index:4;transform:rotate(0) scale(1.03)}
@@ -551,7 +552,6 @@ body.freeview{overflow:hidden}
 .tdrag{position:fixed!important;z-index:140;margin:0!important;pointer-events:none;transition:none!important;animation:none!important;box-shadow:0 2px 3px #0005,0 24px 26px -12px #000b!important}
 .chip2.cite span::before{content:"↗ ";opacity:.6}
 .carton.drag{z-index:2}
-.sticky.drag{z-index:7}
 /* papelera: cesto de alambre */
 .bin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;text-decoration:none;color:#e9dccb;aspect-ratio:5/3.2}
 .binart{height:86%;width:auto;filter:drop-shadow(0 6px 8px #0006);transition:transform .2s ease}
@@ -869,7 +869,7 @@ body.bg-quemado{background-image:radial-gradient(130% 90% at 50% 110%,#6e1a0c55 
 .lightbox .lbhost{position:relative;aspect-ratio:var(--ar);width:min(86vw,900px,calc(70vh * var(--ar)));overflow:hidden;background:#1d1a17}
 .lightbox .lbhost img{display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;pointer-events:none;user-select:none}
 .lightbox .lbhost .gink{position:absolute;pointer-events:none;overflow:visible}
-.lightbox.annot .lbhost .gink{box-shadow:0 0 0 3000px #0000008a;outline:1px dashed #fff8}
+.lbvis{position:absolute;pointer-events:none;display:none}.lightbox.annot .lbvis{display:block;box-shadow:0 0 0 3000px #0000008a;outline:1px dashed #fff8}
 .lightbox.annot .lbhost{cursor:crosshair;touch-action:none}
 .lightbox.annot figure{transform:none}
 .lightbox.annot .gink .inkt{pointer-events:bounding-box;cursor:move}
@@ -939,8 +939,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 @media (max-width:640px){.back .blab{width:5.6em;overflow:hidden;text-overflow:ellipsis}}
 .sticky.photo .ppin{cursor:crosshair;pointer-events:auto}
 .sticky.photo .ppin:hover{filter:brightness(1.15);scale:1.12}
-.sticky.pinend{z-index:4}
-.sticky.pinend.drag{z-index:4}
 /* con hilos, la chinche la dibuja el hilo: una sola */
 .sticky.photo.tied .ppin{opacity:0}
 
@@ -978,7 +976,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .sticky.audio.playing .mknob{rotate:120deg}
 .sticky.audio .mname{display:block;margin-top:7px;font:12px/1.2 var(--type);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3d0;text-shadow:0 1px 0 #000a}
 .sticky.media .ppin{top:-7px}
-.sticky.pinend.media{z-index:4}
 /* visor de PDF */
 .lightbox.pdfbox{flex-direction:column}
 .pdfstack{width:min(94vw,920px);height:min(82vh,1200px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:16px;outline:none;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
@@ -1021,7 +1018,7 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
   background:linear-gradient(180deg,#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
 .lightbox .lbacts .tb:hover{filter:brightness(1.12)}
 .lightbox .lbacts .tb:active{box-shadow:inset 0 1px 3px #000c}
-.lightbox .lbacts .tb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lightbox .lbacts .tb svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lightbox .lbacts .tb.lbx{width:var(--th);padding:0;justify-content:center}
 .lightbox .lbacts [data-x]{margin-left:4px;position:relative}
 .lightbox .lbacts [data-x]::before{content:"";position:absolute;left:-7px;top:6px;bottom:6px;width:1px;background:#00000059;box-shadow:1px 0 0 #ffffff14}
@@ -1089,7 +1086,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .sticky:hover .pres{opacity:1}
 @media (hover:none){.pres{opacity:.7}.pres::before{content:"";position:absolute;inset:-8px -10px -10px -8px}}
 .sticky.locked .pres{display:none}
-.sticky.photo.haspins{z-index:4}
 .mpins{position:absolute;pointer-events:none;z-index:2}
 .sticky .mpins{left:10px;right:10px;top:10px;aspect-ratio:var(--ar)}
 .sticky.f-copia .mpins{left:6px;right:6px;top:6px}
@@ -1104,7 +1100,7 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .lbhost .mpin{width:18px;height:18px;margin:-9px 0 0 -9px;cursor:pointer}
 .lightbox.annot:not(.pinning) .mpin{pointer-events:none;opacity:.6}
 .lightbox.pinning .mpin{cursor:move;z-index:3}
-.lightbox.annot.pinning .lbhost .gink{box-shadow:none;outline:0}
+.lightbox.annot.pinning .lbvis{box-shadow:none;outline:0}
 .lightbox .lbacts .tb[aria-pressed=true]{box-shadow:inset 0 2px 4px #000c;background:#0000004d;color:#fff}
 /* cartón sin giro ni capas sueltas: el navegador dejaba costuras oscuras de un pixel al componerlo */
 .carton{transform:none}
@@ -1189,6 +1185,21 @@ body.lassoing .bwrap,body.lassoing .bwrap *{cursor:crosshair!important}
 .cutbar[hidden]{display:none}
 .cutbar button{height:32px;border:0;border-radius:4px;padding:0 12px;background:none;color:#f0e4d3;font:13px var(--ui-font);cursor:pointer}
 .cutbar [data-ok]{background:linear-gradient(#5a4030,#3b2a1f);box-shadow:inset 0 1px 0 #ffffff24,0 1px 2px #000a}
+.frlay .cutbox{touch-action:none;outline:1.5px solid #fff8ea}.frlay .cutbox i::after{border-radius:2px;background:#1b1512;box-shadow:0 0 0 1.5px #fff8ea,0 1px 4px #000a}
+.frlay [data-g=n],.frlay [data-g=s]{left:50%;margin-left:-22px;width:44px;cursor:ns-resize}.frlay [data-g=e],.frlay [data-g=w]{top:50%;margin-top:-22px;height:44px;cursor:ew-resize}
+.frlay [data-g^=n]{top:-6px}.frlay [data-g^=s]{bottom:-6px}.frlay [data-g$=w]{left:-6px}.frlay [data-g$=e]{right:-6px}.frlay :is([data-g=nw],[data-g=se]){cursor:nwse-resize}.frlay :is([data-g=ne],[data-g=sw]){cursor:nesw-resize}
+.frlay .cutbar{left:50%;bottom:14px}.frdrag .frlay .cutbar{visibility:hidden}.lightbox.framing .mpin{pointer-events:none;opacity:.5}
+.pdfz .zreal{width:auto!important;padding:0 10px!important;font:13px var(--ui-font);border-left:1px solid #ffffff14;border-radius:0 4px 4px 0;white-space:nowrap}.pdfz .zreal[aria-pressed=true]{background:#ffffff1c;color:#fff}
+@media (max-width:640px){.lightbox:not(.pdfbox) .lbacts{width:94vw;gap:6px;padding:6px}.lightbox:not(.pdfbox) .lbacts .tb:not(.lbx,.lbhand){flex:1 1 0;order:0;flex-direction:column;justify-content:center;gap:4px;height:52px;padding:0 2px;font-size:11.5px;line-height:1.15;white-space:normal;text-align:center}
+  .lightbox:not(.pdfbox) .lbacts::before{content:"";order:1;flex-basis:100%;height:0;margin-bottom:-6px}.lightbox:not(.pdfbox) .lbacts :is(.pdfz,.lbhand,.lbx){order:2}.lightbox:not(.pdfbox) .lbacts .lbx{margin-left:auto}.lightbox:not(.pdfbox) .lbacts .nm{display:none}}
+/* bordes de la foto en el corcho */
+.frgs{position:absolute;pointer-events:none;z-index:2;left:10px;right:10px;top:10px;aspect-ratio:var(--ar);opacity:0;transition:opacity .15s}.f-copia .frgs{left:6px;right:6px;top:6px}
+.frg{position:absolute;pointer-events:auto;width:40px;height:14px;left:50%;margin-left:-20px;cursor:ns-resize;touch-action:none}.frg::after{content:"";position:absolute;left:8px;right:8px;top:2px;height:4px;border-radius:2px;background:#1b1512;box-shadow:0 0 0 1px #fff8eacc}
+.frg[data-g=n]{top:0}.frg[data-g=s]{bottom:0}.frg[data-g=s]::after{top:auto;bottom:2px}
+.frg:is([data-g=e],[data-g=w]){width:14px;height:40px;margin:-20px 0 0;top:50%;left:auto;cursor:ew-resize}.frg:is([data-g=e],[data-g=w])::after{left:auto;right:2px;top:8px;bottom:8px;width:4px;height:auto}.frg[data-g=e]{right:0}.frg[data-g=w]{left:0}.frg[data-g=w]::after{right:auto;left:2px}
+.pinend .frg[data-g=n]{left:28%}.sticky.photo.framing{transition:none}
+@media (hover:hover){.sticky.photo:hover .frgs,.framing .frgs{opacity:1}}@media (hover:none){.frgs{display:none}}
+.sticky.locked .frgs,.board:is(.vlock,.drawmode,.far) .frgs{display:none}
 .cutbar button:hover{filter:brightness(1.15)}.cutbar [data-no]{font-size:18px;padding:0 10px}
 /* logo: la D con cuernos, en su ficha, es la primera letra del nombre */
 .bar .mark{display:flex;flex:none;align-items:center;gap:1px;font-size:23px;line-height:1;margin:0 10px 0 0;outline-offset:4px}
