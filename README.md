@@ -1,38 +1,55 @@
 # DevilCards
 
-Fichas de cartulina sobre un tablero de corcho, para tomar notas y conectar ideas. Hasta 666 caracteres por ficha.
-
 ![Un corcho con fichas, hilos, notas y un cartón](online/static/captura.webp)
 
 **[Abrir la versión online](https://benabhi.github.io/devilcards/)** · [Cómo montar la tuya en GitHub Pages](https://github.com/benabhi/devilcards/tree/gh-pages#usar-la-tuya)
 
-## Sincronizado con GitHub
+DevilCards es un fichero de cartulina para pensar: cada idea va en una ficha, y las fichas se clavan en un corcho, se unen con hilos, se cuelgan de un cordel o se guardan en pilas y cajones. Todo se ve y se maneja como si estuviera sobre la mesa. En cada ficha entran 666 caracteres, ni uno más, así que cada una dice una sola cosa.
 
-Tus fichas viven en un repo privado tuyo y te siguen a todos lados: escribís en la compu y aparecen en el celular.
+Sirve para estudiar, planear una historia, ordenar una investigación o juntar notas sueltas. No tiene publicidad ni pide crear una cuenta.
 
-![Las mismas fichas en la compu, con cambios por subir, y en el celular, con todo en GitHub](online/static/sincronizar.webp)
+## Un vistazo
 
-- **Sin esperas.** Cada cambio queda al instante en tu equipo y se sube después, solo, en segundo plano.
-- **Siempre sabés cómo estás.** La barra de abajo dice `3 cambios por subir`, `Subiendo 3 cambios…` o `Todo en GitHub`.
-- **Sin conexión también.** Seguís trabajando, y lo pendiente sube cuando vuelve.
-- **Sin pisarse.** Si editás la misma ficha en dos equipos queda la versión más nueva, y la otra se guarda en sus versiones anteriores.
-- **Con historial.** Cada guardado es un commit, con los datos en texto que podés leer y llevarte.
-- **Privado.** No hay servidor en el medio, y la app rechaza los repos públicos.
+| Escribir una ficha | El dorso, con sus datos y vínculos |
+| --- | --- |
+| ![Una ficha abierta para escribir](online/static/ficha.webp) | ![El dorso de la ficha, con número, pila, etiquetas y fichas relacionadas](online/static/dorso.webp) |
 
-La versión online ya lo hace. La de escritorio lo va a sumar como opción, sin dejar su base local.
-
-## Características
-
-- **Escribir:** fichas con letra de máquina o manuscrita que se ajusta sola, dorso, historial, resaltador, vínculos, etiquetas y direcciones web.
-- **Ordenar:** tableros, corchos, pilas, ficheros y papelera, en tarjetas, lista, corcho libre o mapa de vínculos.
-- **Conectar:** hilos con cartelitos y flechas, cartones, cordeles para líneas de tiempo.
-- **Sumar material:** fotos, PDF y audios, con dibujo, formas, texto y recortes.
-- **Llevarte todo:** fichas en PDF, el corcho como imagen y un respaldo completo.
-- **En cualquier pantalla:** compu, tablet o celular, con gestos pensados para el dedo.
+| Tarjetas y pilas | Pilas dentro de pilas |
+| --- | --- |
+| ![Fichas de colores y pilas en la vista de tarjetas](online/static/tarjetas.webp) | ![Una pila abierta, con otras pilas adentro](online/static/pilas.webp) |
 
 | Línea de tiempo en un cordel | Mapa de vínculos |
 | --- | --- |
-| ![Fichas colgadas de un cordel con sus fechas](online/static/cordel.webp) | ![Las fichas unidas por sus vínculos](online/static/mapa.webp) |
+| ![Fichas colgadas con broches de un cordel, con sus fechas](online/static/cordel.webp) | ![Las fichas unidas por sus vínculos](online/static/mapa.webp) |
+
+| Ficheros y papelera | En la compu y en el celular |
+| --- | --- |
+| ![Tres cajones de madera con sus rótulos y la papelera](online/static/ficheros.webp) | ![Las mismas fichas en una compu y en un celular](online/static/sincronizar.webp) |
+
+## Características
+
+**Escribir**
+- Letra de máquina o manuscrita que se achica sola a medida que la ficha se llena. Hojas rayadas, lisas o cuadriculadas, en varios colores.
+- Resaltador con notas al margen, etiquetas con `#` y direcciones web que se abren con un toque.
+- Vínculos con `[[nombre de la ficha]]`, con vista previa. El dorso muestra qué otras fichas la nombran.
+- Versiones anteriores de cada ficha, y un anotador con renglones para lo que no es una ficha.
+
+**Ordenar**
+- Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
+- Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
+- Cuatro vistas de lo mismo: tarjetas, lista, corcho libre y mapa de vínculos.
+- Buscador de fichas, pilas, notas, carteles y archivos.
+
+**Armar el corcho**
+- Hilos de colores entre chinches, con cartelitos y flechas. Al pasar el mouse se ilumina todo lo que está unido.
+- Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
+- Fotos, PDF y audios. Se puede dibujar, escribir y clavar chinches sobre una foto, o recortar una zona de un PDF.
+- Lazo para mover varias cosas juntas, y candado para que nada se corra.
+
+**Llevar y compartir**
+- Fichas en PDF a tamaño real, el corcho como imagen y un respaldo completo en un solo archivo.
+- Sincronización opcional entre equipos con un repo privado tuyo de GitHub. Guarda en segundo plano y funciona sin conexión.
+- Pensada también para el celular: dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
 
 ## Las versiones
 
@@ -52,6 +69,7 @@ npm i --no-save playwright && npx playwright install chromium
 node online/test/run.js                     # prueba contra un GitHub de mentira
 node online/test/tactil.js                  # gestos con los dedos en un celular simulado
 node online/test/enlaces.js                 # direcciones web y reordenar, con mouse y con el dedo
+node online/test/pilas.js                   # pilas dentro de pilas, en todas las vistas
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
 
