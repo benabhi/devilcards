@@ -22,6 +22,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Fichas colgadas con broches de un cordel, con sus fechas](online/static/cordel.webp) | ![Las fichas unidas por sus vínculos](online/static/mapa.webp) |
 
+| Clip, sobre y marcas | Sellos, banderitas y estrellitas |
+| --- | --- |
+| ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](online/static/marcas.webp) | ![El panel de marcas, con sellos de madera, banderitas y estrellitas](online/static/panel.webp) |
+
 | Ficheros y papelera | En la compu y en el celular |
 | --- | --- |
 | ![Tres cajones de madera con sus rótulos y la papelera](online/static/ficheros.webp) | ![Las mismas fichas en una compu y en un celular](online/static/sincronizar.webp) |
@@ -42,16 +46,17 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Buscador de fichas, pilas, notas, carteles y archivos.
 
 **Armar el corcho**
-- Hilos de colores entre chinches, con cartelitos y flechas. Al pasar el mouse se ilumina todo lo que está unido.
+- Hilos de colores entre chinches, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
-- Sellos con tu propio texto y fecha, banderitas y puntos de color para marcar prioridad o tema.
-- Fotos, PDF y audios. Se puede dibujar, escribir y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
+- Sellos con tu propio texto y fecha, banderitas y estrellitas de color para marcar prioridad o tema. Todo se pone arrastrándolo y se saca tirándolo afuera.
+- Fotos, PDF y audios. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
 **Llevar y compartir**
 - Fichas en PDF a tamaño real, el corcho como imagen y un respaldo completo en un solo archivo.
 - Sincronización opcional entre equipos con un repo privado tuyo de GitHub. Guarda en segundo plano y funciona sin conexión.
+- App de escritorio que guarda en tu equipo, avisa cuando hay una versión nueva y se actualiza con un clic.
 - Pensada también para el celular: dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
 
 ## Las versiones
@@ -73,6 +78,8 @@ node online/test/run.js                     # prueba contra un GitHub de mentira
 node online/test/tactil.js                  # gestos con los dedos en un celular simulado
 node online/test/enlaces.js                 # direcciones web y reordenar, con mouse y con el dedo
 node online/test/pilas.js                   # pilas dentro de pilas, en todas las vistas
+node online/test/marcas.js                  # clip, sobre y marcas
+node online/test/hilos.js                   # pasar la punta de un hilo a otra chinche
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
 
