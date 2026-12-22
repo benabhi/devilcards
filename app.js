@@ -666,16 +666,29 @@ function pickPile(keys, at){
   rows.push(...(rows.length ? ['-'] : []), {icon:IC.plus, label:'Nueva pila acá…', run:()=>askBoardName('Nombre de la pila', '', {getBoundingClientRect:()=>({left:at.clientX, bottom:at.clientY, width:0})}, v=>{ const el = $('board') && document.querySelector(`.bi[data-id="${CSS.escape(keys[0].slice(2))}"]`), r = el && rectOf(el); lastRec = 0; moveInto(keys, addPile(v, r), true); }, pileTaken)});
   ctxOpen(at, rows);
 }
+/* la ficha que nunca se acomodó recibe un lugar libre y lo conserva: si no, saltaría cuando cambian las demás */
+const AUTO = new Map(); let autoT;
+function keepSpots(){
+  autoT = 0; if (!$('board') || BD) { if (AUTO.size && $('board')) autoT = setTimeout(keepSpots, 1500); return; }
+  for (const el of document.querySelectorAll('#board .bi')){
+    const k = el.dataset.k, key = k + ':' + el.dataset.id, q = AUTO.get(key), o = q && mapOf(k).get(el.dataset.id); if (!o) continue; AUTO.delete(key);
+    if (Number.isFinite(o.bx) && Number.isFinite(o.by)) continue;
+    mapOf(k).set(o.id, {...o, bx:q.x, by:q.y, updated:(+o.updated || 0) + 1 + Math.floor(Math.random()*900)}); touch(k, o.id); // casi la misma fecha, y no la de ahora: cualquier edición real le gana, y si dos equipos la acomodan a la vez no empatan. No entra en deshacer
+  }
+}
 function boardHTML(items, empty){
-  const cols = Math.max(1, Math.floor((($('desk').clientWidth || 1000) - 40) / GX));
+  const cols = Math.max(3, Math.floor((($('desk').clientWidth || 1000) - 40) / GX));
   let auto = 0, maxX = 0, maxY = 0;
   const cps = [...S.notes.values()].filter(n=>n.ref && (n.scope||INBOX)===bscope() && refOf(n)); items = items.concat(cps.map(n=>['n',n]));
   items = items.map((it,i)=>[...it,i]).sort((a,b)=>((a[1].zt||0)-(b[1].zt||0)) || (a[2]-b[2])).map(([k,o])=>[k,o]);
-  const at = items.filter(([,o])=>Number.isFinite(o.bx) && Number.isFinite(o.by)).map(([,o])=>[o.bx, o.by]);
+  const at = items.filter(([,o])=>Number.isFinite(o.bx) && Number.isFinite(o.by)).map(([,o])=>[o.bx, o.by]), here = bscope(), key = (k,o) => k + ':' + o.id;
+  const walls = [...[...S.cartons.values()].filter(g=>(g.scope||INBOX)===here).map(g=>[g.x, g.y, g.w, g.h]), ...[...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===here).map(n=>[n.x, n.y, n.w || 190, n.img ? (n.w || 200)*1.15 : 160])];
+  const taken = (x,y) => at.some(q=>Math.abs(q[0]-x) < BW*.6 && Math.abs(q[1]-y) < 90) || walls.some(w=>w[0] < x+BW && w[0]+w[2] > x && w[1] < y+140 && w[1]+w[3] > y);
+  items.forEach(([k,o])=>{ const q = AUTO.get(key(k,o)); if (q && !Number.isFinite(o.bx)) at.push([q.x, q.y]); });
   const html = items.map(([k,o])=>{
     let x = o.bx, y = o.by;
     const hl = o.ln && S.lines.get(o.ln), hung = hl && onB(hl) && (hl.scope||INBOX)===bscope() && Number.isFinite(x); if (hung) y = lineY(hl, x + BW/2) + HANG;
-    if (!Number.isFinite(x) || !Number.isFinite(y)){ do { x = 24 + (auto % cols) * GX; y = 26 + Math.floor(auto / cols) * GY; auto++; } while (at.some(q=>Math.abs(q[0]-x) < BW*.6 && Math.abs(q[1]-y) < 90)); } // la que no tiene lugar propio no tapa a otra
+    if (!Number.isFinite(x) || !Number.isFinite(y)){ const q = AUTO.get(key(k,o)); if (q){ x = q.x; y = q.y; } else { do { x = 24 + (auto % cols) * GX; y = 26 + Math.floor(auto / cols) * GY; auto++; } while (taken(x, y)); AUTO.set(key(k,o), {x, y}); } autoT ||= setTimeout(keepSpots, 1500); } // la que no tiene lugar propio no tapa a otra
     maxX = Math.max(maxX, x + BW); maxY = Math.max(maxY, y + 170);
     const pl = k==='s' ? o : k==='n' && S.stacks.get(o.ref);
     const inner = pl ? pileHTML(pl) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
