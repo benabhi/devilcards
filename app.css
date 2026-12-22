@@ -1390,8 +1390,13 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 }
 .status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
 .bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
-@media (max-width:1190px){
-  .btools .addcarton{font-size:0;gap:0;padding:0 9px}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+/* bandeja: solo íconos; el nombre sale en una etiqueta de papel al pasar el mouse */
+.btools .addcarton{font-size:0;gap:0;padding:0 9px;position:relative}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+.btools .addcarton:not(.tlasso,.tfull) svg{width:25px;height:21px}
+@media (hover:hover){
+  .btools .addcarton[data-n]::after{content:attr(data-n);position:absolute;left:50%;bottom:calc(100% + 11px);translate:-50% 4px;padding:4px 9px 3px;font:12.5px/1.25 var(--ui-font);color:#33261c;white-space:nowrap;
+    background:#efe3c8;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 6px #000a;opacity:0;pointer-events:none;transition:opacity .12s,translate .12s}
+  .btools .addcarton[data-n]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0;transition-delay:.12s}
 }
 @media (max-width:1000px){
   .bar .search{min-width:0;flex:0 1 170px}.bar .search input{min-width:0;text-overflow:ellipsis}.bar .mid:not(.pv){flex:1 0 auto}
