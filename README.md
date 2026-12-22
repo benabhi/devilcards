@@ -31,7 +31,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 **Escribir**
 - Letra de máquina o manuscrita que se achica sola a medida que la ficha se llena. Hojas rayadas, lisas o cuadriculadas, en varios colores.
 - Resaltador con notas al margen, etiquetas con `#` y direcciones web que se abren con un toque.
-- Vínculos con `[[nombre de la ficha]]`, con vista previa. El dorso muestra qué otras fichas la nombran.
+- Vínculos con `[[nombre de la ficha]]`, con vista previa. Una ficha puede tener alias y responder a todos sus nombres. El dorso muestra qué otras fichas la nombran.
 - Versiones anteriores de cada ficha, y un anotador con renglones para lo que no es una ficha.
 
 **Ordenar**
