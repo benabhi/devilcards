@@ -44,7 +44,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 **Armar el corcho**
 - Hilos de colores entre chinches, con cartelitos y flechas. Al pasar el mouse se ilumina todo lo que está unido.
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
-- Fotos, PDF y audios. Se puede dibujar, escribir y clavar chinches sobre una foto, o recortar una zona de un PDF.
+- Fotos, PDF y audios. Se puede dibujar, escribir y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
 **Llevar y compartir**
