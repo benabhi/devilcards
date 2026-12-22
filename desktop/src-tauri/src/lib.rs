@@ -1,0 +1,308 @@
+mod db;
+
+use db::{Db, Info, Op, Summary};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::Arc;
+use tauri::http::{header, Response, StatusCode};
+use tauri::ipc::{InvokeBody, Request};
+use tauri::{Manager, State};
+
+type DbState = Arc<Db>;
+
+/* ---------- Comandos que usa la interfaz ---------- */
+
+/// Todo el contenido de la base, en un solo JSON (se arma en Rust sin re-serializar).
+#[tauri::command]
+async fn load_all(db: State<'_, DbState>) -> Result<tauri::ipc::Response, String> {
+    db.load_all().map(tauri::ipc::Response::new)
+}
+
+/// Lote de cambios: [{k, id, d}] — d = objeto a guardar, o null para borrar.
+#[tauri::command]
+async fn save(db: State<'_, DbState>, ops: Vec<Op>) -> Result<usize, String> {
+    db.save(&ops)
+}
+
+#[tauri::command]
+async fn set_prefs(db: State<'_, DbState>, prefs: Box<serde_json::value::RawValue>) -> Result<(), String> {
+    db.set_prefs(prefs.get())
+}
+
+static SEQ: AtomicU32 = AtomicU32::new(0);
+
+/// Guarda una foto. El cuerpo viaja crudo (sin base64); tipo y tamaño van en encabezados.
+#[tauri::command]
+async fn put_asset(db: State<'_, DbState>, request: Request<'_>) -> Result<String, String> {
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Falta el archivo".into());
+    };
+    if bytes.is_empty() || bytes.len() > 512 * 1024 * 1024 {
+        return Err("El archivo es demasiado grande (máx. 512 MB)".into());
+    }
+    let h = request.headers();
+    let mime = h
+        .get("x-mime")
+        .and_then(|v| v.to_str().ok())
+        .filter(|m| m.len() < 100 && m.contains('/') && !m.contains(['\r', '\n']))
+        .unwrap_or("application/octet-stream")
+        .to_ascii_lowercase();
+    let id = format!(
+        "a-{:x}{:04x}",
+        db::now_ms(),
+        SEQ.fetch_add(1, Ordering::Relaxed) & 0xffff
+    );
+    db.put_asset(&id, &mime, 0, 0, bytes)?;
+    Ok(id)
+}
+
+#[tauri::command]
+async fn db_info(db: State<'_, DbState>) -> Result<Info, String> {
+    Ok(db.info())
+}
+
+#[tauri::command]
+async fn export_db(db: State<'_, DbState>, path: PathBuf) -> Result<u64, String> {
+    db.export_to(&path)
+}
+
+#[tauri::command]
+async fn inspect_db(path: PathBuf) -> Result<Summary, String> {
+    Db::inspect(&path)
+}
+
+#[tauri::command]
+async fn import_db(db: State<'_, DbState>, path: PathBuf, replace: bool) -> Result<(), String> {
+    if path == db.path {
+        return Err("Esa es la base que ya estás usando".into());
+    }
+    db.import_from(&path, replace)
+}
+
+/// Respaldo con nombre en la carpeta de respaldos, antes de un cambio grande hecho desde la interfaz.
+#[tauri::command]
+async fn backup_now(db: State<'_, DbState>, tag: String) -> Result<(), String> {
+    if tag.is_empty() || tag.len() > 40 || !tag.bytes().all(|b| b.is_ascii_lowercase() || b == b'-') {
+        return Err("Nombre de respaldo no válido".into());
+    }
+    db.backup(Some(&tag)).map(|_| ())
+}
+
+/// Deshace encodeURIComponent. Los encabezados solo admiten ASCII, así que los nombres viajan codificados.
+fn percent_decode(v: &str) -> Option<String> {
+    let mut out = Vec::with_capacity(v.len());
+    let mut it = v.bytes();
+    while let Some(b) = it.next() {
+        if b == b'%' {
+            let hi = (it.next()? as char).to_digit(16)?;
+            let lo = (it.next()? as char).to_digit(16)?;
+            out.push((hi * 16 + lo) as u8);
+        } else {
+            out.push(b);
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// "bytes=a-b" o "bytes=a-" → (a, Some(b) | None). Un solo rango alcanza para audio y PDF.
+fn parse_range(v: &str) -> Option<(usize, Option<usize>)> {
+    let r = v.strip_prefix("bytes=")?.split(',').next()?.trim();
+    let (a, b) = r.split_once('-')?;
+    if a.is_empty() {
+        return None;
+    }
+    Some((a.parse().ok()?, if b.is_empty() { None } else { Some(b.parse().ok()?) }))
+}
+
+/// Guarda un archivo armado por la interfaz (PDF de fichas, imagen del corcho) donde elija la persona.
+/// La ruta sale siempre del diálogo nativo, nunca de la interfaz. Devuelve false si se cancela.
+#[tauri::command]
+async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Request<'_>) -> Result<bool, String> {
+    use tauri_plugin_dialog::DialogExt;
+    let InvokeBody::Raw(bytes) = request.body() else {
+        return Err("Falta el archivo".into());
+    };
+    let name = request
+        .headers()
+        .get("x-name")
+        .and_then(|v| v.to_str().ok())
+        .and_then(percent_decode)
+        .filter(|n| !n.is_empty() && n.len() <= 120 && n.chars().all(|c| c.is_alphanumeric() || " -_.".contains(c)))
+        .unwrap_or_else(|| "devilcards".into());
+    let ext = name.rsplit_once('.').map(|(_, e)| e.to_string()).unwrap_or_default();
+    let mut dialog = app.dialog().file().set_parent(&window).set_title("Guardar").set_file_name(&name);
+    if !ext.is_empty() {
+        dialog = dialog.add_filter(
+            match ext.as_str() {
+                "pdf" => "Documento PDF",
+                "zip" => "Respaldo de DevilCards",
+                _ => "Imagen",
+            },
+            &[ext.as_str()],
+        );
+    }
+    let Some(path) = dialog.blocking_save_file() else {
+        return Ok(false);
+    };
+    let mut path = path.into_path().map_err(|e| e.to_string())?;
+    if path.extension().is_none() && !ext.is_empty() {
+        path.set_extension(&ext);
+    }
+    std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    Ok(true)
+}
+
+/// Copia un archivo de la base a una carpeta temporal y lo abre con la app del sistema.
+#[tauri::command]
+async fn open_asset(app: tauri::AppHandle, db: State<'_, DbState>, id: String, name: String) -> Result<(), String> {
+    let (mime, bytes) = db.get_asset(&id).ok_or("Ese archivo ya no está en la base")?;
+    let ext = match mime.as_str() {
+        "application/pdf" => "pdf",
+        "image/jpeg" => "jpg",
+        "image/png" => "png",
+        "image/webp" => "webp",
+        "audio/mpeg" => "mp3",
+        "audio/ogg" => "ogg",
+        "audio/wav" | "audio/x-wav" => "wav",
+        "audio/mp4" | "audio/x-m4a" => "m4a",
+        "audio/flac" => "flac",
+        _ => "bin",
+    };
+    let clean: String = name
+        .chars()
+        .map(|c| if c.is_alphanumeric() || " ._-()".contains(c) { c } else { '_' })
+        .take(80)
+        .collect();
+    let stem = clean.trim().trim_end_matches(&format!(".{ext}")).trim().to_string();
+    let file = format!("{}.{ext}", if stem.is_empty() { id.clone() } else { stem });
+    let dir = std::env::temp_dir().join("DevilCards").join(&id);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(file);
+    if !path.exists() {
+        std::fs::write(&path, bytes).map_err(|e| e.to_string())?;
+    }
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_path(path.to_string_lossy(), None::<&str>).map_err(|e| e.to_string())
+}
+
+/* ---------- Arranque ---------- */
+
+#[cfg_attr(mobile, tauri::mobile_entry_point)]
+pub fn run() {
+    let mut builder = tauri::Builder::default();
+
+    #[cfg(desktop)]
+    {
+        // Una sola ventana: abrir DevilCards otra vez trae al frente la que ya está abierta.
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.unminimize();
+                let _ = w.show();
+                let _ = w.set_focus();
+            }
+        }));
+        builder = builder.plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::all()
+                        & !tauri_plugin_window_state::StateFlags::VISIBLE
+                        & !tauri_plugin_window_state::StateFlags::DECORATIONS,
+                )
+                .build(),
+        );
+    }
+
+    builder
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
+        // Las fotos se sirven directo desde SQLite: foto://localhost/<id>
+        .register_asynchronous_uri_scheme_protocol("foto", |ctx, request, responder| {
+            let app = ctx.app_handle().clone();
+            let id = request.uri().path().trim_start_matches('/').to_string();
+            let request = request.map(|_| ());
+            std::thread::spawn(move || {
+                let db = app.state::<DbState>();
+                let range = request
+                    .headers()
+                    .get(header::RANGE)
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(parse_range);
+                let res = match db.read_asset(&id, range) {
+                    Some(f) => {
+                        let base = Response::builder()
+                            .header(header::CONTENT_TYPE, f.mime)
+                            .header(header::ACCEPT_RANGES, "bytes")
+                            .header(header::CACHE_CONTROL, "public, max-age=31536000, immutable")
+                            .header(header::ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+                        // Audio y PDF piden pedazos (Range) para poder adelantar y buscar.
+                        match f.bytes {
+                            Some(b) if range.is_some() => base
+                                .status(StatusCode::PARTIAL_CONTENT)
+                                .header(
+                                    header::CONTENT_RANGE,
+                                    format!("bytes {}-{}/{}", f.from, (f.from + b.len()).saturating_sub(1), f.total),
+                                )
+                                .body(b),
+                            Some(b) => base.status(StatusCode::OK).body(b),
+                            None => base
+                                .status(StatusCode::RANGE_NOT_SATISFIABLE)
+                                .header(header::CONTENT_RANGE, format!("bytes */{}", f.total))
+                                .body(Vec::new()),
+                        }
+                    }
+                    None => Response::builder().status(StatusCode::NOT_FOUND).body(Vec::new()),
+                };
+                responder.respond(res.unwrap_or_else(|_| Response::new(Vec::new())));
+            });
+        })
+        .setup(|app| {
+            let dir = app.path().app_data_dir()?;
+            let db = Arc::new(Db::open(&dir).map_err(|e| -> Box<dyn std::error::Error> { e.into() })?);
+            app.manage(db.clone());
+
+            // Tareas de mantenimiento fuera del arranque: respaldo diario y limpieza de fotos.
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(8));
+                let _ = db.sweep_assets();
+                if let Err(e) = db.backup(None) {
+                    eprintln!("respaldo automático: {e}");
+                }
+            });
+
+            // Red de seguridad: si la interfaz tardara en pedir que se muestre la ventana.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_millis(2500));
+                if let Some(w) = handle.get_webview_window("main") {
+                    if !w.is_visible().unwrap_or(true) {
+                        let _ = w.show();
+                    }
+                }
+            });
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            load_all, save, set_prefs, put_asset, db_info, export_db, inspect_db, import_db, backup_now, save_file, open_asset
+        ])
+        .build(tauri::generate_context!())
+        .expect("no se pudo iniciar DevilCards")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                if let Some(db) = app.try_state::<DbState>() {
+                    db.close();
+                }
+            }
+        });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::percent_decode;
+
+    #[test]
+    fn nombres_de_archivo() {
+        assert_eq!(percent_decode("DevilCards%202026-12-21.zip").as_deref(), Some("DevilCards 2026-12-21.zip"));
+        assert_eq!(percent_decode("Ainulindal%C3%AB.pdf").as_deref(), Some("Ainulindalë.pdf"));
+        assert_eq!(percent_decode("mal%2"), None);
+    }
+}

@@ -1,0 +1,80 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "DevilCards",
+  "version": "1.5.0",
+  "identifier": "ar.benabhi.devilcards",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "DevilCards",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 720,
+        "minHeight": 480,
+        "center": true,
+        "visible": false,
+        "decorations": false,
+        "shadow": true,
+        "dragDropEnabled": false,
+        "backgroundColor": "#1b1411",
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": {
+        "default-src": "'self'",
+        "script-src": "'self'",
+        "style-src": "'self' 'unsafe-inline'",
+        "img-src": "'self' data: blob: foto: http://foto.localhost https://foto.localhost",
+        "font-src": "'self' data:",
+        "connect-src": "'self' data: blob: ipc: http://ipc.localhost foto: http://foto.localhost https://foto.localhost",
+        "media-src": "'self' data: blob: foto: http://foto.localhost https://foto.localhost",
+        "frame-src": "foto: http://foto.localhost https://foto.localhost",
+        "object-src": "'none'",
+        "worker-src": "'self' blob:"
+      },
+      "freezePrototype": false
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "category": "Productivity",
+    "shortDescription": "Notas en fichas analógicas de hasta 666 caracteres",
+    "longDescription": "DevilCards es un fichero de notas con estilo analógico: fichas de cartulina sobre un tablero de corcho, pilas, ficheros, hilos y cartones. Cada ficha admite hasta 666 caracteres. Todo se guarda en una base SQLite local que se puede exportar e importar.",
+    "copyright": "© 2026 benabhi",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
+      "nsis": {
+        "languages": [
+          "Spanish"
+        ],
+        "installMode": "currentUser",
+        "installerIcon": "icons/icon.ico"
+      }
+    },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "linux": {
+      "deb": {
+        "section": "utils"
+      }
+    }
+  }
+}

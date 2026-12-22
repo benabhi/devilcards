@@ -12,7 +12,7 @@ Fichas de cartulina sobre un tablero de corcho, para tomar notas y conectar idea
 | --- | --- | --- |
 | [`web/`](web) | La app. Es la fuente de las otras dos. | En el entorno donde corre |
 | [`online/`](online) | Lo que se le suma para GitHub Pages | Navegador y repo privado de GitHub |
-| `desktop/` | App de escritorio en Rust con Tauri | Base SQLite local |
+| [`desktop/`](desktop) | App de escritorio en Rust con Tauri | Base SQLite local |
 
 Los cambios de la app se hacen en `web/`. La versión online y la de escritorio se arman a partir de ahí y agregan solo su forma de guardar.
 
