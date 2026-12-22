@@ -148,7 +148,10 @@ main{padding:16px max(12px,2.5vw) 80px}
 .slot{position:relative}
 .slot .newpile{font-size:19px}
 .pilelink{position:absolute;right:10px;bottom:9px;display:flex;align-items:center;gap:6px;border:0;border-radius:20px;padding:5px 10px;background:#0000004d;color:#e9d9cc;font:13px var(--ui-font);cursor:pointer}
-.pilelink svg{width:20px;height:17px}
+.pilelink svg{width:20px;height:17px;flex:none}.pilelink .ps{display:none}
+.slot{container-type:inline-size}
+@container (max-width:155px){.slot .pilelink svg{display:none}}
+@container (max-width:215px){.pilelink .pw{display:none}.pilelink .ps{display:inline}.slot .pilelink{padding:5px 7px;gap:5px;right:5px}.slot .pilelink.bl{left:5px}}
 .pilelink:hover{background:#00000080;color:#fff}
 .list .slot .newpile{min-height:56px}
 @media (max-width:520px){.list .slot .newpile{justify-items:start;padding-left:16px}}
@@ -751,8 +754,7 @@ mark.hl{color:inherit;padding:0 .14em;margin:0 -.1em;border-radius:.25em .1em .3
 
 /* notas en los resaltados */
 mark.hl.noted{cursor:help}
-mark.hl.noted{position:relative}
-mark.hl.noted::after{content:"*";position:absolute;right:-.28em;top:-.18em;font:700 .8em/1 'Caveat',cursive;color:#b2261b;pointer-events:none}
+mark.hl.noted::after{content:"*";position:absolute;/* sin left ni top: queda donde termina el texto, también si ocupa varios renglones */margin:-.1em 0 0 -.5em;font:700 .8em/1 'Caveat',cursive;color:#b2261b;pointer-events:none}
 #taHl mark.hl.noted::after{color:#b2261b}
 .slip{position:fixed;z-index:300;max-width:260px;padding:10px 14px 9px;font:20px/1.15 'Caveat',cursive;color:#1f2b63;pointer-events:none;
  background:linear-gradient(#0000 0 26px,#9db6d855 26px 27px,#0000 27px) 0 2px/100% 23px,#fbf8ef;
@@ -1390,8 +1392,13 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 }
 .status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
 .bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
-@media (max-width:1190px){
-  .btools .addcarton{font-size:0;gap:0;padding:0 9px}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+/* bandeja: solo íconos; el nombre sale en una etiqueta de papel al pasar el mouse */
+.btools .addcarton{font-size:0;gap:0;padding:0 9px;position:relative}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+.btools .addcarton:not(.tlasso,.tfull) svg{width:25px;height:21px}
+@media (hover:hover){
+  .btools .addcarton[data-n]::after{content:attr(data-n);position:absolute;left:50%;bottom:calc(100% + 11px);translate:-50% 4px;padding:4px 9px 3px;font:12.5px/1.25 var(--ui-font);color:#33261c;white-space:nowrap;
+    background:#efe3c8;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 6px #000a;opacity:0;pointer-events:none;transition:opacity .12s,translate .12s}
+  .btools .addcarton[data-n]:is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0;transition-delay:.12s}
 }
 @media (max-width:1000px){
   .bar .search{min-width:0;flex:0 1 170px}.bar .search input{min-width:0;text-overflow:ellipsis}.bar .mid:not(.pv){flex:1 0 auto}
@@ -1403,7 +1410,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .bar .ib.plus{width:40px;height:40px;min-width:40px;min-height:40px}
 }
 @media (max-width:640px){
-  .slot .newpile{font-size:15px;padding:8px 4px 34px;white-space:nowrap}
+  .slot .newpile{font-size:15px;padding:8px 4px 34px;white-space:nowrap}.list .slot .newpile{padding:10px 4px 46px 16px}
   #sync{display:inline-block!important;font-size:13px}
   .btools:not(.folded){--th:42px;left:8px;right:8px;max-width:none;padding:6px;gap:0}
   .btools:not(.folded) .tbody{display:flex;flex-wrap:wrap;flex:1;gap:6px;min-width:0}
