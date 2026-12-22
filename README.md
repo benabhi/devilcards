@@ -33,6 +33,14 @@ Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace fal
 - Fichas en PDF a tamaño real y el corcho como imagen.
 - Respaldo completo en un solo archivo.
 
+## Por dentro
+
+| Línea de tiempo en un cordel | Mapa de vínculos |
+| --- | --- |
+| ![Fichas colgadas con broches de un cordel, con sus fechas](cordel.webp) | ![Las fichas unidas por sus vínculos](mapa.webp) |
+
+![Una ficha abierta para escribir](ficha.webp)
+
 ## Cómo se guarda
 
 1. Cada cambio queda al instante en tu navegador. Nunca esperás a la red.
