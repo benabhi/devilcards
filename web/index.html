@@ -1325,6 +1325,17 @@ body.focusmode .pad:not(.float){bottom:0!important}
 .mloose{transition:transform .16s ease,box-shadow .16s ease,opacity .16s ease}
 @media (hover:hover){.mloose:hover{transform:translate(-2px,-1px) scale(1.035);box-shadow:0 1px 0 #fff6 inset,0 6px 11px #000c}}
 .mloose:active{cursor:grabbing;transform:scale(.99);box-shadow:0 1px 2px #000a}
+#bring{position:fixed;right:26px;top:136px;z-index:70;width:292px;max-height:min(600px,calc(100dvh - 240px));animation:bringin .16s ease-out}
+@keyframes bringin{from{opacity:0;transform:translateY(8px)}}
+#bring .mph{cursor:default}#bring .bx{border:0;background:none;color:inherit;font:22px/1 var(--ui-font);width:36px;height:36px;margin-right:-8px;opacity:.75;cursor:pointer}#bring .bx:hover{opacity:1}
+#bringQ{flex:none;width:100%;margin:0 0 10px;padding:9px 11px;border:0;border-radius:6px;background:#0000004d;box-shadow:inset 0 2px 5px #000c;color:#f1e6d6;font:14px var(--type);outline:none}#bringQ::placeholder{color:#cdbd9d99}#bringQ:focus{box-shadow:inset 0 2px 5px #000c,0 0 0 1.5px #e8c27a99}
+body:has(.sdrawer) #bring{right:274px;top:154px}#bring .mpl{flex:1 1 auto;overscroll-behavior:contain}#bring h5{margin:4px 0 8px;font:12.5px/1.2 var(--type);color:#cdbd9d;font-weight:400}#bring .mloose + h5{margin-top:14px}
+.mloose.bfic b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px;border-bottom:1px solid #c8261b8c}.mloose.bfic small{display:block;margin-top:5px;font:11.5px/1.2 var(--type);opacity:.72;overflow:hidden;text-overflow:ellipsis;direction:ltr}
+#bring .dpile{box-shadow:2px 3px 0 -1px #e6dfcd,3px 4px 0 -1px #8a8078,0 3px 6px #000a}#bring .used{opacity:.5}#bring .dnone{margin:0 2px 9px}
+#bring .bmode{flex:none;margin-top:10px;display:flex}#bring .bmode[hidden]{display:none}#bring .bmode button{flex:1;font:13px var(--type)}#bring .bwhy{flex:none;margin:9px 2px 0}
+.btools #tBring[aria-pressed=true]{box-shadow:inset 0 1px 4px #000c;filter:brightness(.82)}
+.pilelink.bl{right:auto;left:10px}.pilelink.bl svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8}
+@media (max-width:699px){#bring,body:has(.sdrawer) #bring{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:min(74dvh,560px);z-index:120}.kb #bring{max-height:calc(100dvh - 20px)}#bringQ{font-size:16px}#bring .mloose{padding:11px 12px 9px}#bring .bmode button{min-height:40px}}
 .mghost{position:fixed;z-index:200;pointer-events:none;margin:0;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 10px 20px #000b}
 .mtools{position:absolute;left:max(12px,2.5vw);bottom:18px;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:9px;color:#eadfc9;cursor:default;background:linear-gradient(#0003,#0005),url(img/madera.webp) 0 0/500px;box-shadow:inset 0 1px 0 #ffffff1c,0 5px 14px #000b,0 0 0 1px #140a05}
 .mtools .tb{min-height:34px;min-width:34px}.mtools span{min-width:44px;text-align:center;font:12px var(--ui-font)}
@@ -1390,9 +1401,11 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 }
 .status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
 .bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
+@media (max-width:1190px){
+  .btools .addcarton{font-size:0;gap:0;padding:0 9px}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+}
 @media (max-width:1000px){
   .bar .search{min-width:0;flex:0 1 170px}.bar .search input{min-width:0;text-overflow:ellipsis}.bar .mid:not(.pv){flex:1 0 auto}
-  .btools .addcarton{font-size:0;gap:0;padding:0 9px}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
 }
 @media (max-width:900px){.stx{display:none}}
 @media (max-width:700px){
@@ -1554,6 +1567,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   <button class="addcarton tlasso" id="tLock" aria-pressed="false"></button>
   <button class="addcarton" id="addPhoto" title="Pegar una foto, un PDF o un audio (también podés soltarlos sobre el corcho)"><svg viewBox="0 0 22 18" aria-hidden="true"><rect x="3" y="1.5" width="15" height="15.5" rx=".6" fill="#f4f1ea" transform="rotate(5 11 9)"/><rect x="5" y="3.5" width="11" height="9" fill="#5d7b8f" transform="rotate(5 11 9)"/><circle cx="12.5" cy="1.8" r="1.8" fill="#c8261b"/></svg>Foto</button><input type="file" id="photoIn" accept="image/*,application/pdf,audio/*" multiple hidden>
   <button class="addcarton" id="addNote" title="Pegar una nota con cinta"><svg viewBox="0 0 22 18" aria-hidden="true"><rect x="4" y="2.5" width="14" height="14" fill="#f7e27a" transform="rotate(-4 11 9)"/><rect x="7" y="0.5" width="8" height="4" fill="#ffffffaa" transform="rotate(6 11 2)"/><path d="M7 9h7M7 12h5" stroke="#6b5a1e" stroke-width="1.1" stroke-linecap="round"/></svg>Nota</button>
+  <button class="addcarton" id="tBring" aria-pressed="false" title="Traer una ficha o una pila de otro lugar (R)"><svg viewBox="0 0 22 18" aria-hidden="true"><rect x="5" y="1" width="12" height="8.500" rx=".6" fill="#fbfaf4" transform="rotate(4 11 5)"/><path d="M5.500 3.600l11.700.8" stroke="#c8261b" stroke-width="1"/><path d="M2 8h18v8.500H2z" fill="#8a5a30" stroke="#4f3017"/><rect x="8" y="10.500" width="6" height="3.200" rx=".6" fill="#e2bd70"/></svg>Traer</button>
   <button class="addcarton" id="addPile" title="Armar una pila para guardar fichas u otras pilas"><svg viewBox="0 0 22 18" aria-hidden="true"><rect x="5" y="1.800" width="14" height="9" rx=".6" fill="#d9d2bd" transform="rotate(6 12 6)"/><rect x="3.500" y="4" width="14" height="9" rx=".6" fill="#ece6d6" transform="rotate(-4 10 8)"/><rect x="3" y="7" width="15" height="9.500" rx=".6" fill="#fbfaf4"/><path d="M3 9.800h15" stroke="#c8261b" stroke-width="1"/><path d="M5 12.300h9M5 14.300h6" stroke="#8a8078" stroke-width=".7"/></svg>Pila</button>
   <button class="addcarton" id="addCarton" title="Clavar un cartón para agrupar fichas"><svg viewBox="0 0 22 18" aria-hidden="true"><rect x="2" y="3" width="18" height="13" rx="1" fill="#c9a66b" stroke="#8a6a3a"/><circle cx="4.5" cy="5.5" r="1.6" fill="#d0241a"/><circle cx="17.5" cy="5.5" r="1.6" fill="#d0241a"/><path d="M6 9.5h8" stroke="#3a2a18" stroke-width="1.4" stroke-linecap="round"/></svg>Cartón</button>
   <button class="addcarton" id="addLine" title="Tender un cordel para colgar fichas en orden"><svg viewBox="0 0 22 18" aria-hidden="true"><path d="M1.500 4.500Q11 9 20.500 4.500" fill="none" stroke="#d9b777" stroke-width="1.700"/><rect x="5" y="8" width="5.500" height="7" rx=".6" fill="#fbfaf4"/><rect x="12" y="8" width="5.500" height="7" rx=".6" fill="#bcd8ee"/><path d="M7.700 4.500v5M14.700 4.500v5" stroke="#c18f4c" stroke-width="2" stroke-linecap="round"/><circle cx="1.900" cy="4.300" r="1.700" fill="#e2b957"/><circle cx="20.100" cy="4.300" r="1.700" fill="#e2b957"/></svg>Cordel</button>
@@ -1985,7 +1999,7 @@ function askFileName(){ return new Promise(res=>{
   d.onkeydown = e => { if (e.key==='Escape'){ e.stopPropagation(); done(null); } };
 }); }
 async function chooseFile(val){ if (val!=='__new') return val; const n = await askFileName(); return n ? newFile(n) : null; }
-function slotHTML(){ return '<div class="slot"><button class="newpile" id="newCardSlot">+ Nueva ficha</button>' + '<button class="pilelink" id="newPile" title="Crear una pila para agrupar fichas"><svg aria-hidden="true" viewBox="0 0 24 21"><g transform="rotate(6 14.5 6.5)"><rect x="6.5" y="1.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4.7H21.5" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(-4 12 10)"><rect x="4" y="5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2H19" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(0 10 14.5)"><rect x="2" y="9.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M3 12.7H17" stroke="#c8261b" stroke-width="1.1"/></g></svg>Nueva pila</button></div>'; }
+function slotHTML(){ return '<div class="slot"><button class="newpile" id="newCardSlot">+ Nueva ficha</button>' + '<button class="pilelink" id="newPile" title="Crear una pila para agrupar fichas"><svg aria-hidden="true" viewBox="0 0 24 21"><g transform="rotate(6 14.5 6.5)"><rect x="6.5" y="1.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4.7H21.5" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(-4 12 10)"><rect x="4" y="5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2H19" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(0 10 14.5)"><rect x="2" y="9.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M3 12.7H17" stroke="#c8261b" stroke-width="1.1"/></g></svg>Nueva pila</button><button class="pilelink bl" data-bring title="Traer acá una ficha o una pila de otro lugar (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M12 3v11M8 10.500l4 4 4-4"/></svg>Traer</button></div>'; }
 function emptyHTML(kind){
   const T = {
     clean:['Tablero despejado','Todo está guardado en los ficheros.\nBuscá con la lupa o abrí un fichero.'],
@@ -1998,7 +2012,7 @@ function emptyHTML(kind){
   const btns = kind==='file' ? `<a class="ebtn" href="#ficheros">Ver ficheros</a>` : kind==='search'
     ? `<button class="ebtn main" data-e="clear">Limpiar búsqueda</button>`
     : `<button class="ebtn main" data-e="new"><svg class="i" viewBox="0 0 24 24" style="stroke-width:2.2"><path d="M12 5v14M5 12h14"/></svg>Nueva ficha</button>`
-      + (kind==='board' ? `<button class="ebtn" data-e="pile">Nueva pila</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}` : kind==='pile' ? '<button class="ebtn" data-e="pile">Nueva pila</button>' : kind==='clean' ? `<a class="ebtn" href="#ficheros">Ver ficheros</a>` : '');
+      + (kind==='board' ? `<button class="ebtn" data-e="pile">Nueva pila</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}` : kind==='pile' ? '<button class="ebtn" data-e="pile">Nueva pila</button><button class="ebtn" data-bring>Traer una ficha</button>' : kind==='clean' ? `<a class="ebtn" href="#ficheros">Ver ficheros</a>` : '');
   const keys = kind==='search' ? '' : `<p class="ekeys"><kbd>N</kbd> nueva ficha · <kbd>/</kbd> buscar</p>`;
   return `<div class="empty${kind==='board'||kind==='clean'?'':' small'}"><div class="ecard" aria-hidden="true"><span class="under"></span><span class="under"></span>
     <div class="card r-rayada" style="--ff:'Courier Prime'"><div class="face"><div class="ttl">${T[0]}</div><div class="txt">${esc(T[1])}</div></div></div></div>
@@ -2251,7 +2265,7 @@ function boardHTML(items, empty){
     if (!Number.isFinite(x) || !Number.isFinite(y)){ const q = AUTO.get(key(k,o)); if (q){ x = q.x; y = q.y; } else { do { x = 24 + (auto % cols) * GX; y = 26 + Math.floor(auto / cols) * GY; auto++; } while (taken(x, y)); AUTO.set(key(k,o), {x, y}); } autoT ||= setTimeout(keepSpots, 1500); } // la que no tiene lugar propio no tapa a otra
     maxX = Math.max(maxX, x + BW); maxY = Math.max(maxY, y + 170);
     const pl = k==='s' ? o : k==='n' && S.stacks.get(o.ref);
-    const inner = pl ? pileHTML(pl) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
+    const inner = pl ? (k==='n' && !o.pl && !onSheet() ? pileHTML(pl).replace(/<\/div><\/a>$/, '<i class="sello" aria-hidden="true">Duplicado</i></div></a>') : pileHTML(pl)) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
     const pc = pl ? '#2457c5' : k==='n' && !o.pl ? '#8a86c4' : (isDevil(k==='n' ? S.cards.get(o.ref).text : o.text) ? '#111' : '#d0241a');
     return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}" data-k="${k}" data-id="${esc(o.id)}" style="left:${x}px;top:${y}px;--r:${tilt(o.id)}deg">${inner}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo"></span></div>`;
   }).join('');
@@ -3352,7 +3366,7 @@ function fill(){ const [t,b] = split(cur.text); $('ti').value = t; $('ta').value
 
 function open(id, ids){
   const c = S.cards.get(id); if (!c) return;
-  cur = {...c}; list = ids || shown.slice();
+  cur = {...c}; list = ids || shown.slice(); P.rec = [id, ...(P.rec||[]).filter(x=>x!==id)].slice(0, 16); savePrefs();
   if (!cur.code){ cur.code = nextCode(); put('c', cur); }
   HB = {id, text:cur.text, marks:cur.marks, t:cur.updated||cur.created, on:false};
   setFlip(false, true);
@@ -3875,14 +3889,14 @@ document.addEventListener('contextmenu', e=>{
     if (cg){ const id = cg.dataset.g, g = S.cartons.get(id);
       return ctxOpen(e, [{icon:IC.name, label:'Título y material…', run:()=>openGMenu(id, cg.querySelector('.gname'))}, {icon:IC.pen, label:'Dibujar con fibrón', run:()=>startDraw(id,'g')}, '-', lockRow('g', id, g), ...zRows('g', id), '-', {icon:IC.trash, label:'Borrar cartón', danger:true, run:()=>delCarton(id)}]); }
     if (t.closest('.hit, .tlabel, .tmenu')) return;
-    return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, {icon:IC.note, label:'Pegar una nota', run:()=>newNote()}, {icon:IC.box, label:'Nueva pila acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}); }}, {icon:IC.box, label:'Clavar un cartón', run:()=>newCarton()}, {icon:IC.line, label:'Tender un cordel', run:()=>newLine()}, {icon:IC.plus, label:'Nuevo corcho…', run:()=>newSheet(document.querySelector('[data-shnew]'))}, {icon:IC.photo, label:'Pegar una foto…', run:()=>$('photoIn')?.click()}, '-', {icon:IC.grid, label:'Lazo', key:'L', run:()=>setLasso(true)}, {icon: viewLocked() ? IC.unlock : IC.lock, label: viewLocked() ? 'Destrabar la vista' : 'Trabar la vista', key:'T', run:()=>setViewLock(!viewLocked())}, {icon:IC.print, label:'Imprimir y exportar…', key:'Ctrl+P', run:()=>exportDlg()}]);
+    return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, {icon:IC.note, label:'Pegar una nota', run:()=>newNote()}, {icon:IC.box, label:'Nueva pila acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}); }}, {icon:IC.box, label:'Clavar un cartón', run:()=>newCarton()}, {icon:IC.line, label:'Tender un cordel', run:()=>newLine()}, {icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}, {icon:IC.plus, label:'Nuevo corcho…', run:()=>newSheet(document.querySelector('[data-shnew]'))}, {icon:IC.photo, label:'Pegar una foto…', run:()=>$('photoIn')?.click()}, '-', {icon:IC.grid, label:'Lazo', key:'L', run:()=>setLasso(true)}, {icon: viewLocked() ? IC.unlock : IC.lock, label: viewLocked() ? 'Destrabar la vista' : 'Trabar la vista', key:'T', run:()=>setViewLock(!viewLocked())}, {icon:IC.print, label:'Imprimir y exportar…', key:'Ctrl+P', run:()=>exportDlg()}]);
   }
   const pl = t.closest('.pile[data-pile]');
   if (pl){ const id = pl.dataset.pile; return ctxOpen(e, [{icon:IC.open, label:'Abrir pila', run:()=>{ location.hash = id; }}, renRow(id, pl), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, pl)}, intoRow(['s:' + id], e), ...mvRows('s', id)]); }
   const card = t.closest('.grid .card[data-id], .list .card[data-id], .mnode[data-id], .mloose[data-id]');
   if (card){ const id = card.dataset.id, c = S.cards.get(id); if (!c) return;
     return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', run:()=>open(id)}, {icon:IC.find, label:'Ver en el corcho', run:()=>jumpTo('c', id)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, {icon:IC.dup, label:'Duplicar en el corcho', run:()=>dupCard(id)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])}, {icon:IC.pin, label: c.pinned ? 'Desfijar' : 'Fijar arriba de todo', run:()=>setObj('c', id, {pinned:!c.pinned})}, intoRow(['c:' + id], e), ...mvRows('c', id), '-', {icon:IC.trash, label:'Tirar a la papelera', danger:true, run:()=>{ trashCard(c); render(); }}]); }
-  if (t.closest('#desk')) return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}]);
+  if (t.closest('#desk')) return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, ...(canBring() ? [{icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}] : [])]);
 });
 document.addEventListener('pointerdown', e=>{ if (!e.target.closest('#ctx')) ctxClose(); }, true);
 document.addEventListener('keydown', e=>{ if (e.key==='Escape' && $('ctx')){ ctxClose(); e.stopPropagation(); } }, true);
@@ -4572,7 +4586,7 @@ function dupSel(){
   lastRec = 0; const t = Date.now(), ids = els.map((el,i)=>{ const o = keyObj(selKey(el)), r = rectOf(el); return addCopy(o.ref || o.id, r.x + 34, r.y + (o.ln ? r.h + 70 : 40), o.ln ? undefined : o.cg, t+i); });
   SEL.clear(); ids.forEach(id=>SEL.add('n:' + id)); render(); sfx('paper'); toast(ids.length===1 ? '1 duplicado' : `${ids.length} duplicados`, undo);
 }
-function delCopy(id){ lastRec = 0; [...S.threads.values()].filter(t=>t.a===id || t.b===id).forEach(t=>{ dropLabelThreads(t.id); drop('t', t.id); }); const pl = S.notes.get(id)?.pl; drop('n', id); render(); sfx('crumple'); toast(pl ? 'La saqué de este corcho. La ficha sigue en el tablero' : 'Quité el duplicado. La ficha sigue en su lugar', undo); }
+function delCopy(id){ lastRec = 0; [...S.threads.values()].filter(t=>t.a===id || t.b===id).forEach(t=>{ dropLabelThreads(t.id); drop('t', t.id); }); const pl = S.notes.get(id)?.pl, rf = S.notes.get(id)?.ref; drop('n', id); render(); sfx('crumple'); const w = S.stacks.has(rf) ? 'pila' : 'ficha'; toast(pl ? `La saqué de este corcho. La ${w} sigue en el tablero` : `Quité el duplicado. La ${w} sigue en su lugar`, undo); }
 
 /* ---------- Varios corchos ---------- */
 function setSheet(base, id){ const m = {...(P.sheet||{})}; if (id) m[shKey(base)] = id; else delete m[shKey(base)]; P.sheet = m; savePrefs(); }
@@ -4601,7 +4615,7 @@ function delSheet(id){
 function placeCard(cid, x, y, cg){ const o = {id:newId('n'), ref:cid, ...(placedIn(bscope()).has(cid) ? {} : {pl:1}), text:'', scope:bscope(), bx:Math.round(Math.max(0, x)), by:Math.round(Math.max(8, y)), ...(cg ? {cg} : {}), zt:Date.now(), created:Date.now(), updated:Date.now()}; put('n', o); return o.id; }
 /* primer lugar libre a la vista */
 function freeSpot(extra=[]){
-  const w = $('bwrap'), z = Z(), d = document.querySelector('.sdrawer:not(.fold)'), x0 = w.scrollLeft/z + 34, y0 = w.scrollTop/z + 34, W = Math.max(BW + 40, (w.clientWidth - (d && innerWidth >= 700 ? d.offsetWidth + 50 : 0))/z);
+  const w = $('bwrap'), z = Z(), d = document.querySelector('#bring') || document.querySelector('.sdrawer:not(.fold)'), x0 = w.scrollLeft/z + 34, y0 = w.scrollTop/z + 34, W = Math.max(BW + 40, (w.clientWidth - (d && innerWidth >= 700 ? innerWidth - d.getBoundingClientRect().left + 24 : 0))/z);
   const bs = boardEls().filter(b=>!b.matches('.carton')).map(rectOf).concat(extra, scopeLines().map(l=>({x:l.x1, y:l.y1-34, w:l.x2-l.x1, h:230})));
   for (let y = y0; y < y0 + 6000; y += 168) for (let x = x0; x + BW < x0 + W - 30; x += GX) if (!bs.some(b=>b.x < x+BW+12 && b.x+b.w+12 > x && b.y < y+152 && b.y+b.h+12 > y)) return {x, y}; return {x:x0, y:y0};
 }
@@ -4639,6 +4653,81 @@ $('desk').addEventListener('click', e=>{
 $('desk').addEventListener('contextmenu', e=>{ const t = e.target.closest('[data-sh]'); if (t){ e.preventDefault(); e.stopPropagation(); if (t.dataset.sh) sheetMenu(t.dataset.sh, t); } });
 $('desk').addEventListener('input', e=>{ if (e.target.id==='drawQ'){ DQ = e.target.value; $('drawL').innerHTML = drawerList(); } });
 $('desk').addEventListener('keydown', e=>{ if (e.target.id==='drawQ'){ e.stopPropagation(); if (e.key==='Escape') e.target.blur(); } });
+
+/* ---------- Traer ficha: usar acá una ficha o una pila de cualquier otro lugar ---------- */
+IC.bring = '<svg viewBox="0 0 24 24"><path d="M3 13v7h18v-7M12 3v11M8 10.500l4 4 4-4"/></svg>';
+let BQ = '', BMODE = 'dup', bringT;
+const canBring = () => !!$('board') || (!$('lmap') && !fview() && !$('q').value.trim());
+const placeOf = (k, o) => { const at = k==='c' ? stackOf(o) : upOf(o.id), f = isArch(o) ? o.file : archOf(k==='c' ? at : o.id), box = f && fileName(f); return (box ? box + (at!==INBOX ? ' › ' : '') : '') + (at===INBOX ? (box ? '' : boardName(BOARD)) : pathName(at)); };
+/* lo que ya se ve acá: se señala en lugar de traerlo de nuevo */
+function bringHere(){ const b = baseScope(), h = $('board') ? placedIn(bscope()) : new Set(); if (!onSheet() && !archOf(b)){ S.cards.forEach(c=>{ if (onB(c) && stackOf(c)===b && !isArch(c)) h.add(c.id); }); subPiles(b).forEach(p=>h.add(p.id)); } return h; }
+function bringList(){
+  const q = norm(BQ.trim()), ws = q.split(/\s+/).filter(Boolean), here = bringHere(), b = baseScope(), way = new Set(b===INBOX ? [] : pathOf(b)), LIM = 60, out = [];
+  const row = (k, o) => { const [t, x] = k==='c' ? split(o.text) : [o.name, o.desc||''], on = here.has(o.id); return `<div class="mloose bfic${k==='s' ? ' dpile' : ''}${on ? ' used' : ''}" role="button" tabindex="0" data-id="${esc(o.id)}" title="${esc(on ? 'Ya está acá: tocá para verla' : (x || t).slice(0, 180))}" style="--p:${k==='c' ? by(PAPERS,o.paper).hex : '#fbfaf4'};--r:${tilt(o.id)*.25}deg"><b>${esc(k==='c' ? titleOf(o) : t)}</b><small>${on ? 'Ya está acá' : esc(placeOf(k, o))}</small></div>`; };
+  const cards = [...S.cards.values()], piles = [...S.stacks.values()].filter(p=>p.id!==INBOX && !way.has(p.id));
+  if (!ws.length){
+    const rec = (P.rec||[]).map(id=>S.cards.get(id)).filter(c=>c && onB(c) && !here.has(c.id)).slice(0, 6), had = new Set(rec.map(c=>c.id));
+    const rest = cards.filter(c=>!here.has(c.id) && !had.has(c.id)).sort((x,y)=>(y.updated||0)-(x.updated||0)), ps = piles.filter(p=>!here.has(p.id)).sort((x,y)=>x.name.localeCompare(y.name));
+    if (rec.length) out.push('<h5>Las últimas que abriste</h5>', ...rec.map(c=>row('c', c)));
+    if (rest.length) out.push(`<h5>${rec.length ? 'Otras fichas' : 'Fichas de otros lugares'}</h5>`, ...rest.slice(0, 24).map(c=>row('c', c)));
+    if (rest.length > 24) out.push(`<p class="dnone">Hay ${rest.length - 24} más. Buscalas por texto, número o #etiqueta.</p>`);
+    if (ps.length) out.push('<h5>Pilas</h5>', ...ps.slice(0, 24).map(p=>row('s', p)));
+    return out.join('') || '<p class="dnone">No hay fichas en otros lugares de este tablero.</p>';
+  }
+  const hit = t => ws.every(w=>t.includes(w)), cs = search(BQ), ps = piles.filter(p=>hit(norm(p.name))), top = c => (hit(norm(titleOf(c))) ? 0 : 1) + (here.has(c.id) ? 2 : 0), rk = new Map(cs.map(c=>[c.id, top(c)]));
+  cs.sort((x,y)=>rk.get(x.id)-rk.get(y.id));
+  if (ps.length) out.push('<h5>Pilas</h5>', ...ps.slice(0, 20).map(p=>row('s', p)));
+  if (cs.length) out.push(ps.length ? '<h5>Fichas</h5>' : '', ...cs.slice(0, LIM).map(c=>row('c', c)));
+  if (cs.length > LIM) out.push(`<p class="dnone">Hay ${cs.length - LIM} más. Escribí otra palabra para afinar.</p>`);
+  return out.join('') || '<p class="dnone">Nada de este tablero dice eso.</p>';
+}
+function bringClose(){ const b = $('bring'); if (!b) return; b.remove(); $('tBring')?.setAttribute('aria-pressed', 'false'); }
+function bringPaint(){
+  const b = $('bring'); if (!b) return; if (!canBring()) return bringClose(); const bd = !!$('board'), l = $('bringL'), top = l.scrollTop; l.innerHTML = bringList(); l.scrollTop = top;
+  b.querySelector('.bmode').hidden = !bd; b.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed', x.dataset.bm===BMODE));
+  b.querySelector('.bwhy').textContent = !bd ? 'Se muda a este lugar.' : BMODE==='dup' ? 'Queda en los dos lugares: si editás una, cambian las dos.' : 'Sale de donde está y queda solo acá.';
+}
+function bringOpen(){
+  if ($('bring')) return bringClose(); if (!canBring()){ toast('Abrí el tablero o una pila para traer fichas ahí'); return; }
+  BQ = ''; BMODE = 'dup'; const d = document.createElement('aside'); d.id = 'bring'; d.className = 'mpanel'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Traer ficha');
+  d.innerHTML = `<div class="mph"><span>Traer ficha</span><button class="bx" aria-label="Cerrar">×</button></div><div class="mpb"><input id="bringQ" placeholder="Buscar en todo el tablero…" aria-label="Buscar ficha o pila" autocomplete="off"><div class="mpl" id="bringL"></div><div class="seg bmode" role="group" aria-label="Cómo traerla"><button data-bm="dup">Duplicado</button><button data-bm="move">Mudar</button></div><p class="bwhy"></p></div>`;
+  document.body.appendChild(d); $('tBring')?.setAttribute('aria-pressed', 'true'); bringPaint(); sfx('paper'); if (matchMedia('(hover:hover)').matches) $('bringQ').focus({preventScroll:true});
+}
+/* at = lugar del corcho donde se soltó; sin at, el primer hueco a la vista */
+function bringHereNow(id, at){
+  const k = S.cards.has(id) ? 'c' : 's', o = mapOf(k).get(id); if (!o || !canBring()) return; const bd = !!$('board'), here = bringHere();
+  if (here.has(id) && !at){ if (innerWidth < 700) bringClose(); const el = [...document.querySelectorAll('#desk .bi[data-id], #desk .card[data-id], #desk .pile[data-pile]')].find(e=>e.dataset.id===id || e.dataset.pile===id || S.notes.get(e.dataset.id)?.ref===id); if (el){ el.scrollIntoView({block:'center', inline:'center'}); el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 2200); } return; }
+  if (k==='s' && here.has(id)){ toast('Esa pila ya está acá'); return; }
+  const base = baseScope(), inside_ = k==='c' ? (base===INBOX || inside(base, true).has(stackOf(o))) : base===INBOX || inside(base).has(id), q = bd ? at || freeSpot() : null, cg = q && hostAt(q.x + BW/2, q.y + 70)?.id; let key = [k, id]; lastRec = 0;
+  if (!bd || BMODE==='move'){
+    if (!(k==='c' ? stackOf(o)===base && !isArch(o) : upOf(id)===base && !isArch(o)) && !moveInto([k + ':' + id], base, true)) return;
+    if (bd && onSheet()) key = ['n', placeCard(id, q.x, q.y, cg)];
+    else if (bd){ const n = mapOf(k).get(id); put(k, {...n, bx:Math.round(Math.max(0, q.x)), by:Math.round(Math.max(8, q.y)), ...(cg ? {cg} : {}), zt:Date.now(), updated:Date.now()}); }
+  } else key = ['n', onSheet() && inside_ && !isArch(o) ? placeCard(id, q.x, q.y, cg) : addCopy(id, q.x, q.y, cg)];
+  render(); sfx(bd ? 'pin' : 'paper');
+  const el = bd ? document.querySelector(`.bi[data-id="${CSS.escape(key[1])}"]`) : document.querySelector(k==='c' ? `#desk .card[data-id="${CSS.escape(id)}"]` : `#desk .pile[data-pile="${CSS.escape(id)}"]`);
+  const h = at && el && hangAt(el, at.x, at.y); if (h){ h.f = lineFit([...lineItems(h.id, el), {el, w:el.offsetWidth, c:h.c, fix:true}], S.lines.get(h.id)); hangUp(key[0], key[1], h); }
+  if (el && !h){ if (!bd) el.scrollIntoView({block:'nearest'}); el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 1600); }
+  const f = k==='c'; toast(key[0]==='n' ? (S.notes.get(key[1])?.pl ? `${f ? 'Ficha' : 'Pila'} clavada en este corcho` : f ? 'Traje un duplicado. Si editás una, cambian las dos' : 'Traje la pila. También sigue en su lugar') : `${f ? 'Ficha mudada' : 'Pila mudada'} a ${stackName(base)}`, undo);
+  if (innerWidth < 700) bringClose(); else bringPaint();
+}
+function bringDrag(e, chip){
+  const id = chip.dataset.id, w = chip.offsetWidth; let g = null; e.preventDefault(); e.stopPropagation(); if (e.pointerType==='mouse') $('bringQ').blur();
+  dragWith(e, ev=>{ if (!g){ if (Math.hypot(ev.clientX-e.clientX, ev.clientY-e.clientY) < 5) return; g = chip.cloneNode(true); g.classList.add('mghost'); g.style.width = w + 'px'; document.body.appendChild(g); chip.classList.add('away'); } g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; },
+  ev=>{ g?.remove(); chip.classList.remove('away'); if (ev.type==='pointercancel') return; if (!g) return bringHereNow(id);
+    const t = document.elementFromPoint(ev.clientX, ev.clientY), bd = $('board'); if (!t || t.closest('#bring')) return; if (!bd){ if (t.closest('#desk')) bringHereNow(id); return; } if (!t.closest('#bwrap')) return;
+    const r = bd.getBoundingClientRect(); bringHereNow(id, {x:Math.max(0, (ev.clientX-r.left)/Z() - BW/2), y:Math.max(8, (ev.clientY-r.top)/Z() - 40)}); });
+}
+document.addEventListener('pointerdown', e=>{ const c = e.target.closest?.('#bring .mloose'); if (c && !e.button && !BD) bringDrag(e, c); });
+document.addEventListener('click', e=>{ if (e.target.closest('[data-bring]')){ bringOpen(); return; } if (!e.target.closest('#bring')) return; const m = e.target.closest('[data-bm]'); if (m){ BMODE = m.dataset.bm; bringPaint(); } else if (e.target.closest('.bx')) bringClose(); });
+document.addEventListener('input', e=>{ if (e.target.id!=='bringQ') return; BQ = e.target.value; clearTimeout(bringT); bringT = setTimeout(()=>{ if ($('bringL')){ $('bringL').innerHTML = bringList(); $('bringL').scrollTop = 0; } }, S.cards.size > 800 ? 120 : 0); });
+document.addEventListener('keydown', e=>{ const b = $('bring'); if (!b) return; const on = b.contains(e.target); if (e.key==='Escape' && (on || (!cur && !$('ctx') && !document.querySelector('.lightbox, .descpop, .sheetbox')))){ e.preventDefault(); e.stopPropagation(); bringClose(); return; }
+  if (!on) return; const rows = [...b.querySelectorAll('.mloose')], i = rows.indexOf(e.target);
+  if (e.key==='ArrowDown' || e.key==='ArrowUp'){ e.preventDefault(); const n = i + (e.key==='ArrowDown' ? 1 : -1); (n < 0 ? $('bringQ') : rows[Math.min(n, rows.length-1)])?.focus(); }
+  else if (e.key==='Enter' || (e.key===' ' && i >= 0)){ const id = (i >= 0 ? rows[i] : e.target.id==='bringQ' && rows.find(x=>!x.classList.contains('used')))?.dataset?.id; if (id){ e.preventDefault(); bringHereNow(id); } }
+  if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, true);
+addEventListener('hashchange', ()=>setTimeout(bringPaint, 0));
+$('tBring').onclick = () => bringOpen();
 
 /* ---------- Mapa de vínculos ---------- */
 const MAP_IC = '<svg class="i" viewBox="0 0 24 24"><rect x="9" y="9.5" width="6" height="5" rx=".6"/><rect x="3.5" y="3.5" width="4.5" height="3.6" rx=".6"/><rect x="16" y="17" width="4.5" height="3.5" rx=".6"/><path d="M8 7l2 2.5M14.4 14.5l2.4 2.5"/></svg>';
@@ -4775,7 +4864,7 @@ addEventListener('pointerup', mapDrop); addEventListener('pointercancel', mapDro
 /* ---------- Tarjetita de atajos ---------- */
 function keysCard(){
   if ($('keysBox')){ $('keysBox').remove(); return; }
-  const K = [['Escribir',[['N','Nueva ficha'],['[[','Vincular otra ficha'],['#','Etiquetar'],['Alt V','Dar vuelta la ficha'],['Alt ← →','Hojear'],['Esc','Cerrar']]],['Tablero',[['/','Buscar en todo'],['B','Ficha al azar'],['Ctrl Z','Deshacer'],['Ctrl P','Imprimir y exportar'],['M','Mapa de vínculos'],['F','Pantalla completa'],['A','Anotador'],['?','Esta tarjetita']]],['Corcho',[['L','Lazo'],['Shift','Lazo rápido, o sumar con clic'],['Ctrl A','Elegir todo'],['T','Trabar la vista'],['Ctrl D','Duplicar lo elegido'],['Supr','Tirar lo elegido'],['Alt','Arrastrar sin guías'],['Ctrl rueda','Zoom']]]];
+  const K = [['Escribir',[['N','Nueva ficha'],['[[','Vincular otra ficha'],['#','Etiquetar'],['Alt V','Dar vuelta la ficha'],['Alt ← →','Hojear'],['Esc','Cerrar']]],['Tablero',[['/','Buscar en todo'],['B','Ficha al azar'],['Ctrl Z','Deshacer'],['Ctrl P','Imprimir y exportar'],['M','Mapa de vínculos'],['F','Pantalla completa'],['A','Anotador'],['?','Esta tarjetita']]],['Corcho',[['L','Lazo'],['Shift','Lazo rápido, o sumar con clic'],['Ctrl A','Elegir todo'],['T','Trabar la vista'],['R','Traer una ficha'],['Ctrl D','Duplicar lo elegido'],['Supr','Tirar lo elegido'],['Alt','Arrastrar sin guías'],['Ctrl rueda','Zoom']]]];
   const d = document.createElement('div'); d.id = 'keysBox'; d.className = 'sheetbox'; d.innerHTML = `<div class="kcard" role="dialog" aria-label="Atajos de teclado"><button class="kx" aria-label="Cerrar">×</button><h2>Atajos</h2><div class="kcols">${K.map(([t,r])=>`<section><h3>${t}</h3><dl>${r.map(([k,v])=>`<div><dt>${k.split(' ').map(x=>`<kbd>${x}</kbd>`).join(' ')}</dt><dd>${v}</dd></div>`).join('')}</dl></section>`).join('')}</div></div>`;
   d.onclick = e => { if (e.target===d || e.target.closest('.kx')) d.remove(); }; document.body.appendChild(d); sfx('paper'); d.querySelector('.kx').focus({preventScroll:true});
 }
@@ -4829,6 +4918,7 @@ document.addEventListener('keydown', e=>{
   if (typing || !$('ed').hidden) return;
   if (e.key==='?'){ take(); keysCard(); return; }
   if (!mod && !e.altKey && e.key.toLowerCase()==='a'){ take(); padToggle(); return; }
+  if (!mod && !e.altKey && e.key.toLowerCase()==='r' && !DRAW){ take(); bringOpen(); return; }
   if (!mod && !e.altKey && e.key.toLowerCase()==='m'){ take(); if (P.view==='map' && $('lmap')){ P.view = P.mapBack || 'free'; savePrefs(); render(); } else setMap(); return; }
   if (!$('board') || DRAW) return;
   if (e.key==='Escape' && (LASSO || SEL.size) && !$('ctx')){ take(); setLasso(false); clearSel(); }
