@@ -67,7 +67,7 @@ La primera vez, la página te muestra estos pasos con los enlaces ya preparados:
 2. **Crear una clave.** Es un [token de acceso «fine-grained»](https://github.com/settings/personal-access-tokens/new?name=DevilCards&expires_in=365&contents=write). En «Repository access» elegí **Only select repositories** y marcá solo el repo de datos. En «Permissions», **Contents** va en **Read and write**.
 3. **Pegar** el nombre del repo y la clave en la página.
 
-Repetí el último paso en cada equipo o celular. En el teléfono podés agregarla a la pantalla de inicio y se abre como una app.
+Repetí el último paso una vez en cada equipo o celular. Si dejás que el navegador guarde la clave como contraseña, la completa él. GitHub la muestra una sola vez, así que guardala en un lugar seguro. En el teléfono podés agregarla a la pantalla de inicio y se abre como una app.
 
 ### Tu clave
 
