@@ -26,6 +26,7 @@ node online/test/tactil.js                  # gestos con los dedos en un celular
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
 
-- `online/src/store.js`: copia de trabajo en el navegador, subida por tandas y combinación de cambios entre equipos.
+- `sync/github.js`: subida por tandas y combinación de cambios entre equipos. La usan la versión online y la de escritorio.
+- `online/src/store.js`: copia de trabajo en el navegador.
 - `online/src/sw.js`: abre sin conexión y sirve fotos, PDF y audios.
 - `online/src/status.js` y `ui.js`: barra de estado y pantalla para conectar GitHub.

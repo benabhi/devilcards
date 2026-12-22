@@ -58,7 +58,7 @@ shutil.copytree(ROOT / 'online/fonts', OUT / 'fonts')
 shutil.copytree(ROOT / 'online/static', OUT, dirs_exist_ok=True)
 (OUT / 'app.css').write_text(style + src('online.css'))
 (OUT / 'app.js').write_text(app)
-(OUT / 'store.js').write_text(src('store.js'))
+(OUT / 'store.js').write_text((ROOT / 'sync/github.js').read_text() + src('store.js'))
 (OUT / '.nojekyll').write_text('')
 
 page = page[:css.start()] + '<link rel="stylesheet" href="fonts/fonts.css">\n<link rel="stylesheet" href="app.css">\n' + page[css.end():js.start()] + '<script src="store.js"></script>\n<script src="app.js"></script>' + page[js.end():]
