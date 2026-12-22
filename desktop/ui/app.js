@@ -401,7 +401,7 @@ function render(){
   desk.querySelectorAll('.sticky.pdf').forEach(el=>{ const o = S.notes.get(el.dataset.n); if (!o?.file) return; if (THUMBS.get(o.file.id)) paintPdfThumb(el, o); else pdfThumb(o); });
   const w = cs.reduce((a,c)=>a+words(c.text),0), ch = cs.reduce((a,c)=>a+len(c.text),0);
   paintFilter();
-  $('stat').textContent = `${nf(cs.length)} ${cs.length===1?'ficha':'fichas'} · ${nf(w)} palabras · ${nf(ch)} caracteres`;
+  $('stat').innerHTML = `${nf(cs.length)} ${cs.length===1?'ficha':'fichas'}<span class="stx"> · ${nf(w)} palabras · ${nf(ch)} caracteres</span>`;
   document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); mapReady();
   if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); });
@@ -440,9 +440,10 @@ let BD = null, MD = null;
 document.addEventListener('focusout', e=>{ if (e.target.closest?.('.tmenu')) setTimeout(()=>{ if (pendingRender && !document.activeElement?.closest?.('.tmenu')) render(); }, 0); });
 const THREADS = [{id:'roja',name:'Rojo',hex:'#d0241a'},{id:'azul',name:'Azul',hex:'#2457c5'},{id:'verde',name:'Verde',hex:'#2f8a3c'},{id:'amarilla',name:'Amarillo',hex:'#e7b416'},{id:'negra',name:'Negro',hex:'#1c1a18'},{id:'blanca',name:'Blanco',hex:'#f1ece2'}];
 const tilt = id => { let h = 7; for (const ch of id) h = (h*31 + ch.charCodeAt(0)) | 0; return ((Math.abs(h) % 41) - 20) / 10; };
+const TOUCH = matchMedia('(hover:none)').matches;
 const BW = 230, GX = 262, GY = 190;
 const ZL = [0.35, 0.5, 0.65, 0.8, 1, 1.2, 1.45];
-const Z = () => ZL.includes(P.zoom) ? P.zoom : 1;
+const Z = () => P.zoom >= ZL[0] && P.zoom <= ZL[ZL.length-1] ? P.zoom : 1;
 const PAN = {};
 function sizeBoard(){
   const w = $('bwrap'), bd = $('board'), sz = $('bsizer'); if (!w || !bd) return;
@@ -453,13 +454,13 @@ function sizeBoard(){
   sz.style.width = W * z + 'px'; sz.style.height = H * z + 'px';
   const zl = $('zlvl'); if (zl) zl.textContent = Math.round(z*100) + '%';
 }
-function setZoom(nz, cx, cy){
-  const w = $('bwrap'); if (!w) return; const oz = Z(); nz = ZL.includes(nz) ? nz : 1; if (nz===oz) return;
+function setZoom(nz, cx, cy, live){
+  const w = $('bwrap'); if (!w) return; const oz = Z(); nz = Math.max(ZL[0], Math.min(ZL[ZL.length-1], +nz || 1)); if (nz===oz) return;
   const wr = w.getBoundingClientRect(); cx ??= wr.left + w.clientWidth/2; cy ??= wr.top + w.clientHeight/2;
   const bx = (w.scrollLeft + cx - wr.left) / oz, by_ = (w.scrollTop + cy - wr.top) / oz;
   P.zoom = nz; savePrefs(); sizeBoard();
   w.scrollLeft = bx * nz - (cx - wr.left); w.scrollTop = by_ * nz - (cy - wr.top);
-  requestAnimationFrame(()=>{ drawThreads(); drawMini(); });
+  if (!live) requestAnimationFrame(()=>{ drawThreads(); drawMini(); });
 }
 function drawMini(again){
   const MINI_W = 170, MINI_H = 110;
@@ -493,7 +494,7 @@ function miniGo(e){
   const mm = $('mini'), w = $('bwrap'); if (!w) return; const r = mm.getBoundingClientRect(), k = +mm.dataset.k, z = Z();
   w.scrollLeft = ((e.clientX - r.left)/k + +mm.dataset.x0) * z - w.clientWidth/2; w.scrollTop = ((e.clientY - r.top)/k + +mm.dataset.y0) * z - w.clientHeight/2;
 }
-const zStep = (d, cx, cy) => setZoom(ZL[Math.max(0, Math.min(ZL.length-1, ZL.indexOf(Z()) + d))], cx, cy);
+const zStep = (d, cx, cy) => { const z = Z(); setZoom((d > 0 ? ZL.find(v=>v > z + .001) : [...ZL].reverse().find(v=>v < z - .001)) ?? z, cx, cy); };
 function boardHTML(items, empty){
   const cols = Math.max(1, Math.floor((($('desk').clientWidth || 1000) - 40) / GX));
   let auto = 0, maxX = 0, maxY = 0;
@@ -808,6 +809,7 @@ function showPdf(id, go){
   const zoom = dir => { const nz = dir===0 ? 3 : Math.max(0, Math.min(ZS.length-1, zi + dir)); if (nz === zi) return; zi = nz; paint(); };
   d.addEventListener('click', e=>{ const zb = e.target.closest('[data-z]'); if (zb){ zoom(+zb.dataset.z); return; } if (e.target===d || e.target.closest('[data-x]')) close(); });
   box.addEventListener('wheel', e=>{ if (!(e.ctrlKey||e.metaKey)) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1 : -1); }, {passive:false});
+  d.pz = {get:()=>ZS[zi], end:z=>{ let b = 0; ZS.forEach((v,i)=>{ if (Math.abs(Math.log(v/z)) < Math.abs(Math.log(ZS[b]/z))) b = i; }); if (b !== zi){ zi = b; paint(); } }, view:box};
   box.addEventListener('dblclick', e=>{ if (e.target.closest('.pdfpage') && !e.target.closest('.pdftext span')) zoom(zi > 3 ? 0 : 1); });
   const cut = makeCutter(d, id, '.pdfpage', (i, r)=>cutPdf(doc, i, r)); d.cut = cut; if (gone) d.querySelector('[data-cut]').hidden = true;
   const quote = pdfQuote(d, box, id, n.file);
@@ -849,6 +851,7 @@ function showPhoto(id, zone){
       view.scrollLeft += q.left + q.width*fx - tx; view.scrollTop += q.top + q.height*fy - ty; }
     label(); if (d.cut.on) d.cut.paint(); if (DRAW?.lb && DRAW.sel != null) paintSel();
   };
+  d.pz = {get:()=>host.offsetWidth/natW(), set:(z, e)=>{ const lo = Math.min(1, fitW()/natW()); z <= lo*1.02 ? setZm(null, e) : setZm(Math.min(Math.max(4, lo*6), z), e); }, view};
   const fitW = () => { const w = host.style.width, c = d.classList.contains('real'); host.style.width = ''; d.classList.remove('real'); const f = host.offsetWidth; host.style.width = w; d.classList.toggle('real', c); return f; };
   const step = (dir, e, k=1.25) => { const cur = host.offsetWidth/natW(), lo = Math.min(1, fitW()/natW()), hi = Math.max(4, lo*6); let z = dir > 0 ? cur*k : cur/k;
     if ((cur-1)*(z-1) < 0) z = 1; z = Math.min(hi, z); if (dir < 0 && z <= lo*1.01) setZm(null, e); else if (Math.abs(z-cur) > .001) setZm(z, e); };
@@ -3017,12 +3020,12 @@ function demoBoard(){
   const card = (k, n, x, y, title, body, o={}) => put('c', {id:I(k), code:String(n), links:[], text:join(title, body), stack:INBOX, font:'olivetti', paper:'blanca', ink:'negra', rule:'rayada', bx:x, by:y, zt:n, created:now-n*1000, updated:now, ...o});
   put('g', {id:I('g'), scope:INBOX, name:'Agrupar', mat:'kraft', pin:'amarilla', x:640, y:40, w:560, h:270, updated:now});
   card('a', 1, 50, 60, 'Una ficha, una idea', 'Tocala para escribir. Entran 666 caracteres, y la letra se achica sola.\nLas #etiquetas se marcan así.', {marks:[{s:0,e:21,c:'amarillo',n:'Esto es una nota al margen de un resaltado'}]});
-  card('b', 2, 350, 210, 'Vínculos', 'Escribí dos corchetes para citar otra ficha: [[Una ficha, una idea]]. Pasá el mouse para verla.', {paper:'celeste'});
+  card('b', 2, 350, 210, 'Vínculos', `Escribí dos corchetes para citar otra ficha: [[Una ficha, una idea]]. ${TOUCH ? 'Tocala para verla.' : 'Pasá el mouse para verla.'}`, {paper:'celeste'});
   card('c', 3, 670, 120, 'Los cartones agrupan', 'Mové el cartón y sus fichas van con él. También se puede dibujar encima.', {paper:'manila', cg:I('g')});
   card('d', 4, 935, 120, 'El lazo', 'Tocá L y encerrá varias cosas para moverlas, ordenarlas o apilarlas juntas.', {paper:'verde', cg:I('g')});
   put('s', {id:I('s'), name:'Una pila', desc:'Las pilas guardan fichas del mismo tema. Entrá para hojearlas.', bx:60, by:380, zt:5, created:now, updated:now});
   card('e', 5, 0, 0, 'Dorso', 'Alt+V da vuelta la ficha: ahí están el número, los vínculos y el fichero.', {stack:I('s'), bx:undefined, by:undefined}); card('f', 6, 0, 0, 'Atajos', 'El signo ? abre la tarjetita con todos los atajos.', {stack:I('s'), bx:undefined, by:undefined});
-  put('n', {id:I('n'), scope:INBOX, text:'Notas para lo rápido. Clic derecho en cualquier cosa: hay más opciones.', color:'amarilla', x:640, y:365, zt:7, updated:now});
+  put('n', {id:I('n'), scope:INBOX, text:`Notas para lo rápido. ${TOUCH ? 'Dejá el dedo apoyado' : 'Clic derecho'} en cualquier cosa: hay más opciones.`, color:'amarilla', x:640, y:365, zt:7, updated:now});
   put('n', {id:I('m'), scope:INBOX, text:'Para borrar este ejemplo: tocá el nombre del tablero, arriba.', color:'rosa', hold:'pin', x:960, y:375, zt:8, updated:now});
   put('t', {id:I('t1'), a:I('a'), b:I('b'), color:'roja', arrow:1, slack:.5, labels:[], updated:now});
   put('t', {id:I('t2'), a:I('b'), b:I('c'), color:'azul', slack:.6, labels:[{id:'l1', v:'tocá el hilo', lp:.5}], updated:now});
@@ -3193,6 +3196,49 @@ $('pad').addEventListener('pointerdown', e=>{
 });
 document.querySelector('.padh').addEventListener('dblclick', e=>{ if (!e.target.closest('button')) $('padFloat').click(); });
 addEventListener('resize', ()=>{ if (!$('pad').hidden) padPlace(); });
+
+/* ---------- Pantallas táctiles ---------- */
+/* dedo apoyado = clic derecho. Android lo avisa solo; iOS no, así que se cuenta acá y se evita el doble */
+let LP = null, lpAt = 0, lpEat = false;
+const dropBD = () => { if (!BD || BD.ext) return; const b = BD; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else render(); };
+const lpStop = () => { if (LP) clearTimeout(LP.t); LP = null; };
+document.addEventListener('pointerdown', e=>{
+  lpStop(); lpEat = false; if (e.pointerType!=='touch' || !e.isPrimary || DRAW) return;
+  if (!e.target.closest('#desk, .lightbox, .btab') || e.target.closest('input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], .cutlay, .lbacts, .pdftext')) return;
+  LP = {x:e.clientX, y:e.clientY, el:e.target, t:setTimeout(()=>{ const l = LP; LP = null; if (!l?.el.isConnected) return; lpAt = Date.now(); lpEat = true; if (BD) dropBD();
+    const el = l.el.isConnected ? l.el : document.elementFromPoint(l.x, l.y); navigator.vibrate?.(12); el?.dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, clientX:l.x, clientY:l.y})); }, 480)};
+}, true);
+document.addEventListener('pointermove', e=>{ if (LP && Math.hypot(e.clientX-LP.x, e.clientY-LP.y) > 9) lpStop(); }, true);
+for (const t of ['pointerup','pointercancel','scroll']) document.addEventListener(t, lpStop, true);
+document.addEventListener('contextmenu', e=>{ if (!e.isTrusted) return; if (Date.now()-lpAt < 1200){ e.preventDefault(); e.stopImmediatePropagation(); return; } if (LP){ lpStop(); lpAt = Date.now(); lpEat = true; if (BD) dropBD(); } }, true);
+document.addEventListener('click', e=>{ if (!lpEat || !e.isTrusted) return; lpEat = false; if (!e.target.closest('#ctx')){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+/* dos dedos: acercar, alejar y recorrer, en el corcho y en las fotos y PDF abiertos */
+let PZ = null; const mid2 = t => ({x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2, d:Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY) || 1});
+document.addEventListener('touchstart', e=>{
+  if (e.touches.length!==2){ return; } lpStop(); const lb = e.target.closest?.('.lightbox'), w = !lb && e.target.closest?.('#bwrap'), at = mid2(e.touches);
+  if (!w && !lb?.pz) return; e.preventDefault(); if (BD) dropBD();
+  PZ = w ? {w, z:Z(), at, last:at} : {lb, view:lb.pz.view, z:lb.pz.get(), at, last:at};
+  /* se escucha en lo que se tocó: si el corcho se redibuja, los dedos siguen avisando ahí */
+  PZ.on = [...new Set([...e.touches].map(t=>t.target))]; for (const x of PZ.on){ x.addEventListener('touchmove', pzMove, {passive:false}); x.addEventListener('touchend', pzEnd); x.addEventListener('touchcancel', pzEnd); }
+}, {passive:false, capture:true});
+function pzMove(e){
+  if (!PZ || e.touches.length<2) return; e.preventDefault(); const m = mid2(e.touches), k = m.d/PZ.at.d; PZ.k = k;
+  if (PZ.f) return; PZ.f = requestAnimationFrame(()=>{ if (!PZ) return; PZ.f = 0; const c = {clientX:m.x, clientY:m.y}, l = PZ.last; PZ.last = m;
+    if (PZ.w){ if (PZ.go || Math.abs(k-1) > .06){ PZ.go = true; setZoom(PZ.z*k, m.x, m.y, true); } }
+    else if (PZ.lb.pz.set){ if (PZ.go || Math.abs(k-1) > .06){ PZ.go = true; PZ.lb.pz.set(PZ.z*k, c); } }
+    else { const v = PZ.view, r = v.getBoundingClientRect(); PZ.o ??= `${PZ.at.x-r.left}px ${PZ.at.y-r.top}px`; v.style.transformOrigin = PZ.o; v.style.transform = `scale(${Math.max(.6, Math.min(2.5, k))})`; }
+    const b = PZ.w ? $('bwrap') : PZ.view; if (b){ b.scrollLeft -= m.x-l.x; b.scrollTop -= m.y-l.y; } });
+}
+function pzEnd(e){ if (!PZ || e.touches.length>1) return; const p = PZ; PZ = null; cancelAnimationFrame(p.f); lpEat = false;
+  for (const x of p.on){ x.removeEventListener('touchmove', pzMove); x.removeEventListener('touchend', pzEnd); x.removeEventListener('touchcancel', pzEnd); }
+  if (p.w){ savePrefs(); drawThreads(); drawMini(); } else if (p.lb.pz.end){ p.view.style.transform = ''; if (p.k) p.lb.pz.end(p.z*p.k); } else p.lb.panned = Date.now(); }
+/* teclado en pantalla: lo que se escribe queda siempre a la vista */
+const vvp = window.visualViewport;
+function keyb(){ const on = TOUCH && vvp.scale < 1.05 && innerHeight - vvp.height > 120, r = document.documentElement; r.classList.toggle('kb', on); r.style.setProperty('--vvh', vvp.height + 'px'); r.style.setProperty('--vvt', (on ? vvp.offsetTop : 0) + 'px'); r.style.setProperty('--kbh', (on ? innerHeight - vvp.height - vvp.offsetTop : 0) + 'px'); }
+if (vvp){ vvp.addEventListener('resize', keyb); vvp.addEventListener('scroll', keyb); keyb(); }
+/* iOS agranda la página al tocar un campo con letra chica: acá no hace falta */
+if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
+addEventListener('orientationchange', ()=>setTimeout(()=>{ sizeBoard(); drawMini(); }, 250));
 
 /* ---------- Escritorio: ventana, base de datos, respaldos ---------- */
 const dbSize = b => b < 1024 ? b + ' B' : b < 1048576 ? (b/1024).toFixed(0) + ' KB' : (b/1048576).toFixed(1).replace('.', ',') + ' MB';

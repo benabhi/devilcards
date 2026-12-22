@@ -76,7 +76,7 @@ def main(src):
         '    <button id="wMin" tabindex="-1" aria-label="Minimizar" title="Minimizar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.5h7"/></svg></button>\n'
         '    <button id="wMax" tabindex="-1" aria-label="Maximizar" title="Maximizar"><svg viewBox="0 0 12 12" aria-hidden="true"><rect class="r1" x="2.5" y="2.5" width="7" height="7" rx=".6"/><path class="r2" d="M4.5 2.5h5v5"/></svg></button>\n'
         '    <button id="wClose" tabindex="-1" aria-label="Cerrar" title="Cerrar"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>\n'
-        "  </div>\n</header>"
+        '  </div>\n  <i class="barbrk" aria-hidden="true"></i>\n</header>'
     ), "controles de ventana")
     html = cut_between(html, "  <h3>Respaldo</h3>", '  <p id="status">', (
         "  <h3>Base de datos</h3>\n"

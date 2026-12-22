@@ -1344,3 +1344,70 @@ body.focusmode .pad:not(.float){bottom:0!important}
 #drawQ{width:100%;height:34px;margin:2px 0 10px;padding:2px 10px 0;border:0;border-radius:6px;background:#0000004d;box-shadow:inset 0 1px 4px #000c;color:#f0e4cd;font:13.5px var(--type);outline:none}#drawQ:focus{box-shadow:inset 0 1px 4px #000c,0 0 0 1.5px #e8c27a99}#drawQ::placeholder{color:#cdbd9d;opacity:.7}
 .dall{margin-top:10px;width:100%;min-height:34px}
 body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:none}
+
+/* ---------- Celulares y tablets ---------- */
+@media (hover:none){
+  #desk,.lightbox,.bar,.btools,.status{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  .bwrap,.lbview,.pdfstack{touch-action:pan-x pan-y}
+  .lightbox.annot .lbview{touch-action:none}
+  button,a,label,select,.card{-webkit-tap-highlight-color:transparent}
+  /* zonas de toque más grandes sin agrandar el dibujo */
+  .board .pin::before,.board .gpin::before,.mpin::before,.post::before{content:"";position:absolute;inset:-12px;border-radius:50%}
+  .ctx button{padding:11px 12px 11px 10px;font-size:15.5px}.ctx kbd{display:none}.ctx{min-width:min(270px,86vw);max-height:calc(100dvh - 24px);overflow:auto}
+  .status #padBtn{min-height:36px;min-width:36px;display:inline-flex;align-items:center;justify-content:center}.status #sync{line-height:36px}
+  .padh button,.padf button{min-width:42px;min-height:38px}
+  .zoom button,.btools .zoom button{min-width:34px;height:34px}
+  .slot .pilelink{min-height:40px}.shtab,.shadd{min-height:36px}
+  .cf{position:relative}.cf::after{content:"";position:absolute;inset:-10px -4px}
+  .back :is(#code,#tagIn,#linkIn,select),.tmenu input,.bar #q{font-size:16px}
+  .back .chip2{min-height:34px}#tFollow{display:none}
+}
+.status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
+.bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
+@media (max-width:1000px){
+  .bar .search{min-width:0;flex:0 1 170px}.bar .search input{min-width:0;text-overflow:ellipsis}.bar .mid:not(.pv){flex:1 0 auto}
+  .btools .addcarton{font-size:0;gap:0;padding:0 9px}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
+}
+@media (max-width:900px){.stx{display:none}}
+@media (max-width:700px){
+  .bar{justify-content:space-between}.bar .seg{flex:1 1 auto;max-width:260px}.bar .seg button{flex:1;min-height:38px}
+  .bar .mid:not(.pv){flex:0 0 auto}.bar .search{flex:1 1 90px}
+  .bar .ib.plus{width:40px;height:40px;min-width:40px;min-height:40px}
+}
+@media (max-width:640px){
+  .slot .newpile{font-size:15px;padding:8px 4px 34px;white-space:nowrap}
+  #sync{display:inline-block!important;font-size:13px}
+  .btools:not(.folded){--th:42px;left:8px;right:8px;max-width:none;padding:6px;gap:0}
+  .btools:not(.folded) .tbody{display:flex;flex-wrap:wrap;flex:1;gap:6px;min-width:0}
+  .btools .spools{flex:1 1 auto;justify-content:space-between;padding:0 4px}.btools .spool{flex:1 1 24px;width:auto;min-width:24px}
+  .btools .zoom #zlvl{min-width:38px;padding:0}.btools .zoom button{min-width:30px;padding:0}
+  .btools .bhint,.btools .tsep{display:none!important}
+  .btools .addcarton{flex:1 1 32px;min-width:0;padding:0;justify-content:center;display:inline-flex;align-items:center}
+  .btools .addcarton svg{margin:0;flex:none}
+  .ed .card{width:min(94vw,calc((100dvh - 150px) * 3 / 5))}
+  .ed .tools{gap:2px}.ed .tools{flex-wrap:nowrap;width:min(94vw,420px);box-sizing:border-box}.ed .tools>.tb{flex:1 1 0;min-width:0;min-height:42px;padding:0}.ed .tools>#done{flex:1.6 1 0}
+  .prefs{left:8px;right:8px;width:auto;top:56px;max-height:calc(100dvh - 110px)}
+  .xpanel{padding:18px 16px}.xb .tb{height:42px}.sheetbox{padding:10px;place-items:start center;padding-top:max(10px,6vh)}
+  .toast{max-width:calc(100vw - 24px);box-sizing:border-box}
+}
+/* celular acostado: casi toda la altura para el corcho y la ficha */
+@media (max-height:480px){
+  .mini{display:none}.status{padding-top:2px;padding-bottom:max(2px,env(safe-area-inset-bottom))}
+  .status #padBtn{min-height:28px}.status #sync{line-height:28px}
+  .btools{bottom:calc(36px + env(safe-area-inset-bottom))}
+  .ed{flex-direction:row;gap:10px;padding:8px}
+  .ed .card{width:min(calc(100vw - 86px),calc((100dvh - 16px) * 5 / 3));aspect-ratio:5/3}
+  .ed .tools{flex-direction:column;flex-wrap:nowrap;max-height:calc(100dvh - 16px);padding:4px;gap:0;overflow:visible}
+  .ed .tools .tb{min-width:44px;min-height:0;flex:1 1 34px;padding:0 4px}.ed .tools .sep,.ed #fontName{display:none}
+  .ed .tools .pop{left:auto;right:calc(100% + 8px);bottom:auto;top:0;max-height:calc(100dvh - 24px);overflow:auto;transform:none}
+  .prefs{max-height:calc(100dvh - 64px);top:52px}.pad{height:calc(100dvh - 40px)}
+  .sheetbox{place-items:start center}
+}
+/* con el teclado abierto la ficha ocupa lo que queda libre */
+.kb .ed{top:var(--vvt);bottom:auto;height:var(--vvh);padding:6px;gap:6px;box-sizing:border-box;justify-content:flex-start}
+.kb .ed .card{width:min(97vw,760px);aspect-ratio:auto!important;height:calc(var(--vvh) - 66px);flex:none}
+.kb .ed.typing .tools{opacity:1}.kb .scrim{bottom:-100vh}
+.kb .pad{bottom:var(--kbh)!important;height:min(calc(var(--vvh) - 12px),480px)}
+.kb :is(.status,.btools,.mini){visibility:hidden}
+.kb .sheetbox{bottom:var(--kbh);height:auto}
+@media (max-height:480px){.kb .ed .card{width:calc(100vw - 80px);height:calc(var(--vvh) - 12px)}.kb .ed .tools{max-height:calc(var(--vvh) - 12px)}.kb .ed .tools :is(#prev,#next,#ruleBtn,#del){display:none}}
