@@ -261,12 +261,12 @@ body.freeview{overflow:hidden}
 .zoom button{min-width:26px;height:26px;border:0;background:none;color:#d9cbb8;font:600 15px/1 var(--ui-font);border-radius:3px;cursor:pointer;padding:0 6px}
 .zoom #zlvl{font-size:12px;min-width:44px;font-variant-numeric:tabular-nums}
 .zoom button:hover{background:linear-gradient(#5a3e2c,#3e2a1e);color:#fff;box-shadow:0 1px 0 #ffffff1f inset,0 1px 2px #0009}
-.sticky{position:absolute;z-index:6;width:160px;min-height:150px;padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
+.sticky{position:absolute;z-index:6;width:160px;min-height:var(--nh,150px);padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
   background-color:var(--nc);
   background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nMTYwJz48ZmlsdGVyIGlkPSdmJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjknIG51bU9jdGF2ZXM9JzInIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIC4xMSAwJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI2YpJy8+PC9zdmc+"),
     linear-gradient(180deg,#0000000f 0 20px,#0000 22px),
     linear-gradient(160deg,#ffffff40,#0000 45%),
-    radial-gradient(60% 40% at 100% 100%,#0000002e,#0000 70%),linear-gradient(135deg,#0000 88%,#ffffff55 88% 90%,#0000 92%),
+    radial-gradient(60% 40% at 100% 100%,#0000002e,#0000 70%),linear-gradient(315deg,#0000 17.5px,#ffffff55 22px 26.3px,#0000 26.3px),
     linear-gradient(0deg,#0000001a,#0000 14%);
   border-radius:1px 1px 2px 2px / 1px 1px 14px 6px;
   box-shadow:0 1px 1px #0003,0 2px 0 -1px #0000001a,3px 16px 12px -12px #000c}
@@ -275,7 +275,7 @@ body.freeview{overflow:hidden}
   background:linear-gradient(180deg,#fffdf3c4,#f1ead4b0);box-shadow:0 1px 1px #0002;backdrop-filter:blur(.4px);
   clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,91% 0,94% 9%,97% 1%,100% 7%,98% 22%,100% 38%,97% 54%,100% 70%,97% 86%,100% 100%,94% 94%,90% 100%,10% 98%,6% 92%,3% 100%,0 95%,2% 78%,0 62%,3% 46%,0 30%,2% 16%)}
 .sticky .tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,#ffffff26 0 2px,#0000 2px 7px)}
-.sticky .ntext{min-height:110px;font:22px/1.12 'Caveat',cursive;color:#1f2b63;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text}
+.sticky .ntext{min-height:calc(var(--nh,150px) - 40px);font:22px/1.12 'Caveat',cursive;color:#1f2b63;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text}
 .sticky .ntext:empty::before{content:"Escribí algo…";opacity:0;transition:opacity .15s}
 .sticky:hover .ntext:empty::before,.sticky .ntext:focus:empty::before{opacity:.45}
 .sticky .ndel{position:absolute;right:2px;top:2px;width:26px;height:26px;border:0;background:none;color:#0008;font:20px/1 var(--ui-font);cursor:pointer;opacity:0}
@@ -1084,8 +1084,8 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .sticky.photo .ntext:empty::before{content:"Escribí acá…";opacity:.32}
 .sticky.photo:hover .ntext:empty::before,.sticky.photo .ntext:focus:empty::before{opacity:.55}
 .pres{position:absolute;right:0;bottom:0;width:24px;height:24px;cursor:nwse-resize;opacity:0;transition:opacity .15s;z-index:3;background:linear-gradient(135deg,#0000 50%,#0006 50% 57%,#0000 57% 68%,#0006 68% 75%,#0000 75%)}
-.sticky.photo:hover .pres{opacity:1}
-@media (hover:none){.pres{opacity:.7}}
+.sticky:hover .pres{opacity:1}
+@media (hover:none){.pres{opacity:.7}.pres::before{content:"";position:absolute;inset:-8px -10px -10px -8px}}
 .sticky.locked .pres{display:none}
 .sticky.photo.haspins{z-index:4}
 .mpins{position:absolute;pointer-events:none;z-index:2}

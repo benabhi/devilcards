@@ -618,7 +618,7 @@ function boardHTML(items, empty){
   const cps = [...S.notes.values()].filter(n=>n.ref && (n.scope||INBOX)===bscope() && refOf(n)); items = items.concat(cps.map(n=>['n',n]));
   items = items.map((it,i)=>[...it,i]).sort((a,b)=>((a[1].zt||0)-(b[1].zt||0)) || (a[2]-b[2])).map(([k,o])=>[k,o]);
   const at = items.filter(([,o])=>Number.isFinite(o.bx) && Number.isFinite(o.by)).map(([,o])=>[o.bx, o.by]), here = bscope(), key = (k,o) => k + ':' + o.id;
-  const walls = [...[...S.cartons.values()].filter(g=>(g.scope||INBOX)===here).map(g=>[g.x, g.y, g.w, g.h]), ...[...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===here).map(n=>[n.x, n.y, n.w || 190, n.img ? (n.w || 200)*1.15 : 160])];
+  const walls = [...[...S.cartons.values()].filter(g=>(g.scope||INBOX)===here).map(g=>[g.x, g.y, g.w, g.h]), ...[...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===here).map(n=>[n.x, n.y, n.w || 190, n.img ? (n.w || 200)*1.15 : n.h || 160])];
   const taken = (x,y) => at.some(q=>Math.abs(q[0]-x) < BW*.6 && Math.abs(q[1]-y) < 90) || walls.some(w=>w[0] < x+BW && w[0]+w[2] > x && w[1] < y+140 && w[1]+w[3] > y);
   items.forEach(([k,o])=>{ const q = AUTO.get(key(k,o)); if (q && !Number.isFinite(o.bx)) at.push([q.x, q.y]); });
   const html = items.map(([k,o])=>{
@@ -637,7 +637,7 @@ function boardHTML(items, empty){
   const gh = gs.map(cartonHTML).join('');
   const lns = scopeLines(); lns.forEach(l=>{ maxX = Math.max(maxX, l.x2); maxY = Math.max(maxY, l.y1, l.y2); });
   const ns = [...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===scope).sort((a,b)=>(a.zt||0)-(b.zt||0));
-  ns.forEach(n=>{ maxX = Math.max(maxX, n.x + 170); maxY = Math.max(maxY, n.y); });
+  ns.forEach(n=>{ maxX = Math.max(maxX, n.x + (n.w || 170)); maxY = Math.max(maxY, n.y + (n.h ? n.h - 150 : 0)); });
   const nh = ns.map(noteHTML).join('');
   return sheetTabs() + `<div class="bwrap" id="bwrap"><div class="bsizer" id="bsizer"><div class="board" id="board" data-w="${maxX + 700}" data-h="${maxY + 600}" style="--z:${Z()};--iz:${1/Z()}">${gh}<svg class="threads" id="threads"></svg>${html}${nh}<div id="lines"></div></div></div>${empty && onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? '<div class="mnone"><h2>Este corcho está vacío</h2><p>Arrastrá fichas desde el cajón, o sumá notas, fotos, cartones y cordeles.</p></div>' : ''}${empty && !onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? `<div class="binvite"><div class="card r-rayada" style="--ff:'Special Elite'"><span class="ipin"></span><div class="face"><div class="ttl">El corcho está libre</div><div class="txt">Clavá tu primera ficha, pegá una nota o armá un cartón para agrupar.</div></div></div><div class="ebtns"><button class="ebtn main" data-e="new">+ Nueva ficha</button><button class="ebtn" data-e="note">Pegar nota</button><button class="ebtn" data-e="carton">Clavar cartón</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}</div></div>` : ''}</div>` + drawerPanel();
 }
@@ -688,9 +688,13 @@ function noteHTML(n){
   if (n.img) return photoHTML(n);
   if (n.file) return mediaHTML(n);
   const pinH = holdOf(n)==='pin';
-  return `<div class="sticky${pinH ? ' pinend' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--nc:${by(NCOLS,n.color).hex};--r:${tilt(n.id)*1.6}deg;--tr:${tilt(n.id+'t')*2.5}deg">
-    ${pinH ? '<i class="ppin"></i>' : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${lnText(n.text)}</div></div>`;
+  return `<div class="sticky${pinH ? ' pinend' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--nc:${by(NCOLS,n.color).hex};--r:${tilt(n.id)*1.6}deg;--tr:${tilt(n.id+'t')*2.5}deg${noteBox(n)}">
+    ${pinH ? '<i class="ppin"></i>' : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${lnText(n.text)}</div><i class="pres" title="Cambiar el tamaño"></i></div>`;
 }
+/* una nota se estira desde la esquina: más papel, más lugar para escribir (hasta 666) */
+const isPaper = n => !n.img && !n.file && !n.ref, noteW = n => n.w || 160, noteH = n => n.h || 150;
+const noteBox = n => (Number.isFinite(n.w) ? `;width:${n.w}px` : '') + (Number.isFinite(n.h) ? `;--nh:${n.h}px` : '');
+const noteLim = n => n?.img ? 60 : Math.max(160, Math.min(MAX, Math.round(160 * noteW(n||{}) * noteH(n||{}) / 24000)), (n?.text||'').length);
 function newNote(){
   const bd = $('board'); if (!bd) return;
   const r = bd.getBoundingClientRect();
@@ -703,7 +707,7 @@ function editNote(id){
   const el = document.querySelector(`.sticky[data-n="${id}"] .ntext`); if (!el) return;
   el.contentEditable = 'plaintext-only'; el.focus();
   const sel = getSelection(); sel.selectAllChildren(el); sel.collapseToEnd();
-  el.oninput = () => { const lim = S.notes.get(id)?.img ? 60 : 160; if (el.textContent.length > lim){ el.textContent = el.textContent.slice(0,lim); sel.selectAllChildren(el); sel.collapseToEnd(); } const n = S.notes.get(id); if (n) put('n', {...n, text:el.textContent, updated:Date.now()}); };
+  el.oninput = () => { const lim = noteLim(S.notes.get(id)); if (el.textContent.length > lim){ el.textContent = el.textContent.slice(0,lim); sel.selectAllChildren(el); sel.collapseToEnd(); } const n = S.notes.get(id); if (n) put('n', {...n, text:el.textContent, updated:Date.now()}); };
   el.onkeydown = e => { if (e.key==='Escape' || (e.key==='Enter' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); el.blur(); } };
   el.onblur = () => { el.contentEditable = 'false'; const n = S.notes.get(id); if (n && !n.img && urlsIn(n.text).length) el.innerHTML = lnText(n.text); if (n && !n.text?.trim()) el.textContent = ''; if (pendingRender) render(); }; // vacía también se queda: se saca despegándola
 }
@@ -1402,7 +1406,7 @@ $('desk').addEventListener('pointerdown', e=>{
     if (e.target.closest('.ppin')){ e.preventDefault(); BD = {it:st, pin:true, sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; return; }
     if (st.querySelector('.ntext')?.isContentEditable && e.target.closest('.ntext') && S.notes.get(st.dataset.n)?.text) return; // con texto se selecciona; vacía, se arrastra
     e.preventDefault();
-    BD = {note:st, n:S.notes.get(st.dataset.n), sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; BD.lk = !!BD.n?.lock || viewLocked(); BD.cap = !!e.target.closest('.ntext'); BD.ln = e.target.closest('.ul'); if (e.target.closest('.pres') && !BD.lk){ BD.psize = true; BD.w0 = st.offsetWidth; }
+    BD = {note:st, n:S.notes.get(st.dataset.n), sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; BD.lk = !!BD.n?.lock || viewLocked(); BD.cap = !!e.target.closest('.ntext'); BD.ln = e.target.closest('.ul'); if (e.target.closest('.pres') && !BD.lk){ BD.psize = true; BD.w0 = st.offsetWidth; BD.h0 = st.offsetHeight; }
     st.setPointerCapture?.(e.pointerId); return;
   }
   if (!it){
@@ -1440,7 +1444,8 @@ $('desk').addEventListener('pointermove', e=>{
   if (BD.lk){ if (Math.hypot(dx,dy)*Z() > 5 && !BD.warned){ BD.warned = true; BD.moved = true; nudgeLocked(BD.note || BD.carton || BD.it); } return; }
   if (BD.note){
     if (!BD.moved && Math.hypot(dx,dy)*Z() < 5) return;
-    BD.moved = true; if (BD.psize){ BD.nw = Math.round(Math.max(130, Math.min(1400, BD.w0 + Math.max(dx, dy*(BD.n.img.w||1)/(BD.n.img.h||1))))); BD.note.style.width = BD.nw + 'px'; drawThreads(); return; }
+    BD.moved = true; if (BD.psize && isPaper(BD.n)){ BD.nw = Math.round(Math.max(120, Math.min(700, BD.w0 + dx))); BD.nh = Math.round(Math.max(110, Math.min(700, BD.h0 + dy))); BD.note.style.width = BD.nw + 'px'; BD.note.style.setProperty('--nh', BD.nh + 'px'); drawThreads(); return; }
+    if (BD.psize){ BD.nw = Math.round(Math.max(130, Math.min(1400, BD.w0 + Math.max(dx, dy*(BD.n.img.w||1)/(BD.n.img.h||1))))); BD.note.style.width = BD.nw + 'px'; drawThreads(); return; }
     BD.note.classList.add('drag');
     { const q = snapTo(rectOf(BD.note), Math.max(0, BD.n.x + dx), Math.max(8, BD.n.y + dy), new Set([BD.note]), e); BD.nx = q.x; BD.ny = q.y; }
     BD.note.style.left = BD.nx + 'px'; BD.note.style.top = BD.ny + 'px'; if (BD.note.querySelector('.ppin, .mpin')) drawThreads(); return;
@@ -1525,8 +1530,8 @@ function endBD(e){
       if (b.n.file){ if (e.type==='pointerup' && b.n.file.kind==='pdf') showPdf(b.n.id); else { const n = S.notes.get(b.n.id); if (n) put('n', {...n, zt:Date.now()}); b.note.parentNode.appendChild(b.note); } return; }
       if (e.type==='pointerup'){ const n = S.notes.get(b.n.id); if (n) put('n', {...n, zt:Date.now()}); b.note.parentNode.appendChild(b.note); editNote(b.n.id); } return; }
     noClick = true; setTimeout(()=>noClick = false, 0);
-    if (b.psize){ const n = S.notes.get(b.n.id); if (n) put('n', {...n, w:b.nw, updated:Date.now()}); return; }
-    const cx = b.nx + 80, cy = b.ny + 80, scope = bscope();
+    if (b.psize){ const n = S.notes.get(b.n.id); if (n) put('n', {...n, w:b.nw, ...(b.nh ? {h:Math.min(700, Math.max(b.nh, b.note.offsetHeight))} : {}), updated:Date.now()}); return; }
+    const cx = b.nx + (isPaper(b.n) ? noteW(b.n)/2 : 80), cy = b.ny + (isPaper(b.n) ? noteH(b.n)/2 : 80), scope = bscope();
     const host = [...S.cartons.values()].filter(g=>(g.scope||INBOX)===scope && cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h).sort((a,c)=>(a.w*a.h)-(c.w*c.h))[0];
     const {cg, ...rest} = S.notes.get(b.n.id) || b.n;
     put('n', {...rest, ...(host ? {cg:host.id} : {}), x:Math.round(b.nx), y:Math.round(b.ny), zt:Date.now(), updated:Date.now()}); b.note.parentNode.appendChild(b.note); return;
