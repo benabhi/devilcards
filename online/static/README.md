@@ -10,17 +10,31 @@ Fichas de cartulina sobre un tablero de corcho, para tomar notas y conectar idea
 
 Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace falta servidor, base de datos ni instalar nada: tus fichas se guardan en un repo privado tuyo. El código está en la rama [`main`](https://github.com/benabhi/devilcards/tree/main).
 
-## Qué podés hacer
+## Sincronizado con GitHub
+
+Tus fichas viven en un repo privado tuyo y te siguen a todos lados: escribís en la compu y aparecen en el celular.
+
+![Las mismas fichas en la compu, con cambios por subir, y en el celular, con todo en GitHub](sincronizar.webp)
+
+- **Sin esperas.** Cada cambio queda al instante en tu equipo y se sube después, solo, en segundo plano.
+- **Siempre sabés cómo estás.** La barra de abajo dice `3 cambios por subir`, `Subiendo 3 cambios…` o `Todo en GitHub`.
+- **Sin conexión también.** Seguís trabajando, y lo pendiente sube cuando vuelve.
+- **Sin pisarse.** Si editás la misma ficha en dos equipos queda la versión más nueva, y la otra se guarda en sus versiones anteriores.
+- **Con historial.** Cada guardado es un commit, con los datos en texto que podés leer y llevarte.
+- **Privado.** No hay servidor en el medio, y la app rechaza los repos públicos.
+
+## Características
 
 **Escribir**
 - Fichas rayadas, lisas o cuadriculadas, con letra de máquina o manuscrita. La letra se achica sola a medida que la ficha se llena.
 - Dorso con número, fechas y fichas relacionadas. También hay historial, para volver a una versión anterior.
-- Enlaces con `[[nombre de la ficha]]`, etiquetas con `#`, resaltador con notas al margen.
+- Vínculos con `[[nombre de la ficha]]`, direcciones web que se abren con un toque, etiquetas con `#`, resaltador con notas al margen.
 - Un anotador con renglones para lo que no es una ficha.
 
 **Ordenar**
 - Tableros separados, varios corchos por tablero, pilas, ficheros y una papelera de 30 días.
 - Vista de tarjetas, lista, corcho libre y mapa de vínculos.
+- Orden a gusto: arrastrás las fichas con el mouse o con el dedo.
 - Buscador de fichas, notas, carteles y archivos.
 
 **Pinchar en el corcho**
@@ -33,6 +47,10 @@ Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace fal
 - Fichas en PDF a tamaño real y el corcho como imagen.
 - Respaldo completo en un solo archivo.
 
+**En el celular**
+- Se agrega a la pantalla de inicio y se abre como una app.
+- Dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
+
 ## Por dentro
 
 | Línea de tiempo en un cordel | Mapa de vínculos |
@@ -43,13 +61,7 @@ Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace fal
 
 ## Cómo se guarda
 
-1. Cada cambio queda al instante en tu navegador. Nunca esperás a la red.
-2. Unos segundos después se sube a GitHub en segundo plano, con muchos cambios juntos en un mismo commit.
-3. Sin conexión podés seguir trabajando. Lo pendiente sube solo cuando vuelve.
-
-La barra de abajo dice siempre cómo estás: `3 cambios por subir`, `Subiendo 3 cambios…` o `Todo en GitHub`. Con `Ctrl+S` se sube en el momento. Si cerrás con algo pendiente, el navegador te avisa.
-
-Si editás la misma ficha en dos equipos, queda la versión más nueva, y la otra se conserva en las versiones anteriores de esa ficha.
+Los cambios se juntan y se suben en un mismo commit, unos segundos después del último. Con `Ctrl+S` se suben en el momento, y si cerrás con algo pendiente el navegador te avisa.
 
 ## Usar la tuya
 

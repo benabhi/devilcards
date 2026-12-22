@@ -543,6 +543,15 @@ body.freeview{overflow:hidden}
 .wl.broken{opacity:.55;border-bottom-style:dashed;font-weight:inherit}
 .wl.broken::before{content:"?"}
 .board.far .wl{border:0}
+.ul{color:inherit;cursor:pointer;text-decoration:underline 1px;text-decoration-color:color-mix(in srgb,var(--ink,#24211e) 60%,transparent);text-underline-offset:.16em;-webkit-touch-callout:none}
+.ul:hover{text-decoration-thickness:2px;background:color-mix(in srgb,var(--ink,#24211e) 7%,transparent)}
+.board.far .ul,.ntext[contenteditable]:not([contenteditable="false"]) .ul{pointer-events:none}
+#taHl u{text-decoration:underline 1px color-mix(in srgb,var(--ink,#24211e) 60%,transparent);text-underline-offset:.16em}
+#urlTip{position:fixed;z-index:130;padding:9px 14px 8px;max-width:calc(100vw - 16px);box-sizing:border-box;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.2 'Special Elite','Courier Prime',monospace;color:#2a2018;text-decoration:none;
+  background:#efe4c9;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 3px #0005,0 9px 16px -6px #0009}
+#urlTip::after{content:"↗";margin-left:.5em;color:#b2261b}
+#urlTip:hover{background:#f6edd8}
+.tdrag{position:fixed!important;z-index:140;margin:0!important;pointer-events:none;transition:none!important;animation:none!important;box-shadow:0 2px 3px #0005,0 24px 26px -12px #000b!important}
 .chip2.cite span::before{content:"↗ ";opacity:.6}
 .carton.drag{z-index:2}
 .sticky.drag{z-index:7}
@@ -1359,6 +1368,8 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 /* ---------- Celulares y tablets ---------- */
 @media (hover:none){
   #desk,.lightbox,.bar,.btools,.status{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+  :is(#desk,.lightbox) :is(input,textarea,[contenteditable]:not([contenteditable="false"]),.pdftext,.pdftext *){-webkit-user-select:text;user-select:text}
+  .lightbox.cutting :is(.pdftext,.pdftext *){-webkit-user-select:none;user-select:none}
   .bwrap,.lbview,.pdfstack{touch-action:pan-x pan-y}
   .lightbox.annot .lbview{touch-action:none}
   button,a,label,select,.card{-webkit-tap-highlight-color:transparent}
@@ -1399,7 +1410,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .ed .tools{gap:2px}.ed .tools{flex-wrap:nowrap;width:min(94vw,420px);box-sizing:border-box}.ed .tools>.tb{flex:1 1 0;min-width:0;min-height:42px;padding:0}.ed .tools>#done{flex:1.6 1 0}
   .prefs{left:8px;right:8px;width:auto;top:56px;max-height:calc(100dvh - 110px)}
   .xpanel{padding:18px 16px}.xb .tb{height:42px}.sheetbox{padding:10px;place-items:start center;padding-top:max(10px,6vh)}
-  .toast{max-width:calc(100vw - 24px);box-sizing:border-box}
+  .toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;line-height:1.3;padding-block:8px;border-radius:20px}
 }
 /* celular acostado: casi toda la altura para el corcho y la ficha */
 @media (max-height:480px){
@@ -1854,12 +1865,36 @@ function withMarks(b, marks){
   return out + b.slice(i);
 }
 const fmtMarks = (h, marks) => h.replace(/\uE000(-?\d+)\uE003(\d+)\uE002/g, (m,i,mi)=>{ const n = marks?.[+mi]?.n?.trim(); return `<mark class="hl${n ? ' noted' : ''}" style="--hl:${(HLS[+i]||HLS[0]).hex}"${n ? ` data-note="${esc(n)}"` : ''}>`; }).replace(/\uE001/g, '</mark>');
-const fmtText = t => esc(t).replace(TAG_RE, '$1<b class="tag">$2</b>')
+/* direcciones web dentro de un texto: dónde empiezan, dónde terminan y adónde van.
+   El texto puede traer marcas de resaltado (\uE000…\uE003…\uE002 abre, \uE001 cierra): se saltean para armar la dirección */
+const MK_RE = /\uE000-?\d+\uE003\d+\uE002|\uE001/g;
+function urlsIn(t){
+  const out = []; if (!/:\/\/|www\./i.test(t)) return out;
+  for (const m of t.matchAll(/(?:https?:\/\/|www\.)[^\s<>"«»“”]+/gi)){
+    if (m.index && /[\p{L}\p{N}_@.\/]/u.test(t[m.index-1])) continue;
+    let u = m[0];
+    for (;;){ const l = u.at(-1); if (/[.,;:!?'’…\]}*\uE001]/.test(l) || (l===')' && (u.match(/\(/g)||[]).length < (u.match(/\)/g)||[]).length)) u = u.slice(0, -1); else break; }
+    let href; try{ href = new URL((/^www/i.test(u) ? 'https://' : '') + u.replace(MK_RE, '')); }catch(e){ continue; }
+    if (/^https?:$/.test(href.protocol) && /.\../.test(href.hostname)) out.push({s:m.index, e:m.index + u.length, href:href.href});
+  }
+  return out;
+}
+/* arma el HTML: lo que es dirección va con link(texto, adónde) y el resto con fmt */
+function withUrls(t, fmt, link){
+  t = String(t ?? ''); const us = urlsIn(t); if (!us.length) return fmt(t); let out = '', i = 0;
+  for (const u of us){ out += fmt(t.slice(i, u.s)); let j = u.s; for (const m of [...t.slice(u.s, u.e).matchAll(MK_RE), null]){ const at = m ? u.s + m.index : u.e; if (at > j) out += link(esc(t.slice(j, at)), u.href); if (m){ out += m[0]; j = at + m[0].length; } } i = u.e; }
+  return out + fmt(t.slice(i));
+}
+const urlA = (x, href) => `<a class="ul" href="${esc(href)}" target="_blank" rel="noopener noreferrer" draggable="false" tabindex="-1">${x}</a>`;
+const lnText = t => withUrls(t, esc, urlA);
+function goUrl(href){ const a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.hidden = true; document.body.appendChild(a); a.click(); a.remove(); }
+const fmtText = t => withUrls(t, fmtPlain, urlA);
+const fmtPlain = t => esc(t).replace(TAG_RE, '$1<b class="tag">$2</b>')
   .replace(/\[\[([^\[\]\n]{1,60})\]\]/g, (m, q) => { const ok = !!resolveLink(q.replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'")); return `<a class="wl${ok?'':' broken'}" data-wl="${q}">${q}</a>`; });
 function cardHTML(c){
   const [t,b] = split(c.text), n = len(c.text);
   return `<article class="${cardClass(c)}" tabindex="0" role="button" draggable="true" data-id="${esc(c.id)}" aria-label="Abrir ficha ${esc(t)}" style="${cardStyle(c)}">${c.pinned ? '<i class="cpin" aria-hidden="true"></i>' : ''}
-    <div class="face"><div class="ttl">${esc(t)||'&nbsp;'}</div><div class="txt">${fmtMarks(fmtText(withMarks(b, c.marks)), c.marks)}</div>
+    <div class="face"><div class="ttl">${lnText(t)||'&nbsp;'}</div><div class="txt">${fmtMarks(fmtText(withMarks(b, c.marks)), c.marks)}</div>
     <div class="foot"><span>${isArch(c) && !fview() ? 'En ' + esc(fileName(c.file)) : stackOf(c)!==INBOX && S.stacks.get(c.stack)?.file && isArch(S.stacks.get(c.stack)) ? 'En ' + esc(fileName(S.stacks.get(c.stack).file)) : c.src ? esc(srcName(c.src)) : fmtDate(c.created)}</span><span class="fcode">${esc(codeLabel(c))}</span></div></div></article>`;
 }
 function pileHTML(st){
@@ -1871,7 +1906,7 @@ function pileHTML(st){
   const sn = top ? split(top.text) : ['',''];
   return `<a class="pile" href="#${esc(st.id)}" data-pile="${esc(st.id)}" aria-label="Pila ${esc(st.name)}">${under}
     <div class="card r-rayada" style="${sty};--ff:'Special Elite';--s:1;--k:1">
-      <div class="face"><div class="ttl">${esc(st.name)}</div>${st.desc?.trim() ? `<div class="txt pdesc">${fmtText(st.desc.trim())}</div>` : `<div class="txt" style="opacity:.6">${top ? fmtText(sn[0] + (sn[1] ? ' — ' + sn[1].slice(0,160) : '')) : 'Vacía'}</div>`}
+      <div class="face"><div class="ttl">${esc(st.name)}</div>${st.desc?.trim() ? `<div class="txt pdesc">${fmtText(st.desc.trim())}</div>` : `<div class="txt" style="opacity:.6">${top ? fmtPlain(sn[0] + (sn[1] ? ' — ' + sn[1].slice(0,160) : '')) : 'Vacía'}</div>`}
       <div class="foot"><span>${cs.length} ${cs.length===1?'ficha':'fichas'}</span></div></div></div></a>`;
 }
 
@@ -2180,7 +2215,7 @@ function noteHTML(n){
   if (n.file) return mediaHTML(n);
   const pinH = holdOf(n)==='pin';
   return `<div class="sticky${pinH ? ' pinend' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--nc:${by(NCOLS,n.color).hex};--r:${tilt(n.id)*1.6}deg;--tr:${tilt(n.id+'t')*2.5}deg">
-    ${pinH ? '<i class="ppin"></i>' : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${esc(n.text||'')}</div></div>`;
+    ${pinH ? '<i class="ppin"></i>' : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${lnText(n.text)}</div></div>`;
 }
 function newNote(){
   const bd = $('board'); if (!bd) return;
@@ -2196,7 +2231,7 @@ function editNote(id){
   const sel = getSelection(); sel.selectAllChildren(el); sel.collapseToEnd();
   el.oninput = () => { const lim = S.notes.get(id)?.img ? 60 : 160; if (el.textContent.length > lim){ el.textContent = el.textContent.slice(0,lim); sel.selectAllChildren(el); sel.collapseToEnd(); } const n = S.notes.get(id); if (n) put('n', {...n, text:el.textContent, updated:Date.now()}); };
   el.onkeydown = e => { if (e.key==='Escape' || (e.key==='Enter' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); el.blur(); } };
-  el.onblur = () => { el.contentEditable = 'false'; const n = S.notes.get(id); if (n && !n.img && !n.text.trim()){ drop('n', id); render(); } else if (pendingRender) render(); };
+  el.onblur = () => { el.contentEditable = 'false'; const n = S.notes.get(id); if (n && !n.img && urlsIn(n.text).length) el.innerHTML = lnText(n.text); if (n && !n.img && !n.text.trim()){ drop('n', id); render(); } else if (pendingRender) render(); };
 }
 async function shrinkImage(file){
   const bmp = await createImageBitmap(file);
@@ -2340,10 +2375,12 @@ function pdfQuote(d, box, id, file){
   const clear = () => { const had = !bar.hidden; bar.hidden = true; if (had) getSelection().removeAllRanges(); Q = null; return had; };
   const up = e => { if (!bar.contains(e.target)) setTimeout(read, 0); }, sc = () => { bar.hidden = true; };
   document.addEventListener('pointerup', up); document.addEventListener('keyup', up); box.addEventListener('scroll', sc, {passive:true});
+  /* con el dedo la selección se ajusta con las manijas del sistema, sin pointerup: se lee cuando se queda quieta */
+  let sT = 0; const sel = () => { if (!lastTouch) return; clearTimeout(sT); sT = setTimeout(()=>{ if (d.isConnected) read(); }, 350); }; document.addEventListener('selectionchange', sel);
   bar.addEventListener('pointerdown', e=>e.preventDefault());
   bar.addEventListener('click', async e=>{ if (!Q) return; const q = Q; if (e.target.closest('[data-c]')){ try{ await navigator.clipboard.writeText(q.text); toast('Texto copiado'); }catch(_){ toast('No pude copiar; probá con Ctrl+C'); return; } clear(); return; }
     if (!e.target.closest('[data-q]')) return; clear(); quoteCards(id, file, q); });
-  return {clear, end(){ document.removeEventListener('pointerup', up); document.removeEventListener('keyup', up); }};
+  return {clear, end(){ clearTimeout(sT); document.removeEventListener('selectionchange', sel); document.removeEventListener('pointerup', up); document.removeEventListener('keyup', up); }};
 }
 function quoteCards(id, file, q){
   const src = S.notes.get(id), now = Date.now(), sc = src?.scope || bscope(), shq = S.sheets.has(sc) ? sc : null, k = [...S.cards.values()].filter(c=>c.src?.n===id).length, el = document.querySelector(`.sticky[data-n="${CSS.escape(id||'')}"]`);
@@ -2892,7 +2929,7 @@ $('desk').addEventListener('pointerdown', e=>{
     if (e.target.closest('.ppin')){ e.preventDefault(); BD = {it:st, pin:true, sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; return; }
     if (st.querySelector('.ntext')?.isContentEditable && e.target.closest('.ntext')) return;
     e.preventDefault();
-    BD = {note:st, n:S.notes.get(st.dataset.n), sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; BD.lk = !!BD.n?.lock || viewLocked(); BD.cap = !!e.target.closest('.ntext'); if (e.target.closest('.pres') && !BD.lk){ BD.psize = true; BD.w0 = st.offsetWidth; }
+    BD = {note:st, n:S.notes.get(st.dataset.n), sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; BD.lk = !!BD.n?.lock || viewLocked(); BD.cap = !!e.target.closest('.ntext'); BD.ln = e.target.closest('.ul'); if (e.target.closest('.pres') && !BD.lk){ BD.psize = true; BD.w0 = st.offsetWidth; }
     st.setPointerCapture?.(e.pointerId); return;
   }
   if (!it){
@@ -2916,7 +2953,7 @@ $('desk').addEventListener('pointerdown', e=>{
   e.preventDefault();
   const r = bd.getBoundingClientRect();
   BD = {it, pin:!!pin, sx:e.clientX, sy:e.clientY, ox:it.offsetLeft, oy:it.offsetTop, r, moved:false, id:e.pointerId};
-  BD.lk = !pin && (viewLocked() || !!mapOf(it.dataset.k).get(it.dataset.id)?.lock);
+  BD.ln = !pin && e.target.closest('.wl, .ul'); BD.lk = !pin && (viewLocked() || !!mapOf(it.dataset.k).get(it.dataset.id)?.lock);
   it.setPointerCapture?.(e.pointerId);
 });
 $('desk').addEventListener('pointermove', e=>{
@@ -3011,7 +3048,7 @@ function endBD(e){
   if (pendingRender) setTimeout(render, 0);
   if (b.note){
     b.note.classList.remove('drag');
-    if (!b.moved){ if (b.psize) return; if (e.type==='pointerup' && b.n.img && !b.cap){ showPhoto(b.n.id); return; }
+    if (!b.moved){ if (b.psize) return; if (b.ln && e.type==='pointerup') return goLink(b.ln); if (e.type==='pointerup' && b.n.img && !b.cap){ showPhoto(b.n.id); return; }
       if (b.n.file){ if (e.type==='pointerup' && b.n.file.kind==='pdf') showPdf(b.n.id); else { const n = S.notes.get(b.n.id); if (n) put('n', {...n, zt:Date.now()}); b.note.parentNode.appendChild(b.note); } return; }
       if (e.type==='pointerup'){ const n = S.notes.get(b.n.id); if (n) put('n', {...n, zt:Date.now()}); b.note.parentNode.appendChild(b.note); editNote(b.n.id); } return; }
     noClick = true; setTimeout(()=>noClick = false, 0);
@@ -3036,7 +3073,7 @@ function endBD(e){
   if (b.it.matches('.mpin') && !b.moved){ $('tmp')?.removeAttribute('d'); if (e.type==='pointerup') showPhoto(b.it.dataset.n); return; }
   b.it.classList.remove('drag');
   document.querySelectorAll('.pin.target,.carton.target').forEach(p=>p.classList.remove('target')); $('tring')?.remove();
-  if (!b.moved){ if (!b.pin && e.type==='pointerup' && !e.target.closest?.('.wl')){ const k = b.it.dataset.k, id = b.it.dataset.id; if (k==='c') open(id); else if (k==='n') open(S.notes.get(id)?.ref); else location.hash = id; } $('tmp')?.removeAttribute('d'); return; }
+  if (!b.moved){ if (b.ln && e.type==='pointerup') goLink(b.ln); else if (!b.pin && e.type==='pointerup'){ const k = b.it.dataset.k, id = b.it.dataset.id; if (k==='c') open(id); else if (k==='n') open(S.notes.get(id)?.ref); else location.hash = id; } $('tmp')?.removeAttribute('d'); return; }
   noClick = true; setTimeout(()=>noClick = false, 0);
   const k = b.it.dataset.k, id = b.it.dataset.id;
   if (b.pin){
@@ -3106,10 +3143,15 @@ $('desk').addEventListener('keydown', e=>{
 });
 $('desk').addEventListener('pointerup', endBD);
 $('desk').addEventListener('pointercancel', endBD);
-$('desk').addEventListener('click', e=>{
-  const a = e.target.closest?.('.wl'); if (!a) return;
-  e.preventDefault(); e.stopImmediatePropagation();
+function goLink(a){
+  if (a.classList.contains('ul')) return goUrl(a.href);
   const c = resolveLink(a.textContent); if (c) open(c.id); else toast(`No hay ninguna ficha «${a.textContent}»`);
+}
+$('desk').addEventListener('click', e=>{
+  const a = e.target.closest?.('.wl, .ul'); if (!a) return;
+  if (e.target.closest('#board')) return; // en el corcho lo resuelve endBD, que distingue tocar de arrastrar
+  e.stopImmediatePropagation(); if (a.classList.contains('ul')) return; // la dirección la abre el navegador
+  e.preventDefault(); goLink(a);
 }, true);
 $('desk').addEventListener('click', e=>{ if (e.target.closest('#board .bi')){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
 /* menú de un hilo: color y cortar */
@@ -3482,7 +3524,7 @@ function shiftMarks(marks, oldB, newB){
 function paintHl(){
   const b = $('ta').value, el = $('taHl');
   const ta = $('ta');
-  el.innerHTML = fmtMarks(esc(withMarks(b, cur?.marks)), cur?.marks) + '\n';
+  el.innerHTML = fmtMarks(withUrls(withMarks(b, cur?.marks), esc, x=>`<u>${x}</u>`), cur?.marks) + '\n';
   Object.assign(el.style, {top:ta.offsetTop+'px', left:ta.offsetLeft+'px', width:ta.offsetWidth+'px', height:ta.offsetHeight+'px'});
   el.scrollTop = ta.scrollTop;
 }
@@ -3827,8 +3869,8 @@ $('desk').addEventListener('keydown', e=>{
   }
 });
 /* arrastrar una ficha sobre una pila (o sobre "Tablero") para moverla */
-let dragId = null;
-document.addEventListener('dragstart', e=>{ const c = e.target.closest?.('.card[data-id]'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', dragId); });
+let dragId = null, lastTouch = false;
+document.addEventListener('dragstart', e=>{ const c = e.target.closest?.('.card[data-id]'); if (!c) return; if (lastTouch){ e.preventDefault(); return; } dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain', dragId); });
 document.addEventListener('dragend', ()=>{ dragId = null; document.querySelectorAll('.dragging,.drop,.ins-a,.ins-b').forEach(x=>x.classList.remove('dragging','drop','ins-a','ins-b')); });
 const canSort = () => !$('q').value.trim() && P.view!=='free' && P.view!=='map';
 function insTarget(e){
@@ -3843,21 +3885,25 @@ document.addEventListener('dragover', e=>{
 });
 document.addEventListener('drop', e=>{
   const it = insTarget(e); document.querySelectorAll('.ins-a,.ins-b').forEach(x=>x.classList.remove('ins-a','ins-b'));
-  if (!it) return; e.preventDefault();
+  if (!it) return; e.preventDefault(); dropAt(it);
+});
+function dropAt(it){
   const c = S.cards.get(dragId); if (!c) return;
   const ids = shown.filter(id=>id!==dragId); let i = ids.indexOf(it.t.dataset.id) + (it.after ? 1 : 0);
   const prev = S.cards.get(ids[i-1]), next = S.cards.get(ids[i]);
   const pk = prev ? ordKey(prev) : ordKey(next) - 1000, nk = next ? ordKey(next) : ordKey(prev) + 1000;
   put('c', {...c, ord:(pk + nk)/2, updated:Date.now()}); render();
-});
+}
 document.addEventListener('dragover', e=>{ const p = dragId && e.target.closest?.('[data-pile]'); document.querySelectorAll('.drop').forEach(x=>x!==p&&x.classList.remove('drop')); if (p){ e.preventDefault(); p.classList.add('drop'); } });
 document.addEventListener('drop', e=>{
-  const p = dragId && e.target.closest?.('[data-pile]'); if (!p) return; e.preventDefault();
+  const p = dragId && e.target.closest?.('[data-pile]'); if (!p) return; e.preventDefault(); dropOnPile(p);
+});
+function dropOnPile(p){
   const c = S.cards.get(dragId); if (!c || stackOf(c)===p.dataset.pile) return;
   const prev = c.stack;
   put('c', {...c, stack:p.dataset.pile, updated:Date.now()}); render();
   toast(`Ficha movida a ${stackName(p.dataset.pile)}`, ()=>{ const now = S.cards.get(c.id); if (now){ put('c', {...now, stack:prev, updated:Date.now()}); render(); } });
-});
+}
 
 $('q').addEventListener('input', render);
 $('add').onclick = create;
@@ -4306,6 +4352,18 @@ $('contBtn').onclick = continueCard;
 $('ta').addEventListener('paste', e=>{ const ta = $('ta'), p = (e.clipboardData?.getData('text/plain')||'').replace(/\r\n?/g,'\n'); if (!p || !cur) return;
   const room = MAX - $('ti').value.length - (ta.value.length - (ta.selectionEnd - ta.selectionStart)); if (p.length <= room) return;
   e.preventDefault(); const put_ = room > 0 ? cutAt(p, room) : '', rest = p.slice(put_.length).trimStart(); if (put_) document.execCommand('insertText', false, put_); OVER = {id:cur.id, txt:rest}; paintCont(); toast('No entró todo. Lo que falta te espera en “Seguir en otra ficha”'); });
+
+/* ---------- Direcciones web donde se escribe ---------- */
+/* en un campo de texto un toque pone el cursor; si cae sobre una dirección aparece un cartelito para abrirla */
+function urlTip(x, y, href){
+  $('urlTip')?.remove(); const a = document.createElement('a'); a.id = 'urlTip'; a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = 'Abrir ' + new URL(href).hostname.replace(/^www\./, ''); a.onclick = ()=>setTimeout(()=>a.remove(), 0);
+  document.body.appendChild(a); const w = a.offsetWidth, h = a.offsetHeight; a.style.left = Math.max(8, Math.min(innerWidth-w-8, x-w/2)) + 'px'; a.style.top = (y-h-20 > 8 ? y-h-20 : y+22) + 'px';
+}
+document.addEventListener('click', e=>{
+  const t = e.target; if (!['ta','ti','padTa'].includes(t.id) || t.selectionStart!==t.selectionEnd) return;
+  const i = t.selectionStart, u = urlsIn(t.value).find(u=>i >= u.s && i <= u.e); if (!u) return; if (e.ctrlKey || e.metaKey) goUrl(u.href); else urlTip(e.clientX, e.clientY, u.href);
+});
+for (const k of ['pointerdown','keydown','input','wheel','scroll']) document.addEventListener(k, e=>{ if (e.target.id!=='urlTip') $('urlTip')?.remove(); }, {capture:true, passive:true});
 
 /* ---------- Vista previa de vínculos ---------- */
 let pkT = 0;
@@ -4817,19 +4875,47 @@ addEventListener('resize', ()=>{ if (!$('pad').hidden) padPlace(); });
 
 /* ---------- Pantallas táctiles ---------- */
 /* dedo apoyado = clic derecho. Android lo avisa solo; iOS no, así que se cuenta acá y se evita el doble */
-let LP = null, lpAt = 0, lpEat = false;
+let LP = null, lpAt = 0, lpEat = false, TD = null;
 const dropBD = () => { if (!BD || BD.ext) return; const b = BD; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else render(); };
 const lpStop = () => { if (LP) clearTimeout(LP.t); LP = null; };
 document.addEventListener('pointerdown', e=>{
-  lpStop(); lpEat = false; if (e.pointerType!=='touch' || !e.isPrimary || DRAW) return;
+  lpStop(); lpEat = false; lastTouch = e.pointerType==='touch'; if (e.pointerType!=='touch' || !e.isPrimary || DRAW) return;
   if (!e.target.closest('#desk, .lightbox, .btab') || e.target.closest('input, textarea, select, [contenteditable="true"], [contenteditable="plaintext-only"], .cutlay, .lbacts, .pdftext')) return;
-  LP = {x:e.clientX, y:e.clientY, el:e.target, t:setTimeout(()=>{ const l = LP; LP = null; if (!l?.el.isConnected) return; lpAt = Date.now(); lpEat = true; if (BD) dropBD();
+  LP = {x:e.clientX, y:e.clientY, el:e.target, t:setTimeout(()=>{ const l = LP; LP = null; if (!l) return; lpAt = Date.now(); lpEat = true; if (BD) dropBD();
     const el = l.el.isConnected ? l.el : document.elementFromPoint(l.x, l.y); navigator.vibrate?.(12); el?.dispatchEvent(new MouseEvent('contextmenu', {bubbles:true, cancelable:true, clientX:l.x, clientY:l.y})); }, 480)};
 }, true);
 document.addEventListener('pointermove', e=>{ if (LP && Math.hypot(e.clientX-LP.x, e.clientY-LP.y) > 9) lpStop(); }, true);
 for (const t of ['pointerup','pointercancel','scroll']) document.addEventListener(t, lpStop, true);
 document.addEventListener('contextmenu', e=>{ if (!e.isTrusted) return; if (Date.now()-lpAt < 1200){ e.preventDefault(); e.stopImmediatePropagation(); return; } if (LP){ lpStop(); lpAt = Date.now(); lpEat = true; if (BD) dropBD(); } }, true);
 document.addEventListener('click', e=>{ if (!lpEat || !e.isTrusted) return; lpEat = false; if (!e.target.closest('#ctx')){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+/* reordenar con el dedo: apoyarlo abre el menú; si después se mueve, el menú se va y la ficha sigue al dedo */
+document.addEventListener('touchstart', e=>{
+  if (TD) tdEnd(null); const el = e.touches.length===1 && e.target.closest?.('#desk .grid > .card[data-id]'); if (!el) return;
+  const t = e.touches[0]; TD = {el, on:e.target, id:el.dataset.id, x:t.clientX, y:t.clientY, at:lpAt}; for (const [k, f] of TDL) TD.on.addEventListener(k, f, {passive:false});
+}, {passive:true, capture:true});
+function tdMove(e){
+  if (!TD) return; const t = e.touches[0]; if (e.touches.length > 1 || !t) return tdEnd(null);
+  if (!TD.g){
+    if (lpAt===TD.at){ if (Math.hypot(t.clientX-TD.x, t.clientY-TD.y) > 9) tdEnd(null); return; } // todavía no se apoyó: es un desplazamiento
+    e.preventDefault(); if (Math.hypot(t.clientX-TD.x, t.clientY-TD.y) < 12) return; ctxClose(); if (!TD.el.isConnected) return tdEnd(null);
+    const r = TD.el.getBoundingClientRect(), g = TD.g = TD.el.cloneNode(true); g.removeAttribute('data-id'); g.classList.add('tdrag'); Object.assign(g.style, {left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px'});
+    document.body.appendChild(g); dragId = TD.id; TD.el.classList.add('dragging'); sfx('paper');
+  }
+  e.preventDefault(); TD.lx = t.clientX; TD.ly = t.clientY; TD.f ||= requestAnimationFrame(tdPaint);
+}
+function tdPaint(){
+  if (!TD?.g) return; TD.f = 0; const x = TD.lx, y = TD.ly; TD.g.style.transform = `translate(${x-TD.x}px,${y-TD.y}px) rotate(-1.5deg) scale(1.03)`;
+  document.querySelectorAll('.ins-a,.ins-b,.drop').forEach(n=>n.classList.remove('ins-a','ins-b','drop'));
+  const target = document.elementFromPoint(x, y), it = target && insTarget({target, clientX:x, clientY:y}), pile = !it && target?.closest('[data-pile]'); TD.it = it; TD.pile = pile;
+  if (it) it.t.classList.add(it.after ? 'ins-a' : 'ins-b'); else if (pile) pile.classList.add('drop');
+  const lo = 90, hi = innerHeight - 90, v = y < lo ? y - lo : y > hi ? y - hi : 0; if (v){ const h = scrollY; scrollBy(0, v/6); if (scrollY!==h) TD.f = requestAnimationFrame(tdPaint); } // cerca del borde, la página acompaña
+}
+function tdEnd(e){
+  if (!TD) return; const d = TD; TD = null; for (const [k, f] of TDL) d.on.removeEventListener(k, f); cancelAnimationFrame(d.f); if (!d.g) return;
+  if (e){ e.preventDefault(); if (d.f){ TD = d; tdPaint(); cancelAnimationFrame(d.f); TD = null; } if (d.it) dropAt(d.it); else if (d.pile) dropOnPile(d.pile); }
+  d.g.remove(); dragId = null; document.querySelectorAll('.dragging,.drop,.ins-a,.ins-b').forEach(n=>n.classList.remove('dragging','drop','ins-a','ins-b'));
+}
+const TDL = [['touchmove', tdMove], ['touchend', tdEnd], ['touchcancel', ()=>tdEnd(null)]];
 /* dos dedos: acercar, alejar y recorrer, en el corcho y en las fotos y PDF abiertos */
 let PZ = null; const mid2 = t => ({x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2, d:Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY) || 1});
 document.addEventListener('touchstart', e=>{

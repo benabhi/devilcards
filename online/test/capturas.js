@@ -19,10 +19,21 @@ const data = [
   ['threads', {id: 't2', a: 'g', b: 'n1', color: 'azul', slack: .5, labels: [{id: 'x', v: 'seguir acá', lp: .5}], updated: now}],
 ];
 (async () => {
-  const b = await chromium.launch(), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async n => { await p.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
+  const b = await chromium.launch({args: ['--disable-features=LocalNetworkAccessChecks']}), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async n => { await p.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
   await p.goto('http://localhost:8133/'); await p.locator('.ghf').waitFor(); await p.keyboard.press('Escape');
   await p.evaluate(async d => { const db = await claude.use('db'); for (const [k, o] of d) await db.doc(`data/users/yo/${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, data);
   const view = async v => { await p.click('#v' + v); await p.mouse.move(700, 845); await p.waitForTimeout(2500); };
   await p.reload(); await p.waitForTimeout(1200); await view('Free'); await snap('cordel'); await view('Map'); await snap('mapa'); await view('Grid');
-  await p.getByText('Margaret Hamilton').first().click(); await p.waitForTimeout(1500); await snap('ficha'); await b.close(); s.close();
+  await p.getByText('Margaret Hamilton').first().click(); await p.waitForTimeout(1500); await snap('ficha');
+  /* la compu y el celular con el mismo repo (GitHub de mentira) */
+  const G = require('./github')(8134), R = 'yo/devilcards-datos', shots = []; G.make(R); const ok = q => q.waitForFunction(() => DCO.state === 'ok' && !DCO.pending(), null, {timeout: 12000});
+  const device = async (o, act) => { const c = await b.newContext({locale: 'es-AR', deviceScaleFactor: 2, ...o}), q = await c.newPage();
+    await c.route(/\/(store|sw)\.js$|localhost:8133\/$/, async r => { const f = new URL(r.request().url()).pathname.slice(1) || 'index.html'; await r.fulfill({contentType: T[f.split('.').pop()], body: fs.readFileSync(path.join(D, f), 'utf8').replaceAll('https://api.github.com', 'http://localhost:8134').replace('QUIET = 10e3, GAP = 30e3', 'QUIET = 500, GAP = 500')}); });
+    await q.goto('http://localhost:8133/'); await q.locator('.ghf').waitFor(); await q.fill('.ghf [name=repo]', R); await q.fill('.ghf [name=key]', 'buena'); await q.click('.ghf .main'); await ok(q); await act(q); shots.push((await q.screenshot()).toString('base64')); };
+  const seed = (q, l) => q.evaluate(async d => { const db = await claude.use('db'); for (const [k, o] of d) await db.doc(`data/users/yo/${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, l), quiet = q => q.addStyleTag({content: '#toast,.toast{display:none!important}'});
+  await device({}, async q => { await seed(q, data); await ok(q); }); shots.pop();
+  await device({viewport: {width: 1000, height: 640}}, async q => { await quiet(q); await q.click('#vFree'); await q.mouse.move(700, 630); await q.waitForTimeout(1800); await seed(q, data.filter(x => 'fgc'.includes(x[1].id)).map(([k, o]) => [k, {...o, updated: Date.now()}])); await q.locator('#sync', {hasText: 'por subir'}).waitFor(); });
+  await device({viewport: {width: 360, height: 700}, isMobile: true, hasTouch: true}, async q => { await quiet(q); await q.waitForTimeout(1200); });
+  await p.setViewportSize({width: 1440, height: 860}); await p.setContent(`<body style="margin:0;height:860px;background:radial-gradient(#4a2f20,#1a100b);position:relative"><img src="data:image/png;base64,${shots[0]}" style="position:absolute;left:48px;top:88px;width:1010px;border-radius:9px;box-shadow:0 0 0 7px #0d0907,0 30px 60px #000a"><img src="data:image/png;base64,${shots[1]}" style="position:absolute;right:36px;top:112px;width:318px;border-radius:26px;box-shadow:0 0 0 9px #0d0907,0 0 0 10px #5b4634,0 26px 50px #000c">`);
+  await p.waitForTimeout(400); await snap('sincronizar'); await b.close(); s.close(); process.exit(0);
 })();
