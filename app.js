@@ -709,16 +709,46 @@ function boardHTML(items, empty){
 const NCOLS = [{id:'amarilla',hex:'#f7e27a'},{id:'rosa',hex:'#f6b6c8'},{id:'verde',hex:'#bfe3a4'},{id:'celeste',hex:'#a9d6f0'},{id:'naranja',hex:'#f8c08a'}];
 function photoHTML(n){
   const src = n.img?.id ? '_blob/' + encodeURIComponent(n.img.id) : (n.img?.src || '');
-  const ar = n.img?.w && n.img?.h ? n.img.w / n.img.h : 1;
+  const ar = n.img?.w && n.img?.h ? n.img.w / n.img.h : 1, V = n.crop, var_ = viewAR(n);
+  const pc = v => (v*100).toFixed(3) + '%', at = (B, o) => `left:${pc((B.x-V.x)/V.w)};top:${pc((B.y-V.y)/V.h)};width:${pc(B.w/V.w)};height:${pc(B.h/V.h)}`;
   const fr = n.frame || 'polaroid', wide = Number.isFinite(n.w) ? n.w : fr==='polaroid' ? 200 : Math.round(ar >= 1 ? 230 : 170);
   const pinH = holdOf(n)==='pin', hold = pinH ? '<i class="ppin"></i>' : '<i class="tape tl"></i><i class="tape br"></i>';
-  return `<div class="sticky photo f-${fr}${pinH ? ' pinend' : ''}${n.pins?.length ? ' haspins' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;width:${wide}px;--nc:#f4f1ea;--r:${(n.r ?? tilt(n.id)*1.6)}deg;--ar:${fr==='polaroid' ? 1 : ar}">
-    ${hold}<button class="ndel" aria-label="Despegar foto" title="Despegar">×</button><div class="pimg">${src ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy">` : ''}<svg class="gink" viewBox="0 0 1000 ${Math.round(1000/(fr==='polaroid' ? 1 : ar))}" preserveAspectRatio="none" aria-hidden="true"><filter id="mk-${esc(n.id)}"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter><g filter="url(#mk-${esc(n.id)})">${(n.ink||[]).map((st,i)=>strokeSVG(st, i, 2.4)).join('')}</g></svg></div>${n.pins?.length ? `<div class="mpins">${mpinsHTML(n, true)}</div>` : ''}${fr==='polaroid' ? `<div class="ntext" spellcheck="false" title="Escribir el epígrafe">${esc(n.text||'')}</div>` : ''}${n.cut ? `<button class="srcchip" title="${n.cut.p ? 'Abrir el PDF en esa página' : 'Ver la foto original'}">${n.cut.p ? 'pág. ' + (+n.cut.p||1) : 'original'}</button>` : ''}<i class="pres" title="Agrandar o achicar"></i></div>`;
+  return `<div class="sticky photo f-${fr}${pinH ? ' pinend' : ''}${n.pins?.length ? ' haspins' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;width:${wide}px;--nc:#f4f1ea;--r:${(n.r ?? tilt(n.id)*1.6)}deg;--ar:${var_}">
+    ${hold}<button class="ndel" aria-label="Despegar foto" title="Despegar">×</button><div class="pimg">${src ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy"${V ? ` style="position:absolute;max-width:none;${at({x:0,y:0,w:1,h:1})}"` : ''}>` : ''}<svg class="gink"${V ? ` style="inset:auto;${at(baseView(n))}"` : ''} viewBox="0 0 1000 ${Math.round(1000/(fr==='polaroid' ? 1 : ar))}" preserveAspectRatio="none" aria-hidden="true"><filter id="mk-${esc(n.id)}"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter><g filter="url(#mk-${esc(n.id)})">${(n.ink||[]).map((st,i)=>strokeSVG(st, i, 2.4)).join('')}</g></svg></div>${n.pins?.length ? `<div class="mpins">${mpinsHTML(n, true)}</div>` : ''}${fr==='polaroid' ? `<div class="ntext" spellcheck="false" title="Escribir el epígrafe">${esc(n.text||'')}</div>` : ''}${n.cut ? `<button class="srcchip" title="${n.cut.p ? 'Abrir el PDF en esa página' : 'Ver la foto original'}">${n.cut.p ? 'pág. ' + (+n.cut.p||1) : 'original'}</button>` : ''}<span class="frgs">${['n','e','s','w'].map(h=>`<i class="frg" data-g="${h}" title="Arrastrá el borde para tapar o mostrar parte de la foto"></i>`).join('')}</span><i class="pres" title="Agrandar o achicar"></i></div>`;
 }
+/* encuadre: qué parte de la foto se ve en el corcho, en fracciones de la foto entera (n.crop). La foto no se toca.
+   Los dibujos siguen medidos sobre la vista de siempre: el cuadrado del medio en la polaroid, la foto entera en la copia */
+const FULL = {x:0, y:0, w:1, h:1}, imgAR = n => (n.img?.w||1)/(n.img?.h||1);
+const baseView = n => { if ((n.frame||'polaroid')!=='polaroid') return FULL; const ar = imgAR(n), w = ar > 1 ? 1/ar : 1, h = ar < 1 ? ar : 1; return {x:(1-w)/2, y:(1-h)/2, w, h}; };
+const viewOf = n => n.crop || baseView(n), viewAR = n => { const v = viewOf(n); return Math.round(v.w*imgAR(n)/v.h*1e4)/1e4; };
+const padOf = n => (n.frame||'polaroid')==='polaroid' ? 20 : 12, photoW = n => Number.isFinite(n.w) ? n.w : (n.frame||'polaroid')==='polaroid' ? 200 : imgAR(n) >= 1 ? 230 : 170;
+/* cambia el encuadre sin cambiar la escala ni correr lo que ya se veía */
+function reframed(n, v){
+  const o = viewOf(n), W = (photoW(n)-padOf(n))/o.w, H = W/imgAR(n), r4 = x => Math.round(x*1e4)/1e4, full = v.w > .998 && v.h > .998;
+  const q = {...n, crop:{x:r4(v.x), y:r4(v.y), w:r4(v.w), h:r4(v.h)}, w:Math.round(Math.max(70, Math.min(1400, v.w*W+padOf(n)))), x:Math.max(0, Math.round(n.x+(v.x-o.x)*W)), y:Math.max(0, Math.round(n.y+(v.y-o.y)*H)), hold:holdOf(n)};
+  if (full && (n.frame||'polaroid')!=='polaroid') delete q.crop; return q; }
+/* arrastra un borde o una esquina: g dice cuáles, d cuánto (en fracciones) y m el mínimo */
+function pullView(v, g, dx, dy, mx, my){ const cl = (a, lo, hi) => Math.max(lo, Math.min(hi, a)); let l = v.x, t = v.y, r = v.x+v.w, b = v.y+v.h;
+  if (g==='m'){ l = cl(l+dx, 0, 1-v.w); t = cl(t+dy, 0, 1-v.h); return {...v, x:l, y:t}; }
+  if (g.includes('w')) l = cl(l+dx, 0, Math.max(0, r-mx)); if (g.includes('e')) r = cl(r+dx, Math.min(1, l+mx), 1); if (g.includes('n')) t = cl(t+dy, 0, Math.max(0, b-my)); if (g.includes('s')) b = cl(b+dy, Math.min(1, t+my), 1);
+  return {x:l, y:t, w:r-l, h:b-t}; }
+/* en el corcho, directo desde los bordes de la foto */
+$('desk').addEventListener('pointerdown', e=>{
+  const h = e.target.closest('.sticky.photo .frg'); if (!h || e.button || DRAW || LASSO || BD || viewLocked()) return;
+  const el = h.closest('.sticky'), n = S.notes.get(el.dataset.n); if (!n?.img || n.lock) return; e.preventDefault(); e.stopPropagation();
+  const v0 = viewOf(n), W = (photoW(n)-padOf(n))/v0.w, H = W/imgAR(n), g = h.dataset.g; let q = null, cur = el;
+  const mv = ev => { if (ev.pointerId !== e.pointerId) return; const dx = (ev.clientX-e.clientX)/Z()/W, dy = (ev.clientY-e.clientY)/Z()/H; if (!q && Math.hypot(ev.clientX-e.clientX, ev.clientY-e.clientY) < 3) return;
+    q = reframed(n, pullView(v0, g, dx, dy, 60/W, 60/H)); const t = document.createElement('template'); t.innerHTML = photoHTML(q); const f = t.content.firstElementChild;
+    ['style'].forEach(a=>cur.setAttribute(a, f.getAttribute(a))); const im = cur.querySelector('.pimg img'), fi = f.querySelector('.pimg img'); if (im) im.style.cssText = fi.style.cssText;
+    cur.querySelector('.gink').style.cssText = f.querySelector('.gink').style.cssText; const mp = cur.querySelector('.mpins'); if (mp) mp.innerHTML = f.querySelector('.mpins').innerHTML; cur.classList.add('framing'); drawThreads(); };
+  const up = ev => { if (ev.pointerId !== e.pointerId) return; ['pointermove','pointerup','pointercancel'].forEach((t,j)=>document.removeEventListener(t, j ? up : mv)); cur.classList.remove('framing'); if (!q) return; noClick = true; setTimeout(()=>noClick = false, 0);
+    if (ev.type==='pointerup'){ const o = S.notes.get(n.id); if (o) put('n', {...o, crop:q.crop, w:q.w, x:q.x, y:q.y, hold:q.hold, updated:Date.now()}); } render(); };
+  document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up);
+}, true);
 /* chinches clavadas sobre la foto (un mapa, un detalle): x e y son fracciones de la foto entera */
 function mpinsHTML(n, onBoard){
-  const ar = (n.img?.w||1)/(n.img?.h||1), pol = onBoard && (n.frame||'polaroid')==='polaroid', cw = pol && ar > 1 ? 1/ar : 1, ch = pol && ar < 1 ? ar : 1;
-  return (n.pins||[]).map(p=>{ let x = (p.x-(1-cw)/2)/cw, y = (p.y-(1-ch)/2)/ch; const off = x < 0 || x > 1 || y < 0 || y > 1; x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
+  const V = onBoard ? viewOf(n) : FULL;
+  return (n.pins||[]).map(p=>{ let x = (p.x-V.x)/V.w, y = (p.y-V.y)/V.h; const off = x < 0 || x > 1 || y < 0 || y > 1; x = Math.max(0, Math.min(1, x)); y = Math.max(0, Math.min(1, y));
     return `<i class="mpin${off ? ' off' : ''}" data-n="${esc(n.id)}" data-p="${esc(p.id)}" style="left:${(x*100).toFixed(2)}%;top:${(y*100).toFixed(2)}%;--pc:${by(PENS, p.c||'rojo').hex}">${p.v ? `<b>${esc(p.v)}</b>` : ''}</i>`; }).join('');
 }
 const pinEnd = (nid, pid) => nid + '@' + pid;
@@ -746,7 +776,7 @@ function setFrame(id, to, extra){
   const ar = (n.img.w||1)/(n.img.h||1), k = ar > 1 ? 1/ar : 1, ox = ar > 1 ? (1-1/ar)/2*1000 : 0, oy = ar < 1 ? (1-ar)/2*1000/ar : 0;
   const toFull = to==='copia', f = ([x,y]) => (toFull ? [x*k+ox, y*k+oy] : [(x-ox)/k, (y-oy)/k]).map(v=>Math.round(v*10)/10), kk = toFull ? k : 1/k;
   const ink = (n.ink||[]).map(st=>{ if (st.k==='t'){ const [x,y] = f([st.x, st.y]); return {...st, x, y, fs:Math.round(tFS(st)*kk*10)/10}; } return {...st, p:(st.p||[]).map(f), z:Math.round((st.z||1)*kk*1000)/1000}; });
-  put('n', {...n, frame:to, hold:holdOf(n), ...(n.ink ? {ink} : {}), ...(toFull && !Number.isFinite(n.w) ? {w:ar >= 1 ? 340 : 240} : !toFull && n.w > 260 ? {w:undefined} : {}), ...extra, updated:Date.now()});
+  put('n', {...n, frame:to, hold:holdOf(n), ...(n.ink ? {ink} : {}), ...(n.crop ? {w:photoW(n)-padOf(n)+(toFull ? 12 : 20)} : toFull && !Number.isFinite(n.w) ? {w:ar >= 1 ? 340 : 240} : !toFull && n.w > 260 ? {w:undefined} : {}), ...extra, updated:Date.now()});
 }
 const holdOf = n => n.hold || (n.file ? 'pin' : n.img ? ((n.frame||'polaroid')==='polaroid' ? 'pin' : 'tape') : 'tape');
 function noteHTML(n){
@@ -1016,9 +1046,10 @@ function showPhoto(id, zone){
   const fr = n.frame||'polaroid', ar = (n.img.w||4)/(n.img.h||3), arr = fr==='polaroid' ? 1 : ar, vh = Math.round(1000/arr);
   /* la ampliación muestra la foto entera; las anotaciones quedan sobre la parte que se ve en el corcho */
   const cw = ar > arr ? arr/ar : 1, ch = ar > arr ? 1 : ar/arr;
+  const vis = v => `left:${v.x*100}%;top:${v.y*100}%;width:${v.w*100}%;height:${v.h*100}%`;
   const crop = `left:${(1-cw)*50}%;top:${(1-ch)*50}%;width:${cw*100}%;height:${ch*100}%`;
-  d.innerHTML = `<div class="lbview"><figure class="f-${fr} full"><div class="lbhost" style="--ar:${ar}"><img src="_blob/${encodeURIComponent(n.img.id)}" alt="" draggable="false"><svg class="gink" style="${crop}" viewBox="0 0 1000 ${vh}" preserveAspectRatio="none" aria-hidden="true"><g>${(n.ink||[]).map((st,i)=>strokeSVG(st, i, 2.4)).join('')}</g></svg><div class="mpins" data-n="${esc(id)}">${mpinsHTML(n)}</div></div></figure></div><input class="lbcap" maxlength="60" placeholder="Escribí un epígrafe…" aria-label="Epígrafe" autocomplete="off">
-    <div class="lbacts">${n.cut ? `<button class="tb" data-src title="${n.cut.p ? 'Abrir el PDF en esa página' : 'Ver la foto original'}">${IC.open}${n.cut.p ? 'Ver en el PDF' : 'Ver original'}</button>` : ''}<button class="tb" data-an>✎ Anotar</button><button class="tb" data-cut aria-pressed="false" title="Recortar una zona y pegarla en el corcho como otra foto">${CUT_IC}Recortar</button><button class="tb" data-pins aria-pressed="false" title="Clavar chinches sobre la foto para tender hilos desde un punto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M12 12.5V21"/></svg>Chinches</button><button class="tb lbhand" data-hand aria-pressed="false" aria-label="Mover la foto" title="Mover la foto (o mantené Espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg></button><span class="zoom pdfz"><button data-z="-1" aria-label="Alejar" title="Alejar">−</button><button data-z="0" class="pzl" title="Ajustar a la pantalla">100%</button><button data-z="1" aria-label="Acercar" title="Acercar (o la rueda del mouse)">+</button></span><button class="tb" data-real title="Ver al 100% (doble clic)">Tamaño real</button><button class="tb" data-fr title="Cómo se ve en el corcho">${(n.frame||'polaroid')==='polaroid' ? 'Foto completa' : 'Polaroid'}</button><button class="tb lbx" data-x aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
+  d.innerHTML = `<div class="lbview"><figure class="f-${fr} full"><div class="lbhost" style="--ar:${ar}"><img src="_blob/${encodeURIComponent(n.img.id)}" alt="" draggable="false"><svg class="gink" style="${crop}" viewBox="0 0 1000 ${vh}" preserveAspectRatio="none" aria-hidden="true"><g>${(n.ink||[]).map((st,i)=>strokeSVG(st, i, 2.4)).join('')}</g></svg><i class="lbvis" style="${vis(viewOf(n))}"></i><div class="mpins" data-n="${esc(id)}">${mpinsHTML(n)}</div></div></figure></div><input class="lbcap" maxlength="60" placeholder="Escribí un epígrafe…" aria-label="Epígrafe" autocomplete="off">
+    <div class="lbacts">${n.cut ? `<button class="tb" data-src title="${n.cut.p ? 'Abrir el PDF en esa página' : 'Ver la foto original'}">${IC.open}${n.cut.p ? 'Ver en el PDF' : 'Ver original'}</button>` : ''}<button class="tb" data-an>${IC.pen}Anotar</button><button class="tb" data-cut aria-pressed="false" title="Recortar una zona y pegarla en el corcho como otra foto">${CUT_IC}Recortar</button><button class="tb" data-fit aria-pressed="false" title="Elegir qué parte de la foto se ve en el corcho, sin perder el resto">${FRAME_IC}Encuadrar</button><button class="tb" data-pins aria-pressed="false" title="Clavar chinches sobre la foto para tender hilos desde un punto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.5"/><path d="M12 12.5V21"/></svg>Chinches</button><button class="tb lbhand" data-hand aria-pressed="false" aria-label="Mover la foto" title="Mover la foto (o mantené Espacio)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3l-2.5 2.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg></button><span class="zoom pdfz"><button data-z="-1" aria-label="Alejar" title="Alejar">−</button><button data-z="0" class="pzl" title="Ajustar a la pantalla">100%</button><button data-z="1" aria-label="Acercar" title="Acercar (o la rueda del mouse)">+</button><button class="zreal" data-real aria-pressed="false">Tamaño real</button></span><button class="tb" data-fr aria-pressed="${fr==='polaroid'}" title="${fr==='polaroid' ? 'En el corcho lleva marco de polaroid, con lugar para el epígrafe. Tocá para sacarlo' : 'Ponerle marco de polaroid en el corcho, con lugar para el epígrafe'}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M7 6h10v9H7z"/></svg><span>Marco<span class="nm"> polaroid</span></span></button><button class="tb lbx" data-x aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
   const cap = d.querySelector('.lbcap'), view = d.querySelector('.lbview'), host = d.querySelector('.lbhost'), im = host.querySelector('img');
   cap.value = n.text || '';
   cap.addEventListener('input', ()=>{ const o = S.notes.get(id); if (o) put('n', {...o, text:cap.value, updated:Date.now()}); });
@@ -1029,7 +1060,7 @@ function showPhoto(id, zone){
   d.cut = makeCutter(d, id, '.lbhost', (i, r)=>cutImg(im, r));
   if (zone){ const m = document.createElement('i'); m.className = 'pdfmark zone'; [['left',0],['top',1],['width',2],['height',3]].forEach(([q,j])=>m.style[q] = (+zone[j]||0)*100 + '%'); host.appendChild(m); }
   const label = () => { const w = host.offsetWidth; if (w) d.querySelector('.pzl').textContent = Math.round(w/natW()*100) + '%';
-    d.querySelector('[data-real]').textContent = zm !== 1 ? 'Tamaño real' : 'Ajustar'; d.querySelector('[data-real]').title = zm !== 1 ? 'Ver al 100% (doble clic)' : 'Ajustar a la pantalla (doble clic)'; };
+    const b = d.querySelector('[data-real]'); b.setAttribute('aria-pressed', zm === 1); b.title = zm !== 1 ? 'Ver la foto a su tamaño real (doble clic)' : 'Volver a verla entera en la pantalla (doble clic)'; };
   const setZm = (z, e) => {
     if (BD?.draw || BD?.tedit) return;
     document.querySelectorAll('.tnote').forEach(x=>x.blur());
@@ -1060,7 +1091,9 @@ function showPhoto(id, zone){
   im.addEventListener('load', label); setTimeout(label, 0);
   d.addEventListener('click', e=>{
     if (e.target.closest('[data-src]')){ closeLb(); goSrc(S.notes.get(id)?.cut); return; }
-    if (e.target.closest('[data-fr]')){ const o = S.notes.get(id), to = (o.frame||'polaroid')==='polaroid' ? 'copia' : 'polaroid'; closeLb(); setFrame(id, to); render(); showPhoto(id); toast(to==='copia' ? 'En el corcho se ve la foto completa' : 'En el corcho se ve como polaroid'); return; }
+    if (e.target.closest('[data-fr]')){ const o = S.notes.get(id), to = (o.frame||'polaroid')==='polaroid' ? 'copia' : 'polaroid'; closeLb(); setFrame(id, to); render(); showPhoto(id); toast(to==='copia' ? (o.crop ? 'En el corcho va sin marco' : 'En el corcho va sin marco, con la foto entera') : 'En el corcho va con marco de polaroid'); return; }
+    if (e.target.closest('[data-fit]')){ framing(!d.classList.contains('framing')); return; }
+    if (e.target.closest('[data-pins], [data-an]')) framing(false);
     if (e.target.closest('[data-pins]')){ if (DRAW?.lb && DRAW.tool==='chinche') stopDraw(); else { if (!DRAW?.lb) lbDraw(); DRAW.tool = 'chinche'; paintPens(); } return; }
     if (e.target.closest('[data-an]')){ if (DRAW?.lb) stopDraw(); else lbDraw(); return; }
     if (e.target.closest('[data-real]')){ setZm(zm !== 1 ? 1 : null); return; }
@@ -1070,17 +1103,30 @@ function showPhoto(id, zone){
     const mp = e.target.closest('.mpin'); if (mp){ pinMenu(id, mp.dataset.p, mp); return; }
     if (e.target===d || e.target===view || e.target.closest('[data-x]')) closeLb();
   });
+  /* encuadrar: se corren los bordes y lo tapado queda en sombra */
+  const framing = on => { if (d.classList.contains('framing') === on) return; if (on){ if (DRAW?.lb) stopDraw(); d.cut.set(false); }
+    d.classList.toggle('framing', on); d.querySelector('[data-fit]').setAttribute('aria-pressed', on); host.querySelector('.frlay')?.remove(); if (!on) return;
+    const L = document.createElement('div'); L.className = 'cutlay frlay'; L.innerHTML = `<div class="cutbox" data-g="m">${['nw','n','ne','e','se','s','sw','w'].map(g=>`<i data-g="${g}"></i>`).join('')}</div><div class="cutbar"><button data-ok>Listo</button><button data-all>Mostrar toda</button></div>`; host.appendChild(L); frPlace(viewOf(S.notes.get(id))); };
+  d.framing = framing;
+  const frPlace = v => { const b = host.querySelector('.frlay .cutbox'); if (b) b.style.cssText = vis(v); const i = host.querySelector('.lbvis'); if (i) i.style.cssText = vis(v); };
+  const frSave = v => { const o = S.notes.get(id); if (!o) return; lastRec = 0; put('n', {...reframed(o, v), updated:Date.now()}); frPlace(viewOf(S.notes.get(id))); };
+  host.addEventListener('pointerdown', e=>{ const h = d.classList.contains('framing') && e.target.closest('.frlay [data-g]'); if (!h || e.button) return; const o = S.notes.get(id); if (!o) return; e.preventDefault(); e.stopPropagation();
+    const r = host.getBoundingClientRect(), v0 = viewOf(o), W = (photoW(o)-padOf(o))/v0.w; let v = null; d.classList.add('frdrag');
+    const mv = ev => { if (ev.pointerId !== e.pointerId) return; v = pullView(v0, h.dataset.g, (ev.clientX-e.clientX)/r.width, (ev.clientY-e.clientY)/r.height, Math.min(1, Math.max(60/W, 30/r.width)), Math.min(1, Math.max(60/W*imgAR(o), 30/r.height))); frPlace(v); };
+    const up = ev => { if (ev.pointerId !== e.pointerId) return; ['pointermove','pointerup','pointercancel'].forEach((t,j)=>document.removeEventListener(t, j ? up : mv)); d.classList.remove('frdrag'); d.panned = Date.now(); if (v) ev.type==='pointerup' ? frSave(v) : frPlace(v0); };
+    document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); });
+  host.addEventListener('click', e=>{ if (!d.classList.contains('framing')) return; e.stopPropagation(); if (e.target.closest('[data-ok]')) framing(false); else if (e.target.closest('[data-all]')) frSave(FULL); });
   const closeLb = () => { if (DRAW?.lb) stopDraw(); $('pinPop')?.remove(); d.remove(); setTimeout(render, 0); document.removeEventListener('keydown', k); document.removeEventListener('keyup', k); };
-  const lbDraw = () => { startDraw(id, 'n', true); d.classList.add('annot'); d.querySelector('[data-an]').textContent = '✓ Terminar de anotar'; };
+  const lbDraw = () => { startDraw(id, 'n', true); d.classList.add('annot'); d.querySelector('[data-an]').lastChild.textContent = 'Terminar'; };
   d.addEventListener('pointerdown', e=>{ if (!DRAW?.lb || e.button > 0) return; if (e.target.closest('.lbacts, .lbcap') || e.target===view) return;
     if (DRAW.tool==='chinche'){ e.preventDefault(); pinDown(e); return; } drawDown(e); });
   const pinDown = e => {
     if ($('pinPop')) return; const r = host.getBoundingClientRect(), at = ev => ({x:Math.round(Math.max(0, Math.min(1, (ev.clientX-r.left)/r.width))*1e4)/1e4, y:Math.round(Math.max(0, Math.min(1, (ev.clientY-r.top)/r.height))*1e4)/1e4});
     let el = e.target.closest('.mpin'), pid = el?.dataset.p, moved = false, last = null;
     if (!el){ if (!host.contains(e.target)) return; const o = S.notes.get(id); if ((o.pins||[]).length >= 60){ toast('Hasta 60 chinches por foto'); return; }
-      pid = newId('p'); const was = (o.frame||'polaroid')==='polaroid', q = {id:pid, ...at(e), c:P.pinc||'rojo'};
-      const ar = (o.img.w||1)/(o.img.h||1), cw = ar > 1 ? 1/ar : 1, ch = ar < 1 ? ar : 1, out = was && (Math.abs(q.x-.5) > cw/2 || Math.abs(q.y-.5) > ch/2);
-      put('n', {...o, pins:[...(o.pins||[]), q], updated:Date.now()}); if (out) toast('Esa parte queda fuera de la polaroid. Pasala a foto completa para verla en el corcho');
+      pid = newId('p'); const V = viewOf(o), q = {id:pid, ...at(e), c:P.pinc||'rojo'};
+      const out = q.x < V.x || q.x > V.x+V.w || q.y < V.y || q.y > V.y+V.h;
+      put('n', {...o, pins:[...(o.pins||[]), q], updated:Date.now()}); if (out) toast('Esa parte no se ve en el corcho. Con Encuadrar la podés mostrar');
       refreshLbPins(); el = host.querySelector(`.mpin[data-p="${pid}"]`); }
     const mv = ev => { if (!moved && Math.hypot(ev.clientX-e.clientX, ev.clientY-e.clientY) < 4) return; moved = true; last = at(ev); el.style.left = last.x*100 + '%'; el.style.top = last.y*100 + '%'; };
     const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); if (moved) savePin(id, pid, last); else pinMenu(id, pid, el); };
@@ -1092,7 +1138,7 @@ function showPhoto(id, zone){
   function k(e){ if (e.target.closest?.('input, textarea')) return; const up = e.type==='keyup';
     if (e.key===' ' && !e.target.closest?.('button')){ e.preventDefault(); space = !up; d.classList.toggle('space', space); return; }
     if (up) return;
-    if (e.key==='Escape') closeLb();
+    if (e.key==='Escape') d.classList.contains('framing') ? framing(false) : closeLb();
     else if (/^[+=]$/.test(e.key)){ e.preventDefault(); step(1); } else if (e.key==='-'){ e.preventDefault(); step(-1); } else if (e.key==='0'){ e.preventDefault(); setZm(null); } }
   document.addEventListener('keydown', k); document.addEventListener('keyup', k);
   document.body.appendChild(d);
@@ -1273,7 +1319,7 @@ function startDraw(id, kind='g', lb=false){
   drawHost()?.classList.add('drawing');
   $('board')?.classList.add('drawmode'); $('selbar').hidden = true; paintPens(); $('pens').hidden = false;
 }
-function stopDraw(){ const lbx = document.querySelector('.lightbox.annot'); if (lbx){ lbx.classList.remove('annot', 'pinning'); lbx.querySelector('[data-pins]')?.setAttribute('aria-pressed', 'false'); lbx.querySelector('.lbhost .tsel')?.remove(); const b = lbx.querySelector('[data-an]'); if (b) b.textContent = '✎ Anotar'; } document.querySelectorAll('.tnote').forEach(x=>x.blur()); DRAW = null; document.querySelectorAll('.drawing').forEach(x=>x.classList.remove('drawing', 'shaping')); document.querySelectorAll('.gink .tsel').forEach(x=>x.remove()); $('board')?.classList.remove('drawmode'); $('pens').hidden = true; if (pendingRender) render(); }
+function stopDraw(){ const lbx = document.querySelector('.lightbox.annot'); if (lbx){ lbx.classList.remove('annot', 'pinning'); lbx.querySelector('[data-pins]')?.setAttribute('aria-pressed', 'false'); lbx.querySelector('.lbhost .tsel')?.remove(); const b = lbx.querySelector('[data-an]'); if (b) b.lastChild.textContent = 'Anotar'; } document.querySelectorAll('.tnote').forEach(x=>x.blur()); DRAW = null; document.querySelectorAll('.drawing').forEach(x=>x.classList.remove('drawing', 'shaping')); document.querySelectorAll('.gink .tsel').forEach(x=>x.remove()); $('board')?.classList.remove('drawmode'); $('pens').hidden = true; if (pendingRender) render(); }
 function paintPens(){
   { const lbx = document.querySelector('.lightbox.annot'); if (lbx){ const on = DRAW?.tool==='chinche'; lbx.classList.toggle('pinning', on); lbx.querySelector('[data-pins]')?.setAttribute('aria-pressed', on); if (on && DRAW.sel != null){ DRAW.sel = null; paintSel(); } } }
   if (!DRAW) return; const T = DRAW.tool, ic = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, sh = by(SHAPES, DRAW.shape), tb = (id, name, inner) => `<button class="ptool" data-tool="${id}" aria-pressed="${T===id}" title="${name}" aria-label="${name}">${inner}</button>`;
@@ -1510,7 +1556,7 @@ $('desk').addEventListener('pointermove', e=>{
   if (BD.note){
     if (!BD.moved && Math.hypot(dx,dy)*Z() < 5) return;
     BD.moved = true; if (BD.psize && isPaper(BD.n)){ BD.nw = Math.round(Math.max(120, Math.min(700, BD.w0 + dx))); BD.nh = Math.round(Math.max(110, Math.min(700, BD.h0 + dy))); BD.note.style.width = BD.nw + 'px'; BD.note.style.setProperty('--nh', BD.nh + 'px'); drawThreads(); return; }
-    if (BD.psize){ BD.nw = Math.round(Math.max(130, Math.min(1400, BD.w0 + Math.max(dx, dy*(BD.n.img.w||1)/(BD.n.img.h||1))))); BD.note.style.width = BD.nw + 'px'; drawThreads(); return; }
+    if (BD.psize){ BD.nw = Math.round(Math.max(130, Math.min(1400, BD.w0 + Math.max(dx, dy*viewAR(BD.n))))); BD.note.style.width = BD.nw + 'px'; drawThreads(); return; }
     BD.note.classList.add('drag');
     { const q = snapTo(rectOf(BD.note), Math.max(0, BD.n.x + dx), Math.max(8, BD.n.y + dy), new Set([BD.note]), e); BD.nx = q.x; BD.ny = q.y; }
     BD.note.style.left = BD.nx + 'px'; BD.note.style.top = BD.ny + 'px'; if (BD.note.querySelector('.ppin, .mpin')) drawThreads(); return;
@@ -2185,7 +2231,7 @@ function setViewLock(on){
   const v = {...(P.vlock||{})}; if (on) v[BOARD] = 1; else delete v[BOARD]; P.vlock = v; savePrefs(); sfx('pin'); setLasso(false); clearSel(); paintVLock();
   toast(on ? 'Vista trabada: nada se mueve hasta que la destrabes' : 'Vista destrabada', ()=>setViewLock(!on));
 }
-function paintVLock(){ const on = viewLocked(), b = $('tLock'); $('board')?.classList.toggle('vlock', on); b.setAttribute('aria-pressed', on); b.title = on ? 'Destrabar la vista (T)' : 'Trabar la vista: que nada se mueva (T)'; b.setAttribute('aria-label', b.title); b.innerHTML = on ? IC.lock : IC.unlock; }
+function paintVLock(){ const on = viewLocked(), b = $('tLock'); $('board')?.classList.toggle('vlock', on); b.setAttribute('aria-pressed', on); b.dataset.n = on ? 'Destrabar la vista (T)' : 'Trabar la vista (T)'; b.setAttribute('aria-label', b.dataset.n); b.innerHTML = on ? IC.lock : IC.unlock; }
 $('tLock').onclick = () => setViewLock(!viewLocked());
 function markLocks(){
   const bd = $('board'); if (!bd) return; paintVLock();
@@ -2313,7 +2359,8 @@ document.addEventListener('contextmenu', e=>{
       return ctxOpen(e, rows); }
     if (st){ const id = st.dataset.n, n = S.notes.get(id); const rows = [];
       if (n?.img) rows.push({icon:IC.photo, label:'Ver foto', run:()=>showPhoto(id)}, {icon:IC.pen, label:'Anotar con fibrón', run:()=>startDraw(id,'n')}, {icon:IC.pin, label:'Clavar chinches en la foto', run:()=>showPhoto(id)?.querySelector('[data-pins]').click()}, {icon:CUT_IC, label:'Recortar una zona', run:()=>showPhoto(id)?.cut.set(true)},
-        {icon:IC.photo, label:(n.frame||'polaroid')==='polaroid' ? 'Mostrar la foto completa' : 'Mostrar como polaroid', run:()=>{ setFrame(id, (n.frame||'polaroid')==='polaroid' ? 'copia' : 'polaroid'); render(); }},
+        {icon:FRAME_IC, label:'Encuadrar: qué parte se ve', run:()=>showPhoto(id)?.framing(true)}, ...(n.crop ? [{icon:IC.photo, label:'Mostrar toda la foto', run:()=>{ put('n', {...reframed(n, FULL), updated:Date.now()}); render(); }}] : []),
+        {icon:IC.photo, label:(n.frame||'polaroid')==='polaroid' ? 'Sacar el marco polaroid' : 'Poner marco polaroid', run:()=>{ setFrame(id, (n.frame||'polaroid')==='polaroid' ? 'copia' : 'polaroid'); render(); }},
         ...((n.frame||'polaroid')==='polaroid' ? [{icon:IC.name, label:'Escribir epígrafe', run:()=>editNote(id)}] : []), '-');
       if (n?.cut) rows.unshift({icon:IC.open, label: n.cut.p ? `Ver en el PDF, página ${+n.cut.p||1}` : 'Ver la foto original', run:()=>goSrc(n.cut)});
       if (n?.file?.kind==='pdf') rows.push({icon:IC.open, label:'Leer el PDF', run:()=>showPdf(id)}, {icon:CUT_IC, label:'Recortar una zona', run:()=>showPdf(id)?.cut.set(true)}, '-');
@@ -2614,12 +2661,13 @@ const H = window.claude?.hot;
 H?.snapshot?.(()=>({open: cur && isSaved(cur.id) ? cur.id : null}));
 
 /* ---------- Tijera: recortar zonas de fotos y PDF ---------- */
+const FRAME_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg>';
 const CUT_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6.500" r="2.600"/><circle cx="6" cy="17.500" r="2.600"/><path d="M8.200 8L20 17M8.200 16L20 7"/></svg>';
 /* hosts: selector de cada hoja; grab(i, r): devuelve un canvas con la zona r (fracciones de la hoja) a buena resolución */
 function makeCutter(d, id, hosts, grab){
   const btn = d.querySelector('[data-cut]'); let on = false, sel = null, drag = null, busy = false, quiet = 0;
   const cl = (v, a=0, b=1) => Math.max(a, Math.min(b, v)), hostOf = i => d.querySelectorAll(hosts)[i];
-  const set = v => { if (on === v) return; if (v && DRAW?.lb) stopDraw(); on = v; sel = drag = null; d.classList.toggle('cutting', on); btn.setAttribute('aria-pressed', on); btn.lastChild.textContent = on ? 'Dejar de recortar' : 'Recortar'; paint(); };
+  const set = v => { if (on === v) return; if (v && DRAW?.lb) stopDraw(); if (v) d.framing?.(false); on = v; sel = drag = null; d.classList.toggle('cutting', on); btn.setAttribute('aria-pressed', on); btn.lastChild.textContent = on ? 'Dejar de recortar' : 'Recortar'; paint(); };
   function paint(){
     d.querySelectorAll('.cutlay').forEach(x=>x.remove()); const h = sel && hostOf(sel.i); if (!h) return;
     const L = document.createElement('div'); L.className = 'cutlay';
@@ -2750,7 +2798,7 @@ function groupDrag(e){
 $('desk').addEventListener('pointerdown', e=>{
   if (!$('board') || e.button || DRAW || BD || e.target.closest('.tmenu, .binvite, .sdrawer, .shtabs')) return;
   const el = e.target.closest('.bi, .sticky, .carton');
-  if (!LASSO && e.target.closest('.srcchip, .ndel, .gdel, .gpen, .gres, .pres, .mplay, .mpin, .pin, .ppin, .gpin, .tlabel, .hit')) return;
+  if (!LASSO && e.target.closest('.srcchip, .ndel, .gdel, .gpen, .gres, .pres, .frg, .mplay, .mpin, .pin, .ppin, .gpin, .tlabel, .hit')) return;
   const take = () => { e.stopPropagation(); e.preventDefault(); closeTMenu(); traceOff(); if (document.activeElement?.closest?.('.sticky')) document.activeElement.blur(); };
   if (LASSO || (e.shiftKey && (!el || el.matches('.carton')))){ take(); startLasso(e, el); return; }
   if (e.shiftKey && el){ take(); const k = selKey(el); SEL.has(k) ? SEL.delete(k) : SEL.add(k); paintPick(); dragWith(e, ()=>{}, ()=>{}); return; }
@@ -2970,7 +3018,7 @@ async function boardPng(){
   const pad = 50, x0 = Math.min(...rs.map(r=>r.x))-pad, y0 = Math.min(...rs.map(r=>r.y))-pad, W = Math.ceil(Math.max(...rs.map(r=>r.x+r.w))+pad-x0), Hh = Math.ceil(Math.max(...rs.map(r=>r.y+r.h))+pad-y0);
   const st = stage(), wr = document.createElement('div'), c = bd.cloneNode(true); wr.className = 'xboard'; wr.style.cssText = `width:${W}px;height:${Hh}px`;
   c.classList.remove('far','tracing','drawmode','arrive'); c.style.cssText = `position:absolute;left:${-x0}px;top:${-y0}px;width:${bd.offsetWidth}px;height:${bd.offsetHeight}px;transform:none;--z:1;--iz:1`;
-  c.querySelectorAll('.tmenu,#guides,#tring,.dtag.none,.hueco,.lhit,.srcchip,.ndel,.gdel,.gpen,.gres,.pres,.tack,#tmp,audio').forEach(x=>x.remove()); c.querySelectorAll('.picked,.lit,.deal,.spot,.nudge').forEach(x=>x.classList.remove('picked','lit','deal','spot','nudge'));
+  c.querySelectorAll('.tmenu,#guides,#tring,.dtag.none,.hueco,.lhit,.srcchip,.ndel,.gdel,.gpen,.gres,.pres,.frgs,.tack,#tmp,audio').forEach(x=>x.remove()); c.querySelectorAll('.picked,.lit,.deal,.spot,.nudge').forEach(x=>x.classList.remove('picked','lit','deal','spot','nudge'));
   const cv0 = [...bd.querySelectorAll('canvas')]; [...c.querySelectorAll('canvas')].forEach((k,i)=>{ if (cv0[i]?.width) k.getContext('2d').drawImage(cv0[i], 0, 0); });
   wr.appendChild(c); st.appendChild(wr);
   try{ const [cork, kraft, wood] = await Promise.all(['img/corcho.webp','img/kraft.webp','img/madera.webp'].map(u=>dataURL(u).catch(()=>'')));

@@ -869,7 +869,7 @@ body.bg-quemado{background-image:radial-gradient(130% 90% at 50% 110%,#6e1a0c55 
 .lightbox .lbhost{position:relative;aspect-ratio:var(--ar);width:min(86vw,900px,calc(70vh * var(--ar)));overflow:hidden;background:#1d1a17}
 .lightbox .lbhost img{display:block;width:100%;height:100%;max-height:none;max-width:none;object-fit:cover;pointer-events:none;user-select:none}
 .lightbox .lbhost .gink{position:absolute;pointer-events:none;overflow:visible}
-.lightbox.annot .lbhost .gink{box-shadow:0 0 0 3000px #0000008a;outline:1px dashed #fff8}
+.lbvis{position:absolute;pointer-events:none;display:none}.lightbox.annot .lbvis{display:block;box-shadow:0 0 0 3000px #0000008a;outline:1px dashed #fff8}
 .lightbox.annot .lbhost{cursor:crosshair;touch-action:none}
 .lightbox.annot figure{transform:none}
 .lightbox.annot .gink .inkt{pointer-events:bounding-box;cursor:move}
@@ -1018,7 +1018,7 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
   background:linear-gradient(180deg,#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
 .lightbox .lbacts .tb:hover{filter:brightness(1.12)}
 .lightbox .lbacts .tb:active{box-shadow:inset 0 1px 3px #000c}
-.lightbox .lbacts .tb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.lightbox .lbacts .tb svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .lightbox .lbacts .tb.lbx{width:var(--th);padding:0;justify-content:center}
 .lightbox .lbacts [data-x]{margin-left:4px;position:relative}
 .lightbox .lbacts [data-x]::before{content:"";position:absolute;left:-7px;top:6px;bottom:6px;width:1px;background:#00000059;box-shadow:1px 0 0 #ffffff14}
@@ -1100,7 +1100,7 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .lbhost .mpin{width:18px;height:18px;margin:-9px 0 0 -9px;cursor:pointer}
 .lightbox.annot:not(.pinning) .mpin{pointer-events:none;opacity:.6}
 .lightbox.pinning .mpin{cursor:move;z-index:3}
-.lightbox.annot.pinning .lbhost .gink{box-shadow:none;outline:0}
+.lightbox.annot.pinning .lbvis{box-shadow:none;outline:0}
 .lightbox .lbacts .tb[aria-pressed=true]{box-shadow:inset 0 2px 4px #000c;background:#0000004d;color:#fff}
 /* cartón sin giro ni capas sueltas: el navegador dejaba costuras oscuras de un pixel al componerlo */
 .carton{transform:none}
@@ -1185,6 +1185,21 @@ body.lassoing .bwrap,body.lassoing .bwrap *{cursor:crosshair!important}
 .cutbar[hidden]{display:none}
 .cutbar button{height:32px;border:0;border-radius:4px;padding:0 12px;background:none;color:#f0e4d3;font:13px var(--ui-font);cursor:pointer}
 .cutbar [data-ok]{background:linear-gradient(#5a4030,#3b2a1f);box-shadow:inset 0 1px 0 #ffffff24,0 1px 2px #000a}
+.frlay .cutbox{touch-action:none;outline:1.5px solid #fff8ea}.frlay .cutbox i::after{border-radius:2px;background:#1b1512;box-shadow:0 0 0 1.5px #fff8ea,0 1px 4px #000a}
+.frlay [data-g=n],.frlay [data-g=s]{left:50%;margin-left:-22px;width:44px;cursor:ns-resize}.frlay [data-g=e],.frlay [data-g=w]{top:50%;margin-top:-22px;height:44px;cursor:ew-resize}
+.frlay [data-g^=n]{top:-6px}.frlay [data-g^=s]{bottom:-6px}.frlay [data-g$=w]{left:-6px}.frlay [data-g$=e]{right:-6px}.frlay :is([data-g=nw],[data-g=se]){cursor:nwse-resize}.frlay :is([data-g=ne],[data-g=sw]){cursor:nesw-resize}
+.frlay .cutbar{left:50%;bottom:14px}.frdrag .frlay .cutbar{visibility:hidden}.lightbox.framing .mpin{pointer-events:none;opacity:.5}
+.pdfz .zreal{width:auto!important;padding:0 10px!important;font:13px var(--ui-font);border-left:1px solid #ffffff14;border-radius:0 4px 4px 0;white-space:nowrap}.pdfz .zreal[aria-pressed=true]{background:#ffffff1c;color:#fff}
+@media (max-width:640px){.lightbox:not(.pdfbox) .lbacts{width:94vw;gap:6px;padding:6px}.lightbox:not(.pdfbox) .lbacts .tb:not(.lbx,.lbhand){flex:1 1 0;order:0;flex-direction:column;justify-content:center;gap:4px;height:52px;padding:0 2px;font-size:11.5px;line-height:1.15;white-space:normal;text-align:center}
+  .lightbox:not(.pdfbox) .lbacts::before{content:"";order:1;flex-basis:100%;height:0;margin-bottom:-6px}.lightbox:not(.pdfbox) .lbacts :is(.pdfz,.lbhand,.lbx){order:2}.lightbox:not(.pdfbox) .lbacts .lbx{margin-left:auto}.lightbox:not(.pdfbox) .lbacts .nm{display:none}}
+/* bordes de la foto en el corcho */
+.frgs{position:absolute;pointer-events:none;z-index:2;left:10px;right:10px;top:10px;aspect-ratio:var(--ar);opacity:0;transition:opacity .15s}.f-copia .frgs{left:6px;right:6px;top:6px}
+.frg{position:absolute;pointer-events:auto;width:40px;height:14px;left:50%;margin-left:-20px;cursor:ns-resize;touch-action:none}.frg::after{content:"";position:absolute;left:8px;right:8px;top:2px;height:4px;border-radius:2px;background:#1b1512;box-shadow:0 0 0 1px #fff8eacc}
+.frg[data-g=n]{top:0}.frg[data-g=s]{bottom:0}.frg[data-g=s]::after{top:auto;bottom:2px}
+.frg:is([data-g=e],[data-g=w]){width:14px;height:40px;margin:-20px 0 0;top:50%;left:auto;cursor:ew-resize}.frg:is([data-g=e],[data-g=w])::after{left:auto;right:2px;top:8px;bottom:8px;width:4px;height:auto}.frg[data-g=e]{right:0}.frg[data-g=w]{left:0}.frg[data-g=w]::after{right:auto;left:2px}
+.pinend .frg[data-g=n]{left:28%}.sticky.photo.framing{transition:none}
+@media (hover:hover){.sticky.photo:hover .frgs,.framing .frgs{opacity:1}}@media (hover:none){.frgs{display:none}}
+.sticky.locked .frgs,.board:is(.vlock,.drawmode,.far) .frgs{display:none}
 .cutbar button:hover{filter:brightness(1.15)}.cutbar [data-no]{font-size:18px;padding:0 10px}
 /* logo: la D con cuernos, en su ficha, es la primera letra del nombre */
 .bar .mark{display:flex;flex:none;align-items:center;gap:1px;font-size:23px;line-height:1;margin:0 10px 0 0;outline-offset:4px}
