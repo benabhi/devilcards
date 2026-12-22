@@ -17,7 +17,8 @@ const openDb = () => new Promise((ok, no) => {
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 const tx = (stores, fn, mode = 'readwrite') => new Promise((ok, no) => {
-  const t = idb.transaction(stores, mode), out = fn(...[].concat(stores).map(s => t.objectStore(s)));
+  const t = idb.transaction(stores, mode); let out;
+  try{ out = fn(...[].concat(stores).map(s => t.objectStore(s))); }catch(e){ t.abort(); return no(e); } // todo junto o nada
   t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('no se pudo guardar en el navegador'));
 });
 const readAll = async store => {

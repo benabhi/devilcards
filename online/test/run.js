@@ -8,7 +8,7 @@ const web = http.createServer((q, a) => {
   if (siteDown) return q.socket.destroy();
   const p = decodeURIComponent(new URL(q.url, 'http://x').pathname).replace('/devilcards/', '') || 'index.html', f = path.join(ROOT, 'dist', p);
   if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); }
-  let b = fs.readFileSync(f); if (/^(store|sw)\.js$|^index\.html$/.test(p)) b = b.toString().replaceAll('https://api.github.com', `http://localhost:${GP}`).replace('QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3', 'QUIET = 700, GAP = 1500, MAXWAIT = 3000, POLL = 1500');
+  let b = fs.readFileSync(f); if (/^(store|sw)\.js$|^index\.html$/.test(p)) b = b.toString().replaceAll('https://api.github.com', `http://localhost:${GP}`).replace('QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3, NET = 30e3', 'QUIET = 700, GAP = 1500, MAXWAIT = 3000, POLL = 1500, NET = 2500');
   a.writeHead(200, {'Content-Type': T[f.split('.').pop()] || 'application/octet-stream'}); a.end(b);
 }).listen(WP);
 const errors = [], R = 'yo/datos';
@@ -74,6 +74,14 @@ test('clave vencida: avisa, no pierde y se arregla con una nueva', async () => {
   await A.locator('#sync').click(); await shot(A, 'clave'); await A.click('[data-key]'); await connect(A); await okState(A); assert(lines().some(c => c.id === 'c6'));
 });
 test('GitHub pide esperar: reintenta solo', async () => { G.status = 429; await put(A, 'c7', 'Espera\nx'); await until(async () => /sin subir/.test(await status(A)), 'espera'); G.status = 0; for (const p of [A, B]){ await p.evaluate(() => DCO.sync()); await okState(p); } });
+test('sin lugar para guardar lo que baja: no lo da por bajado ni lo borra del repo', async () => {
+  await okState(B); await B.evaluate(() => { const put = IDBObjectStore.prototype.put; window.lleno = true; IDBObjectStore.prototype.put = function (...a) { if (window.lleno && this.name === 'base') throw new DOMException('lleno', 'QuotaExceededError'); return put.apply(this, a); }; });
+  await put(A, 'c8', 'Llega tarde\nx'); await A.evaluate(() => DCO.sync()); await okState(A); await B.evaluate(() => DCO.sync()); await until(() => B.evaluate(() => /guardar en este equipo/.test(DCO.detail)), 'aviso de espacio');
+  B.removeAllListeners('dialog'); B.on('dialog', d => d.accept()); await B.reload(); await okState(B); assert(await until(() => seen(B, 'Llega tarde'), 'ficha después de recargar')); await put(B, 'c9', 'Otra\nx'); await B.evaluate(() => DCO.sync()); await okState(B); assert(['c8', 'c9'].every(id => lines().some(l => l.id === id)), 'se perdió del repo');
+});
+test('una conexión colgada se corta y se reintenta', async () => {
+  await okState(A); G.delay = 20000; await put(A, 'c10', 'Colgada\nx'); await until(() => A.evaluate(() => DCO.state === 'off'), 'corte', 9000); G.delay = 0; await okState(A); assert(lines().some(l => l.id === 'c10')); await until(() => seen(B, 'Colgada'), 'que la vea el otro equipo');
+});
 test('una sola pestaña a la vez', async () => {
   const p = await A.context().newPage(); watch(p, 'A2'); await p.goto(url); await until(() => A.locator('.gh-block').count(), 'aviso en la vieja'); await okState(p); await shot(A, 'otra-pestana'); await A.close(); A = p;
 });
