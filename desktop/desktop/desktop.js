@@ -96,7 +96,7 @@ async function desktopBoot(){
   DC.show().catch(e=>console.warn('ventana', e)).finally(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.body.classList.remove('booting');
     const t = sessionStorage.getItem('dc.toast'); if (t){ sessionStorage.removeItem('dc.toast'); toast(t); }
-    ghBoot();
+    ghBoot(); updBoot();
   })));
 }
 

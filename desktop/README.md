@@ -57,6 +57,21 @@ rustup target add x86_64-pc-windows-gnu
 npx tauri build --target x86_64-pc-windows-gnu --bundles nsis
 ```
 
+## Publicar una actualización
+
+La app busca versiones nuevas en el último release del repo (`latest.json`) y solo instala lo que esté firmado con la clave
+cuya parte pública está en `tauri.conf.json`. La clave privada no está en el repo.
+
+```bash
+export TAURI_SIGNING_PRIVATE_KEY=ruta/a/devilcards.key TAURI_SIGNING_PRIVATE_KEY_PASSWORD=""
+npx tauri build --config src-tauri/tauri.release.json …   # deja un .sig al lado de cada instalador
+python3 tools/latest.py v1.2.3 "Primera novedad" "Segunda" -- instalador.exe paquete.deb > latest.json
+```
+
+En el release van los instaladores y `latest.json`.
+
+## Compilar en GitHub
+
 El flujo [`.github/workflows/build.yml`](../.github/workflows/build.yml) del repositorio compila los tres sistemas solo
 (pestaña **Actions → Compilar DevilCards → Run workflow**) y deja los instaladores en un borrador de release.
 
@@ -80,6 +95,7 @@ desktop/        lo propio del escritorio (se suma a la interfaz al sincronizar)
   store.js        guardado en lotes
   status.js       estado de guardado de la barra inferior
   sync.js         sincronización opcional: dónde guarda el motor (../sync/github.js) y lo que se ve
+  update.js       aviso y descarga de versiones nuevas
   desktop.js      Base de datos, exportar/importar, controles de ventana, arranque
   desktop.css     estilos de la ventana y los diálogos de madera
 ui/             interfaz generada (no editar a mano: se pisa al sincronizar)

@@ -92,6 +92,10 @@ def main(src):
         "  </details>\n"
         '  <h3>GitHub</h3>\n'
         '  <div class="row"><button class="btn" id="goGh" title="Copiar tus fichas a un repo privado tuyo y verlas también en la web y el celular (opcional)">Sincronizar con GitHub…</button></div>\n'
+        '  <h3>Actualizaciones</h3>\n'
+        '  <div class="row tgl"><button class="btn" id="tgUpd" aria-pressed="true" title="Al abrir la app, preguntar si hay una versión nueva">Avisarme si hay una versión nueva</button></div>\n'
+        '  <div class="row"><button class="btn" id="updNow">Buscar ahora</button></div>\n'
+        '  <p class="dbinfo" id="updInfo"></p>\n'
     ), "sección Base de datos")
     html = re.sub(r'<body class="([^"]*)">', r'<body class="\1 booting">', html, count=1)
     html = html.replace("@@JS@@", '<script src="sync.js"></script>\n<script src="platform.js"></script>')
@@ -170,7 +174,7 @@ def main(src):
     js = re.sub(r"\nH\?\.snapshot\?\.[^\n]*", "", js)
     js = re.sub(r"\nH\?\.ready\?\.[^\n]*", "", js)
     js = sub(js, "\nconnectRemote();", "\ndesktopBoot();", "arranque")
-    js = sub(js, "\n/* arranque */", "\n" + (DESK / "sync.js").read_text(encoding="utf-8") + "\n" + (DESK / "desktop.js").read_text(encoding="utf-8") + "\n/* arranque */", "código de escritorio")
+    js = sub(js, "\n/* arranque */", "\n" + (DESK / "sync.js").read_text(encoding="utf-8") + "\n" + (DESK / "update.js").read_text(encoding="utf-8") + "\n" + (DESK / "desktop.js").read_text(encoding="utf-8") + "\n/* arranque */", "código de escritorio")
 
     left = [w for w in ("window.claude", "localStorage", "_blob", "connectRemote", "saveLocal") if w in js]
     if left:

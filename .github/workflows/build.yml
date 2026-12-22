@@ -1,12 +1,10 @@
 # Compila los instaladores de DevilCards para Windows, macOS y Linux.
 # Se corre a mano (pestaña Actions → "Compilar DevilCards" → Run workflow)
-# o al subir una etiqueta v1.2.3, y deja los instaladores como borrador de release.
+# y deja los instaladores como borrador de release.
 name: Compilar DevilCards
 
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 
 permissions:
   contents: write

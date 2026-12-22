@@ -135,4 +135,5 @@ function ghBoot(){
   setTimeout(()=>ghStart().then(()=>GH.eng.go()).catch(e=>{ console.warn('sincronizar', e); toast('No pude preparar la sincronización: ' + String(e?.message||e)); }), 600);
 }
 /* al cerrar: SQLite ya tiene todo; si queda algo por subir se intenta una vez, sin hacer esperar */
-async function ghClose(){ if (!ghCfg() || !GH.eng.pending() || ['bad','off'].includes(GH.eng.state) || !navigator.onLine) return; DC.hide(); await Promise.race([GH.eng.sync(), new Promise(r=>setTimeout(r, 5000))]); }
+const ghPushLast = async hide=>{ if (!ghCfg() || !GH.eng.pending() || ['bad','off'].includes(GH.eng.state) || !navigator.onLine) return; if (hide) DC.hide(); await Promise.race([GH.eng.sync(), new Promise(r=>setTimeout(r, 5000))]); };
+const ghClose = ()=>ghPushLast(true);

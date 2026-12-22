@@ -50,6 +50,12 @@
         keyGet: () => invoke('sync_key_get'),
         keySet: key => invoke('sync_key_set', {key}),
       },
+      update: {
+        check: () => invoke('update_check'),
+        download: fn => { const progress = new T.core.Channel(); progress.onmessage = fn; return invoke('update_download', {progress}); },
+        install: () => invoke('update_install'),
+      },
+      version: async () => T.app.getVersion(),
       info: () => invoke('db_info'),
       exportDb: path => invoke('export_db', {path}),
       inspectDb: path => invoke('inspect_db', {path}),

@@ -160,6 +160,75 @@ async fn sync_key_set(key: Option<String>) -> Result<(), String> {
     .map_err(|e| e.to_string())?
 }
 
+/* ---------- Actualizaciones ----------
+   La lista de versiones y los instaladores están en los releases del repo. Cada instalador viene firmado:
+   si la firma no coincide con la clave pública de tauri.conf.json, no se instala. */
+
+#[derive(Default)]
+struct Pending(std::sync::Mutex<Option<(tauri_plugin_updater::Update, Vec<u8>)>>);
+
+#[derive(serde::Serialize)]
+struct NewVersion {
+    version: String,
+    notes: String,
+}
+
+#[tauri::command]
+async fn update_check(app: tauri::AppHandle, pending: State<'_, Pending>) -> Result<Option<NewVersion>, String> {
+    use tauri_plugin_updater::UpdaterExt;
+    let handle = app.clone();
+    let found = app
+        .updater_builder()
+        .timeout(std::time::Duration::from_secs(300))
+        // en Windows la app se cierra sola para instalar: antes se cierra bien la base
+        .on_before_exit(move || {
+            if let Some(db) = handle.try_state::<DbState>() {
+                db.close();
+            }
+        })
+        .build()
+        .map_err(|e| e.to_string())?
+        .check()
+        .await
+        .map_err(|e| e.to_string())?;
+    let info = found.as_ref().map(|u| NewVersion { version: u.version.clone(), notes: u.body.clone().unwrap_or_default() });
+    *pending.0.lock().unwrap_or_else(|p| p.into_inner()) = found.map(|u| (u, Vec::new()));
+    Ok(info)
+}
+
+/// Baja el instalador y comprueba la firma. Avisa el avance de 0 a 1.
+#[tauri::command]
+async fn update_download(pending: State<'_, Pending>, progress: tauri::ipc::Channel<f64>) -> Result<(), String> {
+    let update = pending.0.lock().unwrap_or_else(|p| p.into_inner()).as_ref().map(|p| p.0.clone());
+    let update = update.ok_or("No hay ninguna versión nueva")?;
+    let (mut got, mut told) = (0u64, 0.0);
+    let bytes = update
+        .download(
+            |n, total| {
+                got += n as u64;
+                let part = total.filter(|t| *t > 0).map_or(0.0, |t| got as f64 / t as f64);
+                if part - told >= 0.01 {
+                    told = part;
+                    let _ = progress.send(part);
+                }
+            },
+            || {},
+        )
+        .await
+        .map_err(|e| e.to_string())?;
+    *pending.0.lock().unwrap_or_else(|p| p.into_inner()) = Some((update, bytes));
+    Ok(())
+}
+
+/// Instala lo que ya se bajó y vuelve a abrir la app.
+#[tauri::command]
+async fn update_install(app: tauri::AppHandle, pending: State<'_, Pending>) -> Result<(), String> {
+    let ready = pending.0.lock().unwrap_or_else(|p| p.into_inner()).take();
+    let (update, bytes) = ready.filter(|p| !p.1.is_empty()).ok_or("Falta bajar la versión nueva")?;
+    update.install(bytes).map_err(|e| e.to_string())?;
+    app.restart()
+}
+
 /// Deshace encodeURIComponent. Los encabezados solo admiten ASCII, así que los nombres viajan codificados.
 fn percent_decode(v: &str) -> Option<String> {
     let mut out = Vec::with_capacity(v.len());
@@ -273,6 +342,7 @@ pub fn run() {
                 let _ = w.set_focus();
             }
         }));
+        builder = builder.plugin(tauri_plugin_updater::Builder::new().build()).manage(Pending::default());
         builder = builder.plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_state_flags(
@@ -355,7 +425,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             load_all, save, set_prefs, put_asset, db_info, export_db, inspect_db, import_db, backup_now, save_file, open_asset,
-            sync_load, sync_save, sync_file_ids, sync_file, sync_set_file, sync_key_get, sync_key_set
+            sync_load, sync_save, sync_file_ids, sync_file, sync_set_file, sync_key_get, sync_key_set,
+            update_check, update_download, update_install
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar DevilCards")
