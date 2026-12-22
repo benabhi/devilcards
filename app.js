@@ -685,7 +685,7 @@ function boardHTML(items, empty){
   const walls = [...[...S.cartons.values()].filter(g=>(g.scope||INBOX)===here).map(g=>[g.x, g.y, g.w, g.h]), ...[...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===here).map(n=>[n.x, n.y, n.w || 190, n.img ? (n.w || 200)*1.15 : n.h || 160])];
   const taken = (x,y) => at.some(q=>Math.abs(q[0]-x) < BW*.6 && Math.abs(q[1]-y) < 90) || walls.some(w=>w[0] < x+BW && w[0]+w[2] > x && w[1] < y+140 && w[1]+w[3] > y);
   items.forEach(([k,o])=>{ const q = AUTO.get(key(k,o)); if (q && !Number.isFinite(o.bx)) at.push([q.x, q.y]); });
-  const html = items.map(([k,o])=>{
+  const pcs = items.map(([k,o])=>{
     let x = o.bx, y = o.by;
     const hl = o.ln && S.lines.get(o.ln), hung = hl && onB(hl) && (hl.scope||INBOX)===bscope() && Number.isFinite(x); if (hung) y = lineY(hl, x + BW/2) + HANG;
     if (!Number.isFinite(x) || !Number.isFinite(y)){ const q = AUTO.get(key(k,o)); if (q){ x = q.x; y = q.y; } else { do { x = 24 + (auto % cols) * GX; y = 26 + Math.floor(auto / cols) * GY; auto++; } while (taken(x, y)); AUTO.set(key(k,o), {x, y}); } autoT ||= setTimeout(keepSpots, 1500); } // la que no tiene lugar propio no tapa a otra
@@ -694,7 +694,7 @@ function boardHTML(items, empty){
     const inner = pl ? (k==='n' && !o.pl && !onSheet() ? pileHTML(pl).replace(/<\/div><\/a>$/, '<i class="sello" aria-hidden="true">Duplicado</i></div></a>') : pileHTML(pl)) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
     const pc = pl ? '#2457c5' : k==='n' && !o.pl ? '#8a86c4' : (isDevil(k==='n' ? S.cards.get(o.ref).text : o.text) ? '#111' : '#d0241a');
     return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}" data-k="${k}" data-id="${esc(o.id)}" style="left:${x}px;top:${y}px;--r:${tilt(o.id)}deg">${inner}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo"></span></div>`;
-  }).join('');
+  });
   const scope = bscope();
   const gs = [...S.cartons.values()].filter(g=>(g.scope||INBOX)===scope).sort((a,b)=>((a.zt||0)-(b.zt||0)) || ((b.w*b.h)-(a.w*a.h)));
   gs.forEach(g=>{ maxX = Math.max(maxX, g.x + g.w); maxY = Math.max(maxY, g.y + g.h - 150); });
@@ -702,8 +702,9 @@ function boardHTML(items, empty){
   const lns = scopeLines(); lns.forEach(l=>{ maxX = Math.max(maxX, l.x2); maxY = Math.max(maxY, l.y1, l.y2); });
   const ns = [...S.notes.values()].filter(n=>!n.ref && (n.scope||INBOX)===scope).sort((a,b)=>(a.zt||0)-(b.zt||0));
   ns.forEach(n=>{ maxX = Math.max(maxX, n.x + (n.w || 170)); maxY = Math.max(maxY, n.y + (n.h ? n.h - 150 : 0)); });
-  const nh = ns.map(noteHTML).join('');
-  return sheetTabs() + `<div class="bwrap" id="bwrap"><div class="bsizer" id="bsizer"><div class="board" id="board" data-w="${maxX + 700}" data-h="${maxY + 600}" style="--z:${Z()};--iz:${1/Z()}">${gh}<svg class="threads" id="threads"></svg>${html}${nh}<div id="lines"></div></div></div>${empty && onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? '<div class="mnone"><h2>Este corcho está vacío</h2><p>Arrastrá fichas desde el cajón, o sumá notas, fotos, cartones y cordeles.</p></div>' : ''}${empty && !onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? `<div class="binvite"><div class="card r-rayada" style="--ff:'Special Elite'"><span class="ipin"></span><div class="face"><div class="ttl">El corcho está libre</div><div class="txt">Clavá tu primera ficha, pegá una nota o armá un cartón para agrupar.</div></div></div><div class="ebtns"><button class="ebtn main" data-e="new">+ Nueva ficha</button><button class="ebtn" data-e="note">Pegar nota</button><button class="ebtn" data-e="carton">Clavar cartón</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}</div></div>` : ''}</div>` + drawerPanel();
+  /* fichas, pilas, notas y fotos comparten un solo orden: lo último que se movió o se trajo al frente va arriba */
+  const html = [...items.map(([,o],i)=>[o.zt||0, pcs[i]]), ...ns.map(n=>[n.zt||0, noteHTML(n)])].sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('');
+  return sheetTabs() + `<div class="bwrap" id="bwrap"><div class="bsizer" id="bsizer"><div class="board" id="board" data-w="${maxX + 700}" data-h="${maxY + 600}" style="--z:${Z()};--iz:${1/Z()}">${gh}<svg class="threads" id="threads"></svg>${html}<div id="lines"></div></div></div>${empty && onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? '<div class="mnone"><h2>Este corcho está vacío</h2><p>Arrastrá fichas desde el cajón, o sumá notas, fotos, cartones y cordeles.</p></div>' : ''}${empty && !onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? `<div class="binvite"><div class="card r-rayada" style="--ff:'Special Elite'"><span class="ipin"></span><div class="face"><div class="ttl">El corcho está libre</div><div class="txt">Clavá tu primera ficha, pegá una nota o armá un cartón para agrupar.</div></div></div><div class="ebtns"><button class="ebtn main" data-e="new">+ Nueva ficha</button><button class="ebtn" data-e="note">Pegar nota</button><button class="ebtn" data-e="carton">Clavar cartón</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}</div></div>` : ''}</div>` + drawerPanel();
 }
 const NCOLS = [{id:'amarilla',hex:'#f7e27a'},{id:'rosa',hex:'#f6b6c8'},{id:'verde',hex:'#bfe3a4'},{id:'celeste',hex:'#a9d6f0'},{id:'naranja',hex:'#f8c08a'}];
 function photoHTML(n){
@@ -1686,6 +1687,15 @@ $('desk').addEventListener('keydown', e=>{
 });
 $('desk').addEventListener('pointerup', endBD);
 $('desk').addEventListener('pointercancel', endBD);
+/* Lo que se arrastra viaja en su propia capa (.drag, will-change). Al soltar, lo que quedó debajo del recorrido se
+   vuelve a pintar entero: algunas placas dejaban una tira de la ficha pegada sobre el borde de una foto. */
+let TRAIL = null;
+$('desk').addEventListener('pointermove', e=>{ if (!BD?.moved || !(BD.it || BD.note || BD.carton) || BD.pin) return; const T = TRAIL ||= {el:BD.it || BD.note || BD.carton, a:BD.sx, b:BD.sy, c:BD.sx, d:BD.sy};
+  T.a = Math.min(T.a, e.clientX); T.b = Math.min(T.b, e.clientY); T.c = Math.max(T.c, e.clientX); T.d = Math.max(T.d, e.clientY); });
+const freshen = () => { const T = TRAIL; if (!T) return; TRAIL = null; const w = T.el.offsetWidth*Z() + 30, h = T.el.offsetHeight*Z() + 30;
+  requestAnimationFrame(()=>{ const L = [...document.querySelectorAll('.board .bi, .board .sticky')].filter(x=>{ const r = x.getBoundingClientRect(); return r.right > T.a-w && r.left < T.c+w && r.bottom > T.b-h && r.top < T.d+h; }).slice(0, 80);
+    L.forEach(x=>x.classList.add('fresh')); setTimeout(()=>L.forEach(x=>x.classList.remove('fresh')), 260); }); };
+$('desk').addEventListener('pointerup', freshen); $('desk').addEventListener('pointercancel', freshen);
 function goLink(a){
   if (a.classList.contains('ul')) return goUrl(a.href);
   const c = resolveLink(a.textContent); if (c) open(c.id); else toast(`No hay ninguna ficha «${a.textContent}»`);

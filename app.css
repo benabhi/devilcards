@@ -264,7 +264,7 @@ body.freeview{overflow:hidden}
 .zoom button{min-width:26px;height:26px;border:0;background:none;color:#d9cbb8;font:600 15px/1 var(--ui-font);border-radius:3px;cursor:pointer;padding:0 6px}
 .zoom #zlvl{font-size:12px;min-width:44px;font-variant-numeric:tabular-nums}
 .zoom button:hover{background:linear-gradient(#5a3e2c,#3e2a1e);color:#fff;box-shadow:0 1px 0 #ffffff1f inset,0 1px 2px #0009}
-.sticky{position:absolute;z-index:6;width:160px;min-height:var(--nh,150px);padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
+.sticky{position:absolute;z-index:3;width:160px;min-height:var(--nh,150px);padding:24px 14px 16px;transform:rotate(var(--r));cursor:grab;touch-action:none;
   background-color:var(--nc);
   background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPScxNjAnIGhlaWdodD0nMTYwJz48ZmlsdGVyIGlkPSdmJz48ZmVUdXJidWxlbmNlIHR5cGU9J2ZyYWN0YWxOb2lzZScgYmFzZUZyZXF1ZW5jeT0nLjknIG51bU9jdGF2ZXM9JzInIHN0aXRjaFRpbGVzPSdzdGl0Y2gnLz48ZmVDb2xvck1hdHJpeCB2YWx1ZXM9JzAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIC4xMSAwJy8+PC9maWx0ZXI+PHJlY3Qgd2lkdGg9JzEwMCUnIGhlaWdodD0nMTAwJScgZmlsdGVyPSd1cmwoI2YpJy8+PC9zdmc+"),
     linear-gradient(180deg,#0000000f 0 20px,#0000 22px),
@@ -273,7 +273,7 @@ body.freeview{overflow:hidden}
     linear-gradient(0deg,#0000001a,#0000 14%);
   border-radius:1px 1px 2px 2px / 1px 1px 14px 6px;
   box-shadow:0 1px 1px #0003,0 2px 0 -1px #0000001a,3px 16px 12px -12px #000c}
-.sticky.drag{cursor:grabbing;z-index:7;box-shadow:0 1px 1px #0003,6px 26px 22px -14px #000d}
+.sticky.drag{cursor:grabbing;z-index:4;box-shadow:0 1px 1px #0003,6px 26px 22px -14px #000d}
 .sticky .tape{position:absolute;left:50%;top:-10px;width:78px;height:25px;margin-left:-39px;transform:rotate(var(--tr));
   background:linear-gradient(180deg,#fffdf3c4,#f1ead4b0);box-shadow:0 1px 1px #0002;backdrop-filter:blur(.4px);
   clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,91% 0,94% 9%,97% 1%,100% 7%,98% 22%,100% 38%,97% 54%,100% 70%,97% 86%,100% 100%,94% 94%,90% 100%,10% 98%,6% 92%,3% 100%,0 95%,2% 78%,0 62%,3% 46%,0 30%,2% 16%)}
@@ -324,6 +324,7 @@ body.freeview{overflow:hidden}
 .threads{position:absolute;inset:0;z-index:5;pointer-events:none;overflow:visible}
 #board .pin{background:none;box-shadow:none}
 .bi.drag{z-index:4}
+.bi.drag,.sticky.drag,.fresh{will-change:transform}
 .threads .hit{pointer-events:stroke;cursor:pointer}
 .bi{position:absolute;width:230px;touch-action:none;transform:rotate(var(--r));z-index:3;cursor:grab}
 .bi.drag{cursor:grabbing;z-index:4;transform:rotate(0) scale(1.03)}
@@ -551,7 +552,6 @@ body.freeview{overflow:hidden}
 .tdrag{position:fixed!important;z-index:140;margin:0!important;pointer-events:none;transition:none!important;animation:none!important;box-shadow:0 2px 3px #0005,0 24px 26px -12px #000b!important}
 .chip2.cite span::before{content:"↗ ";opacity:.6}
 .carton.drag{z-index:2}
-.sticky.drag{z-index:7}
 /* papelera: cesto de alambre */
 .bin{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;text-decoration:none;color:#e9dccb;aspect-ratio:5/3.2}
 .binart{height:86%;width:auto;filter:drop-shadow(0 6px 8px #0006);transition:transform .2s ease}
@@ -939,8 +939,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 @media (max-width:640px){.back .blab{width:5.6em;overflow:hidden;text-overflow:ellipsis}}
 .sticky.photo .ppin{cursor:crosshair;pointer-events:auto}
 .sticky.photo .ppin:hover{filter:brightness(1.15);scale:1.12}
-.sticky.pinend{z-index:4}
-.sticky.pinend.drag{z-index:4}
 /* con hilos, la chinche la dibuja el hilo: una sola */
 .sticky.photo.tied .ppin{opacity:0}
 
@@ -978,7 +976,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .sticky.audio.playing .mknob{rotate:120deg}
 .sticky.audio .mname{display:block;margin-top:7px;font:12px/1.2 var(--type);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#efe3d0;text-shadow:0 1px 0 #000a}
 .sticky.media .ppin{top:-7px}
-.sticky.pinend.media{z-index:4}
 /* visor de PDF */
 .lightbox.pdfbox{flex-direction:column}
 .pdfstack{width:min(94vw,920px);height:min(82vh,1200px);overflow:auto;display:flex;flex-direction:column;align-items:center;gap:22px;padding:16px;outline:none;scrollbar-width:thin;scrollbar-color:#ffffff33 transparent}
@@ -1089,7 +1086,6 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .sticky:hover .pres{opacity:1}
 @media (hover:none){.pres{opacity:.7}.pres::before{content:"";position:absolute;inset:-8px -10px -10px -8px}}
 .sticky.locked .pres{display:none}
-.sticky.photo.haspins{z-index:4}
 .mpins{position:absolute;pointer-events:none;z-index:2}
 .sticky .mpins{left:10px;right:10px;top:10px;aspect-ratio:var(--ar)}
 .sticky.f-copia .mpins{left:6px;right:6px;top:6px}
