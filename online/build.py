@@ -70,7 +70,7 @@ if 'googleapis' in page or 'Content-Security-Policy' not in page:
     sys.exit('build: la cabecera de index.html cambió')
 (OUT / 'index.html').write_text(page)
 
-shell = sorted(str(p.relative_to(OUT)) for p in OUT.rglob('*') if p.is_file() and p.suffix not in {'.md'} and p.name not in {'.nojekyll', 'captura.webp'})
+shell = sorted(str(p.relative_to(OUT)) for p in OUT.rglob('*') if p.is_file() and p.suffix not in {'.md'} and p.name not in {'.nojekyll', 'captura.webp', 'cordel.webp', 'mapa.webp', 'ficha.webp'})
 h = hashlib.sha256()
 for f in shell:
     h.update(f.encode()); h.update((OUT / f).read_bytes())

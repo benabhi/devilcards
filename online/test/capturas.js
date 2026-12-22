@@ -1,0 +1,28 @@
+/* Saca las capturas del README con datos de ejemplo. node online/test/capturas.js (después de build.py) */
+const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), {execFileSync} = require('child_process');
+const D = path.join(__dirname, '../../dist'), OUT = path.join(__dirname, '../static'), T = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', png: 'image/png'};
+const s = http.createServer((q, a) => { const f = path.join(D, decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'); if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, {'Content-Type': T[f.split('.').pop()] || 'text/plain'}); a.end(fs.readFileSync(f)); }).listen(8133);
+const now = Date.UTC(2026, 11, 20), base = {stack: 'bandeja', font: 'olivetti', paper: 'blanca', ink: 'negra', rule: 'rayada', links: []}, W = 230;
+const card = (id, n, text, o = {}) => ['cards', {id, code: String(n), text, created: now - n * 1e6, updated: now, ...base, ...o}];
+const hang = (i, ld) => ({ln: 'l1', ld, bx: 90 + i * 262, by: 130});
+const data = [
+  ['lines', {id: 'l1', scope: 'bandeja', name: 'La carrera a la Luna', x1: 60, y1: 100, x2: 1390, y2: 100, created: now, updated: now}],
+  card('a', 1, 'Sputnik 1\nUna esfera de 58 cm da la vuelta a la Tierra en 96 minutos. Su bip se escucha en cualquier radio.\n#urss', hang(0, 'oct 1957')),
+  card('b', 2, 'Vostok 1\nYuri Gagarin completa una órbita en 108 minutos. Aterriza en paracaídas, aparte de la cápsula.\n#urss', {...hang(1, 'abr 1961'), paper: 'manila'}),
+  card('c', 3, 'Luna 9\nPrimer alunizaje suave. Demuestra que el suelo aguanta el peso: clave para [[Apolo 11]].\n#urss', {...hang(2, 'feb 1966'), paper: 'celeste'}),
+  card('d', 4, 'Apolo 8\nTres personas rodean la Luna por primera vez. Desde ahí sacan la foto de la Tierra saliendo.\n#eeuu', hang(3, 'dic 1968')),
+  card('e', 5, 'Apolo 11\nArmstrong y Aldrin caminan dos horas y media en el Mar de la Tranquilidad. Collins espera en órbita.\n\nVer [[Apolo 8]] y [[Vostok 1]].\n#eeuu', {...hang(4, 'jul 1969'), paper: 'verde', marks: [{s: 51, e: 73, c: 'amarillo'}]}),
+  card('f', 6, 'Computadora de a bordo\nCuatro kilobytes de memoria. El programa va tejido a mano en hilos de cobre: [[Apolo 11]].', {bx: 150, by: 470, paper: 'celeste'}),
+  card('g', 7, 'Margaret Hamilton\nDirige el programa de vuelo. La alarma 1202 no aborta el descenso gracias a su diseño: [[Computadora de a bordo]].', {bx: 520, by: 530, paper: 'rosa'}),
+  ['notes', {id: 'n1', scope: 'bandeja', text: '¿Por qué la URSS no llegó? Buscar sobre el cohete N1', color: 'amarilla', hold: 'pin', x: 960, y: 480, r: 2, zt: 9, updated: now}],
+  ['threads', {id: 't1', a: 'f', b: 'g', color: 'roja', slack: .4, labels: [], arrow: 1, updated: now}],
+  ['threads', {id: 't2', a: 'g', b: 'n1', color: 'azul', slack: .5, labels: [{id: 'x', v: 'seguir acá', lp: .5}], updated: now}],
+];
+(async () => {
+  const b = await chromium.launch(), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async n => { await p.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
+  await p.goto('http://localhost:8133/'); await p.locator('.ghf').waitFor(); await p.keyboard.press('Escape');
+  await p.evaluate(async d => { const db = await claude.use('db'); for (const [k, o] of d) await db.doc(`data/users/yo/${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, data);
+  const view = async v => { await p.click('#v' + v); await p.mouse.move(700, 845); await p.waitForTimeout(2500); };
+  await p.reload(); await p.waitForTimeout(1200); await view('Free'); await snap('cordel'); await view('Map'); await snap('mapa'); await view('Grid');
+  await p.getByText('Margaret Hamilton').first().click(); await p.waitForTimeout(1500); await snap('ficha'); await b.close(); s.close();
+})();
