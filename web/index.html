@@ -1416,6 +1416,21 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 }
 .status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
 .bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
+/* línea de la pila guardada: placa con el nombre */
+.bar .mid.pv.folded{display:none}
+.midfold,.midplate{flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:#e9dccb;font:17px/1.1 var(--type)}
+.midplate[hidden]{display:none}
+.midfold svg,.midplate svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.midfold{width:32px;height:30px;padding:0;border-radius:7px;background:linear-gradient(180deg,#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
+.midfold:hover{filter:brightness(1.15)}.midfold:active{box-shadow:inset 0 1px 3px #000c}
+.midplate{gap:10px;min-width:0;max-width:min(32em,38vw);min-height:34px;margin:0 auto;padding:0 12px 0 15px;border-radius:8px;background:#0000004d;box-shadow:inset 0 1px 3px #000c,0 1px 0 #ffffff12}
+.midplate span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}.midplate svg{opacity:.75}
+.midplate:hover{background:#00000070}.midplate:hover svg{opacity:1}
+.bar:has(.mid.folded) .search{margin-left:0}
+@media (min-width:701px){.bar .mid.pv .acts{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.bar .mid.pv .acts>*{flex:none}} /* si no entra todo, se deslizan las acciones y el botón de guardar queda a la vista */
+@media (max-width:1000px){.midplate{flex:1 1 110px;max-width:max-content}.bar .mid.pv .acts :is(.lnk,.lnksel){padding:0 7px}}
+@media (max-width:700px){.midplate{order:5;flex:0 1 auto;max-width:56vw;margin:0;min-height:38px;font-size:15px}
+  .midfold{width:40px;height:34px;margin-left:auto;order:1}.bar .mid.pv .acts{order:2;flex:1 1 100%}}
 /* bandeja: solo íconos; el nombre sale en una etiqueta de papel al pasar el mouse */
 .btools .addcarton{font-size:0;gap:0;padding:0 9px;position:relative}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
 .btools .addcarton:not(.tlasso,.tfull) svg{width:25px;height:21px}
@@ -1486,6 +1501,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
     <button id="vMap" aria-label="Mapa de vínculos" title="Mapa de vínculos: cómo se conectan tus fichas (M)" aria-pressed="false"><svg class="i" viewBox="0 0 24 24"><rect x="9" y="9.5" width="6" height="5" rx=".6"/><rect x="3.5" y="3.5" width="4.5" height="3.6" rx=".6"/><rect x="16.5" y="4.5" width="4" height="3.4" rx=".6"/><rect x="4.5" y="17" width="4.2" height="3.5" rx=".6"/><rect x="16" y="17" width="4.5" height="3.5" rx=".6"/><path d="M8 7l2 2.5M16.6 7.8 14.5 9.5M9.8 14.5 7.8 17M14.4 14.5l2.4 2.5"/></svg></button>
   </div>
   <div class="mid" id="mid"></div>
+  <button class="midplate" id="midPlate" aria-expanded="false" aria-controls="mid" hidden><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></button>
   <label class="search">
     <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
     <input id="q" type="search" placeholder="Buscar o #etiqueta" title="Busca en fichas, notas, cartones, cartelitos y archivos (/)" list="tags" autocomplete="off" aria-label="Buscar fichas">
@@ -2107,6 +2123,7 @@ function render(){
     if (P.view==='map') cs = [...S.cards.values()].sort(byOrd); else if (sh) cs = sheetCards();
     desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}${none?' bare':''}">${none ? emptyHTML(S.cards.size ? 'clean' : 'board') : bp.map(pileHTML).join('') + cs.map(cardHTML).join('') + slotHTML()}</div>`;
   }
+  paintMid();
   if (CF){ cs = cs.filter(c=>(c.paper||'blanca')===CF);
     desk.querySelectorAll('.card[data-id]').forEach(el=>{ const c = S.cards.get(el.dataset.id); if (c && (c.paper||'blanca')!==CF) (el.closest('.bi') || el).classList.add('cfout'); });
     desk.querySelectorAll('.pile, .bi[data-k="s"]').forEach(el=>el.classList.add('cfout')); }
@@ -4033,7 +4050,17 @@ $('desk').addEventListener('click', e=>{
     inp.onblur = () => done(true);
   }
 });
+/* la línea de una pila o de un fichero se puede guardar: queda su nombre en una placa de la barra (P.midFold, una sola preferencia para todas) */
+function paintMid(){
+  const m = $('mid'), pl = $('midPlate'), on = m.classList.contains('pv'), f = on && !!P.midFold;
+  if (on && !$('midFold')) m.insertAdjacentHTML('beforeend', '<button class="midfold" id="midFold" title="Guardar esta línea" aria-label="Guardar esta línea" aria-expanded="true" aria-controls="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>');
+  m.classList.toggle('folded', f); pl.hidden = !f;
+  if (f){ const n = m.querySelector('#pname, #fname')?.value || m.querySelector('.here')?.textContent || ''; pl.firstElementChild.textContent = n; pl.title = `Mostrar la línea de «${n}»`; pl.setAttribute('aria-label', pl.title); }
+}
+function foldMid(f){ P.midFold = f; savePrefs(); paintMid(); dispatchEvent(new Event('resize')); $(f ? 'midPlate' : 'midFold')?.focus({preventScroll:true}); }
+$('midPlate').onclick = () => foldMid(false);
 $('mid').addEventListener('click', e=>{
+  if (e.target.closest('#midFold')) return foldMid(true);
   const t = e.target.closest('button'); if (!t) return;
   if (t.id==='clearQ'){ $('q').value=''; render(); }
   if (t.id==='flip' && shown[0]) open(shown[0]);
