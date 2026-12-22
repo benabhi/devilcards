@@ -3218,8 +3218,17 @@ function delSheet(id){
   all.forEach(t=>{ if (ids.has(t.id)) drop('t', t.id); }); its.forEach(([k,x])=>drop(k, x)); drop('v', id); render(); sfx('crumple'); toast('Corcho borrado. Las fichas siguen en el tablero', undo);
 }
 function placeCard(cid, x, y, cg){ const o = {id:newId('n'), ref:cid, ...(placedIn(bscope()).has(cid) ? {} : {pl:1}), text:'', scope:bscope(), bx:Math.round(Math.max(0, x)), by:Math.round(Math.max(8, y)), ...(cg ? {cg} : {}), zt:Date.now(), created:Date.now(), updated:Date.now()}; put('n', o); return o.id; }
+/* un hueco que se vea entero: primero fuera de los cartones, y nunca debajo de la bandeja ni del minimapa */
+function spotInView(){
+  const w = $('bwrap'), z = Z(), r = w.getBoundingClientRect(), X = w.scrollLeft/z, Y = w.scrollTop/z, R = X + r.width/z, B = Y + (Math.min(r.bottom, innerHeight) - r.top)/z;
+  const over = [...document.querySelectorAll('#btools,#mini,#marks,#bring,.sdrawer')].map(e=>e.getBoundingClientRect()).filter(q=>q.width && q.height).map(q=>({x:X + (q.left-r.left)/z, y:Y + (q.top-r.top)/z, w:q.width/z, h:q.height/z}));
+  const near = b => b.x < R && b.x+b.w > X && b.y < B && b.y+b.h > Y, els = boardEls().map(e=>({c:e.matches('.carton'), ...rectOf(e)})).filter(near);
+  const bs = [...els.filter(b=>!b.c), ...over, ...scopeLines().map(l=>({x:l.x1, y:l.y1-34, w:l.x2-l.x1, h:230})).filter(near)], cs = els.filter(b=>b.c);
+  for (const l of cs.length ? [[...bs, ...cs], bs] : [bs]) for (const [sx, sy] of [[GX, 168], [36, 36]]) for (let y = Y+34; y+152 < B; y += sy) for (let x = X+34; x+BW+12 < R; x += sx) if (!l.some(b=>b.x < x+BW+12 && b.x+b.w+12 > x && b.y < y+152 && b.y+b.h+12 > y)) return {x, y};
+}
 /* primer lugar libre a la vista */
-function freeSpot(extra=[]){
+function freeSpot(extra){
+  const v = !extra && spotInView(); if (v) return v; extra ||= [];
   const w = $('bwrap'), z = Z(), d = document.querySelector('#bring') || document.querySelector('.sdrawer:not(.fold)'), x0 = w.scrollLeft/z + 34, y0 = w.scrollTop/z + 34, W = Math.max(BW + 40, (w.clientWidth - (d && innerWidth >= 700 ? innerWidth - d.getBoundingClientRect().left + 24 : 0))/z);
   const bs = boardEls().filter(b=>!b.matches('.carton')).map(rectOf).concat(extra, scopeLines().map(l=>({x:l.x1, y:l.y1-34, w:l.x2-l.x1, h:230})));
   for (let y = y0; y < y0 + 6000; y += 168) for (let x = x0; x + BW < x0 + W - 30; x += GX) if (!bs.some(b=>b.x < x+BW+12 && b.x+b.w+12 > x && b.y < y+152 && b.y+b.h+12 > y)) return {x, y}; return {x:x0, y:y0};
@@ -3718,7 +3727,7 @@ function markPaint(){
   d.innerHTML = `<div class="mkh"><span aria-live="polite">${hint}</span><button class="bx" data-mx aria-label="Cerrar">×</button></div><div class="mkb">
     <h6>Sellos</h6><div class="tinteros">${stampList().map(([t,c])=>`<span class="stq"><button class="stc" data-st="${esc(t)}" aria-pressed="${on('s',t)}" style="--c:${by(INKST,c).hex}">${esc(t)}</button>${own.has(t) ? `<button class="stx" data-stx="${esc(t)}" aria-label="Quitar el sello ${esc(t)} de la lista">×</button>` : ''}</span>`).join('')}<input class="stnew" id="stNew" maxlength="14" placeholder="+ NUEVO" autocomplete="off" aria-label="Sello nuevo: escribí el texto y Enter"></div>
     <p><span>Fecha de hoy</span><button class="mkl" data-mdate aria-pressed="${!!P.stDate}">${P.stDate ? 'Sí' : 'No'}</button></p>
-    ${cur_ ? `<p><span>Tinta de ${esc(cur_)}</span><span class="mki">${INKST.map(x=>`<button data-ink="${x.id}" aria-label="Tinta ${x.id}" aria-pressed="${x.id===ink}" style="--c:${x.hex}"></button>`).join('')}</span></p>` : ''}
+    <p class="mkt${cur_ ? '' : ' off'}"><span>Tinta del sello</span><span class="mki">${INKST.map(x=>`<button data-ink="${x.id}" aria-label="Tinta ${x.id}" aria-pressed="${!!cur_ && x.id===ink}"${cur_ ? '' : ' disabled'} style="--c:${x.hex}"></button>`).join('')}</span></p>
     <h6>Banderitas</h6><div class="tinteros fila">${FLAGS.map(x=>`<button class="flq" data-fl="${x.id}" aria-label="Banderita ${x.id}" aria-pressed="${on('f',x.id)}" style="--c:${x.hex}"></button>`).join('')}</div>
     <p><label for="mkCh">Letra o número</label><input id="mkCh" maxlength="2" autocomplete="off" value="${esc(MARK.ch)}" placeholder="–"></p>
     <h6>Puntos</h6><div class="tinteros fila">${DOTS.map(x=>`<button class="dtq" data-dt="${x.id}" aria-label="Punto ${x.id}" aria-pressed="${on('p',x.id)}" style="--c:${x.hex}"></button>`).join('')}</div>
