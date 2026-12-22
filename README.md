@@ -2,66 +2,64 @@
 
 # DevilCards
 
-Fichas de cartulina sobre un tablero de corcho, para tomar notas y conectar ideas. Cada ficha tiene lugar para 666 caracteres, ni uno más.
-
-**[Abrir DevilCards](https://benabhi.github.io/devilcards/)**
+**[Abrir DevilCards](https://benabhi.github.io/devilcards/)** · [Usar la tuya](#usar-la-tuya) · [Código](https://github.com/benabhi/devilcards/tree/main)
 
 ![Un corcho con fichas, hilos, notas y un cartón](captura.webp)
 
-Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace falta servidor, base de datos ni instalar nada: tus fichas se guardan en un repo privado tuyo. El código está en la rama [`main`](https://github.com/benabhi/devilcards/tree/main).
+DevilCards es un fichero de cartulina para pensar: cada idea va en una ficha, y las fichas se clavan en un corcho, se unen con hilos, se cuelgan de un cordel o se guardan en pilas y cajones. Todo se ve y se maneja como si estuviera sobre la mesa. En cada ficha entran 666 caracteres, ni uno más, así que cada una dice una sola cosa.
 
-## Sincronizado con GitHub
+Sirve para estudiar, planear una historia, ordenar una investigación o juntar notas sueltas. No tiene publicidad ni pide crear una cuenta.
 
-Tus fichas viven en un repo privado tuyo y te siguen a todos lados: escribís en la compu y aparecen en el celular.
+## Un vistazo
 
-![Las mismas fichas en la compu, con cambios por subir, y en el celular, con todo en GitHub](sincronizar.webp)
+| Escribir una ficha | El dorso, con sus datos y vínculos |
+| --- | --- |
+| ![Una ficha abierta para escribir](ficha.webp) | ![El dorso de la ficha, con número, pila, etiquetas y fichas relacionadas](dorso.webp) |
 
-- **Sin esperas.** Cada cambio queda al instante en tu equipo y se sube después, solo, en segundo plano.
-- **Siempre sabés cómo estás.** La barra de abajo dice `3 cambios por subir`, `Subiendo 3 cambios…` o `Todo en GitHub`.
-- **Sin conexión también.** Seguís trabajando, y lo pendiente sube cuando vuelve.
-- **Sin pisarse.** Si editás la misma ficha en dos equipos queda la versión más nueva, y la otra se guarda en sus versiones anteriores.
-- **Con historial.** Cada guardado es un commit, con los datos en texto que podés leer y llevarte.
-- **Privado.** No hay servidor en el medio, y la app rechaza los repos públicos.
-
-## Características
-
-**Escribir**
-- Fichas rayadas, lisas o cuadriculadas, con letra de máquina o manuscrita. La letra se achica sola a medida que la ficha se llena.
-- Dorso con número, fechas y fichas relacionadas. También hay historial, para volver a una versión anterior.
-- Vínculos con `[[nombre de la ficha]]`, direcciones web que se abren con un toque, etiquetas con `#`, resaltador con notas al margen.
-- Un anotador con renglones para lo que no es una ficha.
-
-**Ordenar**
-- Tableros separados, varios corchos por tablero, pilas, ficheros y una papelera de 30 días.
-- Vista de tarjetas, lista, corcho libre y mapa de vínculos.
-- Orden a gusto: arrastrás las fichas con el mouse o con el dedo.
-- Buscador de fichas, notas, carteles y archivos.
-
-**Pinchar en el corcho**
-- Hilos entre chinches, con cartelitos y flechas.
-- Cartones, notas adhesivas, fotos, PDF y audios.
-- Dibujo a mano alzada, formas y texto sobre cartones y fotos. También podés recortar una zona de una foto o un PDF.
-- Cordeles con broches para armar líneas de tiempo.
-
-**Llevarte todo**
-- Fichas en PDF a tamaño real y el corcho como imagen.
-- Respaldo completo en un solo archivo.
-
-**En el celular**
-- Se agrega a la pantalla de inicio y se abre como una app.
-- Dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
-
-## Por dentro
+| Tarjetas y pilas | Pilas dentro de pilas |
+| --- | --- |
+| ![Fichas de colores y pilas en la vista de tarjetas](tarjetas.webp) | ![Una pila abierta, con otras pilas adentro](pilas.webp) |
 
 | Línea de tiempo en un cordel | Mapa de vínculos |
 | --- | --- |
 | ![Fichas colgadas con broches de un cordel, con sus fechas](cordel.webp) | ![Las fichas unidas por sus vínculos](mapa.webp) |
 
-![Una ficha abierta para escribir](ficha.webp)
+| Ficheros y papelera | En la compu y en el celular |
+| --- | --- |
+| ![Tres cajones de madera con sus rótulos y la papelera](ficheros.webp) | ![Las mismas fichas en una compu y en un celular](sincronizar.webp) |
+
+## Características
+
+**Escribir**
+- Letra de máquina o manuscrita que se achica sola a medida que la ficha se llena. Hojas rayadas, lisas o cuadriculadas, en varios colores.
+- Resaltador con notas al margen, etiquetas con `#` y direcciones web que se abren con un toque.
+- Vínculos con `[[nombre de la ficha]]`, con vista previa. El dorso muestra qué otras fichas la nombran.
+- Versiones anteriores de cada ficha, y un anotador con renglones para lo que no es una ficha.
+
+**Ordenar**
+- Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
+- Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
+- Cuatro vistas de lo mismo: tarjetas, lista, corcho libre y mapa de vínculos.
+- Buscador de fichas, pilas, notas, carteles y archivos.
+
+**Armar el corcho**
+- Hilos de colores entre chinches, con cartelitos y flechas. Al pasar el mouse se ilumina todo lo que está unido.
+- Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
+- Fotos, PDF y audios. Se puede dibujar, escribir y clavar chinches sobre una foto, o recortar una zona de un PDF.
+- Lazo para mover varias cosas juntas, y candado para que nada se corra.
+
+**Llevar y compartir**
+- Fichas en PDF a tamaño real, el corcho como imagen y un respaldo completo en un solo archivo.
+- Sincronización opcional entre equipos con un repo privado tuyo de GitHub. Guarda en segundo plano y funciona sin conexión.
+- Pensada también para el celular: dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
+
+Esta rama (`gh-pages`) es la página ya armada, lista para publicar. No hace falta servidor, base de datos ni instalar nada.
 
 ## Cómo se guarda
 
-Los cambios se juntan y se suben en un mismo commit, unos segundos después del último. Con `Ctrl+S` se suben en el momento, y si cerrás con algo pendiente el navegador te avisa.
+Tus fichas viven en un repo privado tuyo, sin servidores en el medio. Cada cambio queda al instante en tu equipo y se sube solo después, así que nunca esperás. La barra de abajo dice siempre cómo estás: `3 cambios por subir`, `Subiendo 3 cambios…` o `Todo en GitHub`.
+
+Si editás la misma ficha en dos equipos queda la versión más nueva, y la otra se guarda en sus versiones anteriores. Los cambios se juntan y se suben en un mismo commit, unos segundos después del último. Con `Ctrl+S` se suben en el momento, y si cerrás con algo pendiente el navegador te avisa.
 
 ## Usar la tuya
 

@@ -22,7 +22,7 @@
 window.dcSync = host => {
 'use strict';
 const API = 'https://api.github.com';
-const QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3, MAXFILE = 40 * 1048576;
+const QUIET = 10e3, GAP = 30e3, MAXWAIT = 60e3, POLL = 60e3, NET = 30e3, MAXFILE = 40 * 1048576;
 const FILES = {cards:'fichas', stacks:'pilas', threads:'hilos', files:'ficheros', cartons:'cartones', notes:'notas', trash:'papelera', lines:'cordeles', sheets:'corchos', boards:'tableros', history:'historial', pads:'anotador'};
 const KIND = Object.fromEntries(Object.entries(FILES).map(([k, v]) => [v, k]));
 const LABEL = {cards:['ficha','fichas'], stacks:['pila','pilas'], threads:['hilo','hilos'], files:['fichero','ficheros'], cartons:['cartón','cartones'], notes:['nota','notas'], trash:['ficha en la papelera','fichas en la papelera'], lines:['cordel','cordeles'], sheets:['corcho','corchos'], boards:['tablero','tableros'], pads:['hoja del anotador','hojas del anotador']};
@@ -50,9 +50,11 @@ const mark = key => { if (same(W.get(key), B.get(key))) dirty.delete(key); else 
 
 /* ---------- GitHub ---------- */
 class GhError extends Error { constructor(status, msg, wait){ super(msg); this.status = status; this.wait = wait; } }
+/* una conexión colgada no puede frenar todo: se corta y se reintenta. Con archivos se espera según lo que pesan */
+const limit = ms => AbortSignal.timeout?.(ms);
 async function gh(path, {method = 'GET', body, raw, cfg = M.cfg, etag} = {}){
   let r;
-  try{ r = await fetch(API + path, {method, cache:'no-store', headers:{Authorization:'Bearer ' + cfg.token, Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(etag ? {'If-None-Match':etag} : {}), ...(body ? {'Content-Type':'application/json'} : {})}, body:body ? JSON.stringify(body) : undefined}); }
+  try{ const b = body && JSON.stringify(body); r = await fetch(API + path, {method, cache:'no-store', signal:limit(raw ? NET * 10 : NET + (b ? b.length / 20 : 0)), headers:{Authorization:'Bearer ' + cfg.token, Accept:raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(etag ? {'If-None-Match':etag} : {}), ...(body ? {'Content-Type':'application/json'} : {})}, body:b || undefined}); }
   catch(e){ throw new GhError(0, 'sin conexión'); }
   if (r.status === 304) return {same:true};
   if (!r.ok){
@@ -118,7 +120,14 @@ async function pull(){
   }
   const next = {...M, head, shas:now, etag:ref.etag};
   /* primero en memoria, sin esperas de por medio: así un cambio hecho mientras se guarda no se pisa */
-  put(B, base); put(W, touched); M = next; await host.save({rec:[...touched], base, meta:M}); for (const k of touched.keys()) kinds.add(kindOf(k));
+  const old = {B:base.map(([k]) => [k, B.get(k)]), W:[...touched.keys()].map(k => [k, W.get(k)]), M};
+  put(B, base); put(W, touched); M = next;
+  try{ await host.save({rec:[...touched], base, meta:M}); }
+  catch(e){ // no se guardó: se vuelve atrás para bajarlo de nuevo, salvo lo que la persona tocó mientras tanto
+    M = {...M, head:old.M.head, shas:old.M.shas, etag:null}; put(B, old.B); put(W, old.W.filter(([k]) => W.get(k) === (touched.get(k) || undefined)));
+    for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k); console.warn('guardar', e); throw new GhError(-2, 'no pude guardar en este equipo');
+  }
+  for (const k of touched.keys()) kinds.add(kindOf(k));
   for (const k of [...base.map(x => x[0]), ...touched.keys()]) mark(k);
   if (touched.size) host.changed(kinds, [...touched.keys()]);
 }
@@ -197,7 +206,7 @@ async function run(){
     if (e.status === 401) state('bad', 'GitHub no acepta la clave: venció o la borraste. Poné una nueva.');
     else if (e.status === 404 || e.status === 403) state('bad', 'La clave no tiene permiso para escribir en ' + M.cfg.repo + '.');
     else if (e.status === -1) state('bad', 'No pude leer el repo: ' + e.message + '.');
-    else { state('off', e.status === 429 ? 'GitHub pidió esperar un rato. Se sube solo después.' : navigator.onLine ? 'No pude llegar a GitHub. Lo vuelvo a intentar solo.' : 'Sin conexión. Se sube solo cuando vuelva.'); const ms = e.wait || Math.min(5e3 * 2 ** fails, 5 * 60e3); clearTimeout(timer); timer = setTimeout(sync, ms); }
+    else { state('off', e.status === -2 ? 'No pude guardar en este equipo. Fijate que haya lugar libre; lo vuelvo a intentar solo.' : e.status === 429 ? 'GitHub pidió esperar un rato. Se sube solo después.' : navigator.onLine ? 'No pude llegar a GitHub. Lo vuelvo a intentar solo.' : 'Sin conexión. Se sube solo cuando vuelva.'); const ms = e.wait || Math.min(5e3 * 2 ** fails, 5 * 60e3); clearTimeout(timer); timer = setTimeout(sync, ms); }
   }
 }
 addEventListener('online', () => { if (st !== 'bad') sync(); });
@@ -231,7 +240,7 @@ return {
   local(l){ put(W, l); for (const [k] of l) mark(k); plan(); },
   addFile(id){ files.add(id); plan(); },
   /* baja un archivo del repo; null si no está */
-  async getFile(id){ if (!M.cfg || !/^[\w.-]+$/.test(id)) return null; const r = await fetch(`${API}/repos/${M.cfg.repo}/contents/archivos/${id}?ref=${encodeURIComponent(M.cfg.branch)}`, {cache:'no-store', headers:{Authorization:'Bearer ' + M.cfg.token, Accept:'application/vnd.github.raw+json'}}); return r.ok ? r.arrayBuffer() : null; },
+  async getFile(id){ if (!M.cfg || !/^[\w.-]+$/.test(id)) return null; const r = await fetch(`${API}/repos/${M.cfg.repo}/contents/archivos/${id}?ref=${encodeURIComponent(M.cfg.branch)}`, {cache:'no-store', signal:limit(NET * 10), headers:{Authorization:'Bearer ' + M.cfg.token, Accept:'application/vnd.github.raw+json'}}); return r.ok ? r.arrayBuffer() : null; },
   go(){ if (M.cfg) sync(); else state('local'); }, stop(){ clearTimeout(timer); },
   keys:() => [...dirty, ...files], snapshot:() => W,
   get cfg(){ return M.cfg && {repo:M.cfg.repo}; }, get at(){ return M.at; }, get state(){ return st; }, get detail(){ return detail; }
@@ -256,7 +265,8 @@ const openDb = () => new Promise((ok, no) => {
   r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
 });
 const tx = (stores, fn, mode = 'readwrite') => new Promise((ok, no) => {
-  const t = idb.transaction(stores, mode), out = fn(...[].concat(stores).map(s => t.objectStore(s)));
+  const t = idb.transaction(stores, mode); let out;
+  try{ out = fn(...[].concat(stores).map(s => t.objectStore(s))); }catch(e){ t.abort(); return no(e); } // todo junto o nada
   t.oncomplete = () => ok(out && 'result' in out ? out.result : undefined); t.onerror = t.onabort = () => no(t.error || new Error('no se pudo guardar en el navegador'));
 });
 const readAll = async store => {

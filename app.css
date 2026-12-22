@@ -121,16 +121,22 @@ main{padding:16px max(12px,2.5vw) 80px}
 .list .ttl{border-bottom:0!important;height:auto;padding:0 16px}
 .list .txt{background:none!important;max-height:3em;padding:0 16px;-webkit-mask-image:none;mask-image:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .list .foot{position:absolute;top:8px;bottom:auto;left:auto;right:16px}
-.list .pile{padding:0}
+.list .pile{padding:0;margin:0}
+.list .pile .card{transform:none!important;box-shadow:0 3px 0 -1px #d9d2bd,0 4px 0 -1px #0004}
 .list .pile .under{display:none}
 
 /* pilas */
+.ctx{max-height:calc(100dvh - 16px);overflow:auto}
+.sdrawer .dpile{box-shadow:2px 3px 0 -1px #e6dfcd,3px 4px 0 -1px #8a8078,0 3px 6px #000a;border-top:3px solid #c8261b99}
 .pile{position:relative;display:block;text-decoration:none;margin:8px 10px 14px 6px}
 .pile .under{position:absolute;inset:0;background:var(--paper);border-radius:2px;transform:translate(var(--x),var(--y)) rotate(var(--r));box-shadow:0 1px 1px #0003,0 3px 6px -2px #0007;
   background-image:linear-gradient(transparent 22%,#c8261b55 22% calc(22% + 1px),transparent calc(22% + 1px))}
 .pile .card{transform:rotate(-.6deg)}
 .grid .pile:hover .card{transform:rotate(0) translateY(-3px)}
 .pile .card{z-index:1}
+.cway{max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmore{border:0;background:none;cursor:pointer;padding:2px 6px;letter-spacing:1px}
+.pile.dragging{opacity:.35}
 .crumb.drop{color:var(--red);outline:2px dashed var(--red);outline-offset:4px;border-radius:4px}
 .pile.drop .card{outline:3px dashed var(--red);outline-offset:3px}
 .pile .ttl::before{content:"";display:inline-block;width:1.35em;height:1.15em;margin-right:.35em;vertical-align:-.25em;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 21%22%3E%3Cg transform=%22rotate%286 14.5 6.5%29%22%3E%3Crect x=%226.5%22 y=%221.5%22 width=%2216%22 height=%2210%22 rx=%221%22 fill=%22%23fbfaf4%22 stroke=%22%2324211e%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M7.5 4.7H21.5%22 stroke=%22%23c8261b%22 stroke-width=%221.1%22/%3E%3C/g%3E%3Cg transform=%22rotate%28-4 12 10%29%22%3E%3Crect x=%224%22 y=%225%22 width=%2216%22 height=%2210%22 rx=%221%22 fill=%22%23fbfaf4%22 stroke=%22%2324211e%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M5 8.2H19%22 stroke=%22%23c8261b%22 stroke-width=%221.1%22/%3E%3C/g%3E%3Cg transform=%22rotate%280 10 14.5%29%22%3E%3Crect x=%222%22 y=%229.5%22 width=%2216%22 height=%2210%22 rx=%221%22 fill=%22%23fbfaf4%22 stroke=%22%2324211e%22 stroke-width=%221.4%22/%3E%3Cpath d=%22M3 12.7H17%22 stroke=%22%23c8261b%22 stroke-width=%221.1%22/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat}
@@ -145,6 +151,7 @@ main{padding:16px max(12px,2.5vw) 80px}
 .pilelink svg{width:20px;height:17px}
 .pilelink:hover{background:#00000080;color:#fff}
 .list .slot .newpile{min-height:56px}
+@media (max-width:520px){.list .slot .newpile{justify-items:start;padding-left:16px}}
 
 /* ===== ficha demoníaca: 666 de 666 ===== */
 .card.devil{--ink:#5c0d07;
@@ -350,8 +357,6 @@ body.freeview{overflow:hidden}
 .spool:hover{transform:translateY(-2px)}
 .spool[aria-pressed="true"]{transform:translateY(-4px)}
 .spool[aria-pressed="true"]::after{content:"";position:absolute;bottom:1px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#e0382c}
-.bhint{color:#a2968a;font-style:italic;padding-left:10px;border-left:1px solid #ffffff1a;white-space:nowrap}
-@media (max-width:1440px){.bhint{display:none!important}}
 /* editor de foco */
 .ed{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
 .scrim{position:absolute;inset:0;background:#0000008c}
@@ -473,7 +478,6 @@ body.freeview{overflow:hidden}
   background:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHdpZHRoPSc0MDAnIGhlaWdodD0nNjAnPjxmaWx0ZXIgaWQ9J3cnPjxmZVR1cmJ1bGVuY2UgdHlwZT0nZnJhY3RhbE5vaXNlJyBiYXNlRnJlcXVlbmN5PScuMDA0IC4zNScgbnVtT2N0YXZlcz0nMycgc2VlZD0nNycgc3RpdGNoVGlsZXM9J3N0aXRjaCcvPjxmZUNvbG9yTWF0cml4IHZhbHVlcz0nMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgLjU1IC0uMDUnLz48L2ZpbHRlcj48cmVjdCB3aWR0aD0nMTAwJScgaGVpZ2h0PScxMDAlJyBmaWx0ZXI9J3VybCgjdyknLz48L3N2Zz4="),linear-gradient(180deg,#2a1d16,#1d140f);
   box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #0009,0 3px 0 #3b2a1f,0 4px 0 #000a,0 14px 24px -8px #000d}
 .btools .spools{background:#0000004d;border-radius:6px;padding:2px 6px 0;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff12}
-.btools .bhint{border-left:0;padding-left:2px}
 .btools .addcarton{border:0;border-radius:6px;min-height:34px;padding:0 12px 0 9px;color:#e9dccb;
   background:linear-gradient(180deg,#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
 .btools .addcarton:hover{filter:brightness(1.12)}
@@ -705,7 +709,6 @@ mark.hl{color:inherit;padding:0 .14em;margin:0 -.1em;border-radius:.25em .1em .3
 .bg-quemado .status{color:#d9cbb8}
 .binnote,.tacts small{color:#ddd0bf}
 .ekeys{color:#e3d6c4}
-.bhint{color:#c4b6a5}
 .sticky.photo .gink{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .inkt{font-family:'Caveat',cursive;font-weight:700}
 .sticky.photo.drawing{outline:2px dashed #e9dccb99;outline-offset:8px;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M3 23l3-8 12-12 5 5-12 12z' fill='%23333' stroke='%23fff' stroke-width='1.2'/%3E%3Cpath d='M3 23l3-8 5 5z' fill='%23111'/%3E%3C/svg%3E") 3 23, crosshair;z-index:8!important;pointer-events:auto!important;opacity:1!important}
@@ -1392,7 +1395,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .btools:not(.folded) .tbody{display:flex;flex-wrap:wrap;flex:1;gap:6px;min-width:0}
   .btools .spools{flex:1 1 auto;justify-content:space-between;padding:0 4px}.btools .spool{flex:1 1 24px;width:auto;min-width:24px}
   .btools .zoom #zlvl{min-width:38px;padding:0}.btools .zoom button{min-width:30px;padding:0}
-  .btools .bhint,.btools .tsep{display:none!important}
+  .btools .tsep{display:none!important}
   .btools .addcarton{flex:1 1 32px;min-width:0;padding:0;justify-content:center;display:inline-flex;align-items:center}
   .btools .addcarton svg{margin:0;flex:none}
   .ed .card{width:min(94vw,calc((100dvh - 150px) * 3 / 5))}
