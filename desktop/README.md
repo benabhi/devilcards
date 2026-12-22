@@ -28,6 +28,9 @@ Hecha con **Rust + Tauri 2**; todo se guarda en una base **SQLite** local.
   En los dos casos, antes se guarda un respaldo `…-antes-de-importar.sqlite`.
 - **Respaldos automáticos**: uno por día en la carpeta `respaldos/`, se guardan los últimos 14.
   Para volver a uno: Importar base… → elegirlo → Reemplazar todo.
+- **Sincronizar con GitHub** (opcional, Ajustes → GitHub): copia las fichas a un repo privado, el mismo que usa la versión online.
+  La base local sigue siendo la principal y todo funciona sin internet. La clave va en el almacén de credenciales del sistema,
+  nunca en la base, los respaldos ni las exportaciones.
 - Se puede abrir con cualquier visor de SQLite: tiene vistas legibles `fichas`, `pilas`, `ficheros` y `papelera`.
 - Para traer lo que tenías en la versión web, con fotos y PDF: allá Ajustes → *Guardar respaldo…*; acá Ajustes → *Pasar fichas entre la web y la app* → *Traer de la web…* y elegís el .zip. También se puede armar un .zip para llevar a la web.
 
@@ -76,9 +79,11 @@ desktop/        lo propio del escritorio (se suma a la interfaz al sincronizar)
   platform.js     puente con Rust: base, archivos, ventana, diálogos
   store.js        guardado en lotes
   status.js       estado de guardado de la barra inferior
+  sync.js         sincronización opcional: dónde guarda el motor (../sync/github.js) y lo que se ve
   desktop.js      Base de datos, exportar/importar, controles de ventana, arranque
   desktop.css     estilos de la ventana y los diálogos de madera
 ui/             interfaz generada (no editar a mano: se pisa al sincronizar)
+test/sync.js    prueba la sincronización contra un GitHub de mentira y la versión online
 src-tauri/
   src/db.rs       esquema SQLite, guardado, exportar/importar, respaldos (con pruebas)
   src/lib.rs      comandos, protocolo foto:// (con Range para audio/PDF), ventana

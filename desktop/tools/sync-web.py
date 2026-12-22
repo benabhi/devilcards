@@ -90,9 +90,11 @@ def main(src):
         '<button class="btn" id="bkSave" title="Todos los tableros, fotos y PDF en un .zip que la versión web puede restaurar">Llevar a la web…</button>'
         '<input type="file" id="bkIn" accept=".zip,.json,application/zip,application/json" hidden></div>\n'
         "  </details>\n"
+        '  <h3>GitHub</h3>\n'
+        '  <div class="row"><button class="btn" id="goGh" title="Copiar tus fichas a un repo privado tuyo y verlas también en la web y el celular (opcional)">Sincronizar con GitHub…</button></div>\n'
     ), "sección Base de datos")
     html = re.sub(r'<body class="([^"]*)">', r'<body class="\1 booting">', html, count=1)
-    html = html.replace("@@JS@@", '<script src="platform.js"></script>')
+    html = html.replace("@@JS@@", '<script src="sync.js"></script>\n<script src="platform.js"></script>')
 
     # ---------- JS ----------
     js = re.sub(r"2\. Store: modelo offline-first.*?otro backend\.",
@@ -168,7 +170,7 @@ def main(src):
     js = re.sub(r"\nH\?\.snapshot\?\.[^\n]*", "", js)
     js = re.sub(r"\nH\?\.ready\?\.[^\n]*", "", js)
     js = sub(js, "\nconnectRemote();", "\ndesktopBoot();", "arranque")
-    js = sub(js, "\n/* arranque */", "\n" + (DESK / "desktop.js").read_text(encoding="utf-8") + "\n/* arranque */", "código de escritorio")
+    js = sub(js, "\n/* arranque */", "\n" + (DESK / "sync.js").read_text(encoding="utf-8") + "\n" + (DESK / "desktop.js").read_text(encoding="utf-8") + "\n/* arranque */", "código de escritorio")
 
     left = [w for w in ("window.claude", "localStorage", "_blob", "connectRemote", "saveLocal") if w in js]
     if left:
@@ -196,6 +198,7 @@ def main(src):
     (UI / "app.css").write_text(css, encoding="utf-8")
     (UI / "app.js").write_text(js, encoding="utf-8")
     shutil.copy(DESK / "platform.js", UI / "platform.js")
+    shutil.copy(ROOT.parent / "sync" / "github.js", UI / "sync.js")   # el motor de sincronización, igual en todas las versiones
     shutil.copy(DESK / "desktop.css", UI / "desktop.css")
     for sub_dir in ("img", "lib"):   # texturas y librerías que usa la web (pdf.js, …)
         d = Path(src).parent / sub_dir

@@ -1,5 +1,7 @@
 /* guardado en lotes: una transacción de SQLite cada ~¼ s mientras haya cambios */
-let fT;
+let fT, dbQ = Promise.resolve();
+/* las escrituras van en fila: así una vieja nunca pisa a una más nueva */
+const inOrder = f => dbQ = dbQ.catch(()=>{}).then(f);
 function flushSoon(ms=250){ clearTimeout(fT); fT = setTimeout(flush, ms); }
 async function flush(){
   if (R.busy || !S.dirty.size) return;
@@ -7,8 +9,9 @@ async function flush(){
   const keys = [...S.dirty], vers = keys.map(k=>S.ver.get(k));
   const ops = keys.map(k=>({k:k[0], id:k.slice(2), d: mapOf(k[0]).get(k.slice(2)) ?? null}));
   try{
-    await DC.save(ops);
-    keys.forEach((k,i)=>{ if (S.ver.get(k) === vers[i]){ S.dirty.delete(k); S.ver.delete(k); } });
+    ghLocal(keys, vers, ops);
+    await inOrder(()=>DC.save(ops));
+    keys.forEach((k,i)=>{ if (S.ver.get(k) === vers[i]){ S.dirty.delete(k); S.ver.delete(k); GH.sent.delete(k); } });
     R.wait = 0; R.busy = false; setStatus('sync');
     if (S.dirty.size) flushSoon();
   }catch(e){

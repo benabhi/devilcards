@@ -31,13 +31,25 @@
         upload: async blob => {
           const buf = new Uint8Array(await blob.arrayBuffer());
           const id = await invoke('put_asset', buf, {headers: {'x-mime': blob.type || 'application/octet-stream', 'x-name': encodeURIComponent(blob.name || '')}});
-          return {id, url: T.core.convertFileSrc(id, 'foto'), type: blob.type, size: blob.size};
+          const up = {id, url: T.core.convertFileSrc(id, 'foto'), type: blob.type, size: blob.size};
+          window.DC.onUpload?.(up); return up;
         },
       },
       fileUrl: id => T.core.convertFileSrc(String(id), 'foto'),
       /* diálogo nativo "Guardar como"; devuelve false si se cancela */
       saveFile: async (name, blob) => invoke('save_file', new Uint8Array(await blob.arrayBuffer()), {headers: {'x-name': encodeURIComponent(name)}}),
       openExternal: (id, name) => invoke('open_asset', {id, name}),
+      /* sincronización: dónde guarda el motor (sync/github.js) */
+      sync: {
+        load: async () => { const r = await invoke('sync_load'); return typeof r === 'string' ? JSON.parse(r) : r instanceof ArrayBuffer || ArrayBuffer.isView(r) ? JSON.parse(new TextDecoder().decode(r)) : r; },
+        save: a => invoke('sync_save', a),
+        fileIds: () => invoke('sync_file_ids'),
+        file: id => invoke('sync_file', {id}),
+        setFile: (id, set) => invoke('sync_set_file', {id, set}),
+        putFile: (id, buf) => invoke('put_asset', new Uint8Array(buf), {headers: {'x-id': id}}),
+        keyGet: () => invoke('sync_key_get'),
+        keySet: key => invoke('sync_key_set', {key}),
+      },
       info: () => invoke('db_info'),
       exportDb: path => invoke('export_db', {path}),
       inspectDb: path => invoke('inspect_db', {path}),
@@ -52,13 +64,14 @@
       toggleMax: () => W.toggleMaximize(),
       isMax: () => W.isMaximized(),
       close: () => W.close(),
+      hide: () => W.hide(),
       fullscreen: on => W.setFullscreen(!!on),
       isFullscreen: () => W.isFullscreen(),
       /* antes de cerrar se guarda todo lo pendiente */
       onClose: fn => W.onCloseRequested(async ev => {
         if (closing) return;
         closing = true;
-        try { await Promise.race([fn(), new Promise(r => setTimeout(r, 3000))]); } catch (e) { console.warn(e); }
+        try { await fn(); } catch (e) { console.warn(e); }
       }),
       onResize: fn => W.onResized(fn),
     };

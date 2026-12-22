@@ -47,10 +47,16 @@ async fn put_asset(db: State<'_, DbState>, request: Request<'_>) -> Result<Strin
         .filter(|m| m.len() < 100 && m.contains('/') && !m.contains(['\r', '\n']))
         .unwrap_or("application/octet-stream")
         .to_ascii_lowercase();
+    // con x-id viene del repo de GitHub: ya tiene nombre
+    if let Some(id) = h.get("x-id").and_then(|v| v.to_str().ok()) {
+        db.put_remote(id, bytes)?;
+        return Ok(id.to_string());
+    }
     let id = format!(
-        "a-{:x}{:04x}",
+        "a-{:x}{:04x}{}",
         db::now_ms(),
-        SEQ.fetch_add(1, Ordering::Relaxed) & 0xffff
+        SEQ.fetch_add(1, Ordering::Relaxed) & 0xffff,
+        db::ext_of(&mime).map(|e| format!(".{e}")).unwrap_or_default()
     );
     db.put_asset(&id, &mime, 0, 0, bytes)?;
     Ok(id)
@@ -86,6 +92,72 @@ async fn backup_now(db: State<'_, DbState>, tag: String) -> Result<(), String> {
         return Err("Nombre de respaldo no válido".into());
     }
     db.backup(Some(&tag)).map(|_| ())
+}
+
+/* ---------- Sincronización con GitHub ----------
+   El motor es sync/github.js, el mismo de la versión online. Acá está solo dónde guarda. */
+
+#[tauri::command]
+async fn sync_load(db: State<'_, DbState>) -> Result<tauri::ipc::Response, String> {
+    db.sync_load().map(tauri::ipc::Response::new)
+}
+
+#[tauri::command]
+async fn sync_save(
+    db: State<'_, DbState>,
+    rec: Vec<Op>,
+    base: Vec<Op>,
+    meta: Option<Box<serde_json::value::RawValue>>,
+    clear_base: bool,
+) -> Result<(), String> {
+    db.sync_save(&rec, &base, meta.as_ref().map(|m| m.get()), clear_base)
+}
+
+#[tauri::command]
+async fn sync_file_ids(db: State<'_, DbState>) -> Result<Vec<String>, String> {
+    db.sync_file_ids()
+}
+
+#[tauri::command]
+async fn sync_file(db: State<'_, DbState>, id: String) -> Result<Option<(String, Option<String>)>, String> {
+    db.sync_file(&id)
+}
+
+/// `set` trae solo lo que cambia: {sha: texto o null, up: bool}
+#[tauri::command]
+async fn sync_set_file(db: State<'_, DbState>, id: String, set: serde_json::Map<String, serde_json::Value>) -> Result<(), String> {
+    db.sync_set_file(&id, set.get("sha").map(|v| v.as_str()), set.get("up").and_then(|v| v.as_bool()))
+}
+
+/// La clave de GitHub va en el almacén de credenciales del sistema (Windows, macOS o el llavero de Linux),
+/// cifrada por él. Nunca se escribe en la base, los respaldos ni las exportaciones.
+fn key_entry() -> Result<keyring::Entry, String> {
+    keyring::Entry::new("DevilCards", "github").map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn sync_key_get() -> Result<Option<String>, String> {
+    tauri::async_runtime::spawn_blocking(|| match key_entry()?.get_password() {
+        Ok(k) => Ok(Some(k)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(e) => Err(e.to_string()),
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// Sin clave, la borra.
+#[tauri::command]
+async fn sync_key_set(key: Option<String>) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || match key {
+        Some(k) => key_entry()?.set_password(&k).map_err(|e| e.to_string()),
+        None => match key_entry()?.delete_credential() {
+            Ok(()) | Err(keyring::Error::NoEntry) => Ok(()),
+            Err(e) => Err(e.to_string()),
+        },
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 /// Deshace encodeURIComponent. Los encabezados solo admiten ASCII, así que los nombres viajan codificados.
@@ -282,7 +354,8 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            load_all, save, set_prefs, put_asset, db_info, export_db, inspect_db, import_db, backup_now, save_file, open_asset
+            load_all, save, set_prefs, put_asset, db_info, export_db, inspect_db, import_db, backup_now, save_file, open_asset,
+            sync_load, sync_save, sync_file_ids, sync_file, sync_set_file, sync_key_get, sync_key_set
         ])
         .build(tauri::generate_context!())
         .expect("no se pudo iniciar DevilCards")

@@ -47,7 +47,7 @@ async function importDb(){
     title: 'Importar base',
     html: `<p><b>${esc(name)}</b> trae ${plural(sum.cards, 'ficha', 'fichas')}${extra ? ', ' + esc(extra) : ''}${sum.newest ? `, con cambios hasta el ${esc(fmtFull(sum.newest).replace(/\.$/, ''))}` : ''}.</p>
       <p><b>Combinar</b> suma lo que falta y, si una ficha está en las dos bases, se queda con la versión más reciente.</p>
-      <p><b>Reemplazar</b> deja todo igual a ese archivo. Lo que tenés ahora queda guardado en un respaldo.</p>`,
+      <p><b>Reemplazar</b> deja todo igual a ese archivo. Lo que tenés ahora queda guardado en un respaldo.</p>${ghCfg() ? '<p>Como la app está sincronizada, el resultado también pasa a GitHub y a tus otros equipos.</p>' : ''}`,
     actions: [{label:'Cancelar', value:null}, {label:'Reemplazar todo', value:'replace', danger:true}, {label:'Combinar', value:'merge', main:true}]
   });
   if (!v) return;
@@ -83,17 +83,21 @@ document.addEventListener('keydown', e=>{
 /* recordar dónde estaba la última vez */
 window.addEventListener('hashchange', ()=>{ P.hash = location.hash.slice(1); savePrefs(); });
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'hidden') flushNow(); });
-DC.onClose(flushNow);
+const upTo = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(r, ms))]);
+DC.onUpload = up => ghFile(up, up.size);
+/* la ventana se va enseguida; lo que falte subir sigue unos segundos más, sin que se note */
+DC.onClose(async ()=>{ await upTo(flushNow(), 3000); await ghClose(); });
 
 async function desktopBoot(){
   setStatus('sync'); histSweep();
   if (P.hash && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
   paintMax();
-  requestAnimationFrame(()=>requestAnimationFrame(async ()=>{
-    await DC.show();
+  /* primero se muestra y después se espera el dibujo: mientras la ventana está oculta el sistema no dibuja nada */
+  DC.show().catch(e=>console.warn('ventana', e)).finally(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
     document.body.classList.remove('booting');
     const t = sessionStorage.getItem('dc.toast'); if (t){ sessionStorage.removeItem('dc.toast'); toast(t); }
-  }));
+    ghBoot();
+  })));
 }
 
 /* copia de una foto de la base como blob local: se puede dibujar en un lienzo y leerla después */
@@ -118,5 +122,5 @@ document.addEventListener('click', e=>{
   const id = a.dataset.ext || (/^(?:foto:\/\/localhost|https?:\/\/foto\.localhost)\/(.+)$/.exec(href)?.[1]);
   e.preventDefault();
   if (id) DC.openExternal(decodeURIComponent(id), a.dataset.name || extName(decodeURIComponent(id))).catch(err=>toast('No pude abrirlo: ' + String(err?.message||err)));
-  else if (/^https?:/.test(href)) DC.openUrl?.(href);
+  else if (/^https?:/.test(a.href)) DC.openUrl(a.href).catch?.(err=>toast('No pude abrir el navegador: ' + String(err?.message||err)));
 }, true);
