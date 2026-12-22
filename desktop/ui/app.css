@@ -204,8 +204,8 @@ main{padding:16px max(12px,2.5vw) 80px}
 .ac button:last-child{border-bottom:0}
 .ac button[aria-selected=true]{background:#24211e14}
 .ac small{color:#8a837b;margin-left:8px;font:13px var(--ui-font)}
-#tagIn{font:14px var(--ui-font);color:inherit;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);min-height:32px;width:9em;outline:none}
-#tagIn::placeholder{color:inherit;opacity:.45}
+#tagIn,#akaIn{font:14px var(--ui-font);color:inherit;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);min-height:32px;width:9em;outline:none}
+#tagIn::placeholder,#akaIn::placeholder{color:inherit;opacity:.45}
 #linkIn{flex:1;font:15px var(--ui-font);color:inherit;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--ink) 30%,transparent);min-height:36px;outline:none}
 #linkIn::placeholder{color:inherit;opacity:.45}
 .card.turn{transform:rotateY(90deg)!important;transition:transform .16s ease-in}
@@ -890,7 +890,8 @@ body.tlsliding .tlabel{animation:none}
 #ac button{color:#2a241c;opacity:1;border:0;display:flex;align-items:center;gap:10px;justify-content:space-between;font:15px 'Special Elite','Courier New',monospace;min-height:34px}
 #ac button[aria-selected=true],#ac button:hover{background:linear-gradient(transparent 22%,#f4dc5ccc 22% 82%,transparent 82%)}
 #ac small{flex:none;margin:0;color:#8a2b22;font:12px 'Special Elite','Courier New',monospace;opacity:.8}
-#ac small:not(:empty)::before{content:'N.º '}
+#ac small:not(:empty):not(.aka)::before{content:'N.º '}
+#ac button > span{overflow:hidden;text-overflow:ellipsis}#ac small.aka{flex:0 1 auto;min-width:4em;overflow:hidden;text-overflow:ellipsis}#ac small.aka::before{content:'→ '}
 body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility:hidden}
 /* papelera siempre a mano: en el piso, abajo a la derecha */
 .drawers > .bin.real{position:fixed;right:max(18px,2.5vw);bottom:calc(var(--statusH,34px) + 14px);width:150px;height:170px;aspect-ratio:auto;z-index:6}
@@ -911,7 +912,8 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
 .back .chip2.lk.cite span::before{content:"↗ ";opacity:.6}
 .back .chip2.lk.cited span::before{content:"↙ ";opacity:.6}
 .back .chip2.lk.rel > button > span::before{content:"⇄ ";opacity:.6}
-.back #tagIn{flex:1;min-width:6em;width:auto}
+.back :is(#tagIn,#akaIn){flex:1;min-width:6em;width:auto}
+.back .chip2.aka{display:inline-flex;align-items:center}.back .chip2.aka > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .back #linkIn{min-height:30px;font-size:14px}
 .back #bFile{flex:1;min-width:0}
 .back .pintg{flex:none;padding:0 10px}
@@ -930,7 +932,7 @@ body:has(#ed:not([hidden])) .btools,body:has(#ed:not([hidden])) .mini{visibility
   .back .chips.clamp > *{max-width:9em}
   .back .meta{grid-template-columns:1fr;font-size:11px}
   .back .meta div:nth-child(n+4){display:none}
-  .back #tagIn{min-width:4.5em}
+  .back :is(#tagIn,#akaIn){min-width:4.5em}
 }
 .back .chips.clamp > *:first-child{overflow:hidden}
 .back .chips.clamp > .chip2.rel:first-child > button:first-child{min-width:0;overflow:hidden;flex:1}
@@ -1398,11 +1400,26 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .zoom button,.btools .zoom button{min-width:34px;height:34px}
   .slot .pilelink{min-height:40px}.shtab,.shadd{min-height:36px}
   .cf{position:relative}.cf::after{content:"";position:absolute;inset:-10px -4px}
-  .back :is(#code,#tagIn,#linkIn,select),.tmenu input,.bar #q{font-size:16px}
+  .back :is(#code,#tagIn,#akaIn,#linkIn,select),.tmenu input,.bar #q{font-size:16px}
   .back .chip2{min-height:34px}#tFollow{display:none}
 }
 .status{flex-wrap:nowrap}.sleft,.sright{min-width:0}.sleft{flex:none}#sync{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#padBtn{flex:none}
 .bar{padding-left:max(12px,2.5vw,env(safe-area-inset-left));padding-right:max(12px,2.5vw,env(safe-area-inset-right))}
+/* línea de la pila guardada: placa con el nombre */
+.bar .mid.pv.folded{display:none}
+.midfold,.midplate{flex:none;display:inline-flex;align-items:center;justify-content:center;border:0;cursor:pointer;color:#e9dccb;font:17px/1.1 var(--type)}
+.midplate[hidden]{display:none}
+.midfold svg,.midplate svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.midfold{width:32px;height:30px;padding:0;border-radius:7px;background:linear-gradient(180deg,#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
+.midfold:hover{filter:brightness(1.15)}.midfold:active{box-shadow:inset 0 1px 3px #000c}
+.midplate{gap:10px;min-width:0;max-width:min(32em,38vw);min-height:34px;margin:0 auto;padding:0 12px 0 15px;border-radius:8px;background:#0000004d;box-shadow:inset 0 1px 3px #000c,0 1px 0 #ffffff12}
+.midplate span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.5}.midplate svg{opacity:.75}
+.midplate:hover{background:#00000070}.midplate:hover svg{opacity:1}
+.bar:has(.mid.folded) .search{margin-left:0}
+@media (min-width:701px){.bar .mid.pv .acts{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.bar .mid.pv .acts>*{flex:none}} /* si no entra todo, se deslizan las acciones y el botón de guardar queda a la vista */
+@media (max-width:1000px){.midplate{flex:1 1 110px;max-width:max-content}.bar .mid.pv .acts :is(.lnk,.lnksel){padding:0 7px}}
+@media (max-width:700px){.midplate{order:5;flex:0 1 auto;max-width:56vw;margin:0;min-height:38px;font-size:15px}
+  .midfold{width:40px;height:34px;margin-left:auto;order:1}.bar .mid.pv .acts{order:2;flex:1 1 100%}}
 /* bandeja: solo íconos; el nombre sale en una etiqueta de papel al pasar el mouse */
 .btools .addcarton{font-size:0;gap:0;padding:0 9px;position:relative}.btools:not(.folded){max-width:calc(100vw - 2*max(12px,2.5vw));box-sizing:border-box}
 .btools .addcarton:not(.tlasso,.tfull) svg{width:25px;height:21px}
@@ -1435,6 +1452,7 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .prefs{left:8px;right:8px;width:auto;top:56px;max-height:calc(100dvh - 110px)}
   .xpanel{padding:18px 16px}.xb .tb{height:42px}.sheetbox{padding:10px;place-items:start center;padding-top:max(10px,6vh)}
   .toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;line-height:1.3;padding-block:8px;border-radius:20px}
+  body:has(#ed:not([hidden])) .toast{bottom:calc(112px + env(safe-area-inset-bottom))} /* que no tape la barra de la ficha */
 }
 @media (max-width:389px){.btools:not(.folded) .tbody{column-gap:4px}.btools .addcarton{flex-basis:28px}}
 /* dos renglones parejos: arriba hilos, zoom y herramientas; abajo lo que se clava */

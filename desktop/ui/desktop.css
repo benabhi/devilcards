@@ -81,10 +81,10 @@ body.focusmode .winctl{display:none}
 /* Ventana angosta: los controles ocupan lugar, así que cede el buscador y no las pestañas.
    Dentro de una pila (.mid.pv) la barra ya usa dos renglones y no hace falta. */
 @media (min-width:701px) and (max-width:1100px){
-  html:not([data-platform=web]) .bar:not(:has(.mid.pv)){flex-wrap:nowrap;gap:4px 6px}
-  html:not([data-platform=web]) .bar:not(:has(.mid.pv)) > *{flex:none}
-  html:not([data-platform=web]) .bar:not(:has(.mid.pv)) > .mid{flex:1 0 auto;width:auto}
-  html:not([data-platform=web]) .bar:not(:has(.mid.pv)) > .search{flex:0 1 220px;width:auto;min-width:44px}
+  html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))){flex-wrap:nowrap;gap:4px 6px}
+  html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))) > *{flex:none}
+  html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))) > .mid{flex:1 0 auto;width:auto}
+  html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))) > .search{flex:0 1 220px;width:auto;min-width:44px}
 }
 @media (min-width:701px) and (max-width:800px){
   html:not([data-platform=web]) .bar .seg button{min-width:0;width:31px;padding:0}
@@ -92,7 +92,7 @@ body.focusmode .winctl{display:none}
   html:not([data-platform=web]) .winctl{padding-left:6px;margin-left:2px}
   html:not([data-platform=web]) .winctl button{width:30px}
 }
-@media (max-width:800px){html:not([data-platform=web]) .bar .mid.pv{flex-wrap:wrap;row-gap:0}}
+@media (max-width:1100px){html:not([data-platform=web]) .bar .mid.pv{flex-wrap:wrap;row-gap:0}}
 .barbrk{display:none}
 /* Ventana muy chica: la web pasa a dos renglones; los controles quedan siempre en el primero, a la derecha */
 @media (max-width:700px){

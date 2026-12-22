@@ -228,7 +228,7 @@ const byOrd = (a,b) => (!!b.pinned - !!a.pinned) || (ordKey(a) - ordKey(b));
 const cardsIn = sid => [...S.cards.values()].filter(c=>stackOf(c)===sid).sort(byOrd);
 function search(q){
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean); if (!ws.length) return [];
-  return [...S.cards.values()].filter(c=>{ const t = norm(c.text), k = norm(c.code||''); return ws.every(w=>t.includes(w) || (k && (w===k || w==='n'+k || w==='#'+k || w==='nro'+k || w==='nro.'+k))); }).sort(byNew);
+  return [...S.cards.values()].filter(c=>{ const t = norm(c.alias?.length ? c.text + '\n' + c.alias.join('\n') : c.text), k = norm(c.code||''); return ws.every(w=>t.includes(w) || (k && (w===k || w==='n'+k || w==='#'+k || w==='nro'+k || w==='nro.'+k))); }).sort(byNew);
 }
 
 /* ---------- 3. Vistas ---------- */
@@ -249,12 +249,14 @@ function cardStyle(c){
 const cardClass = c => 'card r-' + by(RULES,c.rule).id + (isDevil(c.text) ? ' devil' : '') + (c.pinned ? ' pinned' : '');
 const WL_RE = /\[\[([^\[\]\n]{1,60})\]\]/g;
 const wikiOf = t => [...String(t||'').matchAll(WL_RE)].map(m=>m[1].trim()).filter(Boolean);
+/* alias: otros nombres de una ficha (campo `alias`, opcional). Un enlace busca primero por número, después por título y al final por alias */
+const AKA_MAX = 12, akaOf = c => Array.isArray(c.alias) ? c.alias : [];
 function resolveLink(q){
   q = String(q||'').trim(); if (!q) return null;
   const nq = norm(q).replace(/^nro\.?\s*/,'');
-  if (LKI?.b !== BOARD){ LKI = {b:BOARD, code:new Map(), ttl:new Map()};
-    for (const c of S.cards.values()){ if (c.trash) continue; const k = c.code && norm(c.code), t = norm(titleOf(c)); if (k && !LKI.code.has(k)) LKI.code.set(k, c.id); if (!LKI.ttl.has(t)) LKI.ttl.set(t, c.id); } }
-  return S.cards.get(LKI.code.get(nq) ?? LKI.ttl.get(norm(q))) || null;
+  if (LKI?.b !== BOARD){ LKI = {b:BOARD, code:new Map(), ttl:new Map(), aka:new Map()};
+    for (const c of S.cards.values()){ if (c.trash) continue; const k = c.code && norm(c.code), t = norm(titleOf(c)); if (k && !LKI.code.has(k)) LKI.code.set(k, c.id); if (!LKI.ttl.has(t)) LKI.ttl.set(t, c.id); for (const a of akaOf(c)){ const n = norm(a); if (!LKI.aka.has(n)) LKI.aka.set(n, c.id); } } }
+  return S.cards.get(LKI.code.get(nq) ?? LKI.ttl.get(norm(q)) ?? LKI.aka.get(norm(q))) || null;
 }
 const citesOf = c => [...new Set(wikiOf(c.text).map(q=>resolveLink(q)?.id).filter(id=>id && id!==c.id))];
 const citedBy = c => [...S.cards.values()].filter(o=>o.id!==c.id && !o.trash && wikiOf(o.text).some(q=>resolveLink(q)?.id===c.id));
@@ -445,6 +447,7 @@ function render(){
     if (P.view==='map') cs = [...S.cards.values()].sort(byOrd); else if (sh) cs = sheetCards();
     desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}${none?' bare':''}">${none ? emptyHTML(S.cards.size ? 'clean' : 'board') : bp.map(pileHTML).join('') + cs.map(cardHTML).join('') + slotHTML()}</div>`;
   }
+  paintMid();
   if (CF){ cs = cs.filter(c=>(c.paper||'blanca')===CF);
     desk.querySelectorAll('.card[data-id]').forEach(el=>{ const c = S.cards.get(el.dataset.id); if (c && (c.paper||'blanca')!==CF) (el.closest('.bi') || el).classList.add('cfout'); });
     desk.querySelectorAll('.pile, .bi[data-k="s"]').forEach(el=>el.classList.add('cfout')); }
@@ -1756,7 +1759,7 @@ function mark(el, val){ el.querySelectorAll('[data-v]').forEach(b=>b.setAttribut
 function paintEditor(){
   const c = cur, card = $('edCard');
   const wasDevil = card.classList.contains('devil');
-  card.className = cardClass(c);
+  card.className = cardClass(c) + (card.classList.contains('flipped') ? ' flipped' : ''); // cambiar algo desde el dorso no la da vuelta
   card.setAttribute('style', cardStyle(c));
   if (!wasDevil && isDevil(c.text)){ void card.offsetWidth; card.classList.add('possess'); }
   mark($('swPaper'), by(PAPERS,c.paper).id); mark($('swInk'), by(INKS,c.ink).id);
@@ -1859,6 +1862,7 @@ function paintBack(){
   $('meta').innerHTML = rows.map(([k,v,x])=>`<div><dt>${k}</dt><dd>${esc(v)}${v&&x ? ' · ' : ''}${x||''}</dd></div>`).join('');
   const tg = [...new Set(tagsOf(c.text))];
   $('bTags').innerHTML = tg.length ? tg.map(t=>`<button class="chip2 tagc" data-tag="${esc(t)}"><span>${esc(t)}</span></button>`).join('') : '';
+  $('bAka').innerHTML = akaOf(c).map(a=>`<span class="chip2 aka"><span>${esc(a)}</span><button class="x" data-unaka="${esc(a)}" aria-label="Quitar el alias ${esc(a)}">×</button></span>`).join('');
   const ln = linkedIds(c).map(id=>S.cards.get(id));
   const nm = o => `${esc(o.code?o.code+' · ':'')}${esc(titleOf(o))}`;
   const chip = (o, cls, tip) => `<button class="chip2 lk ${cls}" data-go="${esc(o.id)}" title="${tip}"><span>${nm(o)}</span></button>`;
@@ -1866,7 +1870,7 @@ function paintBack(){
   const lk = ln.map(o=>`<span class="chip2 lk rel" title="Relacionada"><button class="x" style="opacity:1;min-width:0;padding:0" data-go="${esc(o.id)}"><span>${nm(o)}</span></button><button class="x" data-unlink="${esc(o.id)}" aria-label="Quitar relación">×</button></span>`)
     .concat(ci.map(o=>chip(o,'cite','La citás con [[ ]]')), cb.map(o=>chip(o,'cited','Te cita')));
   $('bLinks').innerHTML = lk.length ? lk.join('') : '<span class="none">Ninguno todavía</span>';
-  clampChips($('bTags')); clampChips($('bLinks')); $('bMore').hidden = true;
+  clampChips($('bAka')); clampChips($('bTags')); clampChips($('bLinks')); $('bMore').hidden = true;
   $('cardList').innerHTML = [...S.cards.values()].filter(o=>o.id!==c.id).sort(byNew).map(o=>`<option value="${esc((o.code?o.code+' · ':'')+titleOf(o))}">`).join('');
 }
 function setFlip(on, instant){
@@ -1888,13 +1892,30 @@ $('code').addEventListener('input', e=>{
   const v = e.target.value.trim().slice(0,12);
   cur = {...cur, code:v, updated:Date.now()}; if (cur.text.trim()) put('c', cur);
 });
+function addAka(){
+  const i = $('akaIn'); if (!cur) return;
+  const v = i.value.replace(/[\[\]\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).trim(); i.value = ''; if (!v) return;
+  const l = akaOf(cur), k = norm(v), o = resolveLink(v);
+  if (k===norm(titleOf(cur)) || l.some(a=>norm(a)===k)){ toast('Esta ficha ya se llama así'); return; }
+  if (o && o.id!==cur.id){ toast(`«${v}» ya lleva a la ficha «${titleOf(o)}»`); return; }
+  if (l.length >= AKA_MAX){ toast(`Hasta ${AKA_MAX} alias por ficha`); return; }
+  change({alias:[...l, v]}); paintBack();
+}
+function dropAka(v){
+  const id = cur.id, old = akaOf(cur), k = norm(v), used = [...S.cards.values()].filter(o=>!o.trash && wikiOf(o.text).some(q=>norm(q)===k && resolveLink(q)?.id===id)).length;
+  change({alias:old.filter(a=>a!==v)}); paintBack();
+  if (used) toast(`Quitaste «${v}»: ${used===1 ? 'una ficha la enlaza' : used + ' fichas la enlazan'} con ese nombre`, ()=>{
+    if (cur?.id===id){ change({alias:old}); paintBack(); } else { const c = S.cards.get(id); if (c){ put('c', {...c, alias:old, updated:Date.now()}); render(); } } });
+}
+$('akaIn').addEventListener('keydown', e=>{ if (e.key==='Enter'){ e.preventDefault(); addAka(); } });
+$('akaIn').addEventListener('change', addAka);
 function findCard(q){
   const v = norm(q.trim()); if (!v) return null;
   const all = [...S.cards.values()].filter(o=>o.id!==cur.id);
   const byLabel = all.find(o=>norm((o.code?o.code+' · ':'')+titleOf(o))===v);
   if (byLabel) return byLabel;
   const k = v.replace(/^(nro\.?|n\.?º?|#)\s*/,'');
-  return all.find(o=>o.code && norm(o.code)===k) || all.find(o=>norm(titleOf(o)).includes(v)) || null;
+  return all.find(o=>o.code && norm(o.code)===k) || all.find(o=>akaOf(o).some(a=>norm(a)===v)) || all.find(o=>[titleOf(o), ...akaOf(o)].some(a=>norm(a).includes(v))) || null;
 }
 function addLink(){
   const o = findCard($('linkIn').value);
@@ -1927,6 +1948,7 @@ $('back').addEventListener('click', e=>{
   if (!e.target.closest('#bMore')) $('bMore').hidden = true;
   if (e.target.closest('#pinTgl')){ change({pinned:!cur.pinned}); commit(); paintBack(); render(); return; }
   const u = e.target.closest('[data-unlink]'), g = e.target.closest('[data-go]'), t = e.target.closest('[data-tag]');
+  const ua = e.target.closest('[data-unaka]'); if (ua){ dropAka(ua.dataset.unaka); return; }
   if (u){ const id = u.dataset.unlink;
     change({links:(cur.links||[]).filter(x=>x!==id)});
     const o = S.cards.get(id); if (o && (o.links||[]).includes(cur.id)) put('c', {...o, links:o.links.filter(x=>x!==cur.id), updated:Date.now()});
@@ -1954,12 +1976,15 @@ function acUpdate(el){
   const wl = before.match(/\[\[([^\[\]\n]{0,60})$/);
   if (wl && el.selectionEnd===pos){
     const f = norm(wl[1]), cs = [...S.cards.values()].filter(c=>c.id!==cur?.id && !c.trash);
-    const hits = cs.filter(c=>norm(titleOf(c)).startsWith(f) || (c.code && norm(c.code).startsWith(f))).concat(cs.filter(c=>!norm(titleOf(c)).startsWith(f) && norm(titleOf(c)).includes(f)))
-      .filter((c,i,a)=>a.indexOf(c)===i).slice(0,6);
-    if (!hits.length){ acClose(); return; }
-    AC.el = el; AC.start = pos - wl[0].length; AC.items = hits.map(c=>'[['+titleOf(c)+']]'); AC.i = 0; AC.link = true;
+    const hits = [[], [], [], []]; // título o número que empieza así, alias que empieza así, título que lo contiene, alias que lo contiene
+    for (const c of cs){ const t = titleOf(c), n = norm(t);
+      if (n.startsWith(f) || (c.code && norm(c.code).startsWith(f))) hits[0].push([c, t]); else if (n.includes(f)) hits[2].push([c, t]);
+      if (f) for (const a of akaOf(c)){ const k = norm(a); if (k.startsWith(f)) hits[1].push([c, a, 1]); else if (k.includes(f)) hits[3].push([c, a, 1]); } }
+    const top = hits.flat().slice(0, 6);
+    if (!top.length){ acClose(); return; }
+    AC.el = el; AC.start = pos - wl[0].length; AC.items = top.map(h=>'[['+h[1]+']]'); AC.i = 0; AC.link = true;
     const box = $('ac');
-    box.innerHTML = hits.map((c,i)=>`<button role="option" data-i="${i}" aria-selected="${i===0}">${esc(titleOf(c))}<small>${esc(c.code||'')}</small></button>`).join('');
+    box.innerHTML = top.map(([c,v,aka],i)=>`<button role="option" data-i="${i}" aria-selected="${i===0}"><span>${esc(v)}</span><small${aka ? ' class="aka"' : ''}>${esc(aka ? titleOf(c) : c.code||'')}</small></button>`).join('');
     box.hidden = false;
     const {x, y} = caretXY(el), w = box.offsetWidth, h = box.offsetHeight;
     box.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px';
@@ -2350,7 +2375,17 @@ $('desk').addEventListener('click', e=>{
     inp.onblur = () => done(true);
   }
 });
+/* la línea de una pila o de un fichero se puede guardar: queda su nombre en una placa de la barra (P.midFold, una sola preferencia para todas) */
+function paintMid(){
+  const m = $('mid'), pl = $('midPlate'), on = m.classList.contains('pv'), f = on && !!P.midFold;
+  if (on && !$('midFold')) m.insertAdjacentHTML('beforeend', '<button class="midfold" id="midFold" title="Guardar esta línea" aria-label="Guardar esta línea" aria-expanded="true" aria-controls="mid"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14.5l6-6 6 6"/></svg></button>');
+  m.classList.toggle('folded', f); pl.hidden = !f;
+  if (f){ const n = m.querySelector('#pname, #fname')?.value || m.querySelector('.here')?.textContent || ''; pl.firstElementChild.textContent = n; pl.title = `Mostrar la línea de «${n}»`; pl.setAttribute('aria-label', pl.title); }
+}
+function foldMid(f){ P.midFold = f; savePrefs(); paintMid(); dispatchEvent(new Event('resize')); $(f ? 'midPlate' : 'midFold')?.focus({preventScroll:true}); }
+$('midPlate').onclick = () => foldMid(false);
 $('mid').addEventListener('click', e=>{
+  if (e.target.closest('#midFold')) return foldMid(true);
   const t = e.target.closest('button'); if (!t) return;
   if (t.id==='clearQ'){ $('q').value=''; render(); }
   if (t.id==='flip' && shown[0]) open(shown[0]);
@@ -3089,7 +3124,7 @@ function bringList(){
     if (ps.length) out.push('<h5>Pilas</h5>', ...ps.slice(0, 24).map(p=>row('s', p)));
     return out.join('') || '<p class="dnone">No hay fichas en otros lugares de este tablero.</p>';
   }
-  const hit = t => ws.every(w=>t.includes(w)), cs = search(BQ), ps = piles.filter(p=>hit(norm(p.name))), top = c => (hit(norm(titleOf(c))) ? 0 : 1) + (here.has(c.id) ? 2 : 0), rk = new Map(cs.map(c=>[c.id, top(c)]));
+  const hit = t => ws.every(w=>t.includes(w)), cs = search(BQ), ps = piles.filter(p=>hit(norm(p.name))), top = c => ([titleOf(c), ...akaOf(c)].some(t=>hit(norm(t))) ? 0 : 1) + (here.has(c.id) ? 2 : 0), rk = new Map(cs.map(c=>[c.id, top(c)]));
   cs.sort((x,y)=>rk.get(x.id)-rk.get(y.id));
   if (ps.length) out.push('<h5>Pilas</h5>', ...ps.slice(0, 20).map(p=>row('s', p)));
   if (cs.length) out.push(ps.length ? '<h5>Fichas</h5>' : '', ...cs.slice(0, LIM).map(c=>row('c', c)));
