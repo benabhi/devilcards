@@ -287,7 +287,8 @@ body.freeview{overflow:hidden}
   clip-path:polygon(0 8%,3% 0,6% 10%,9% 2%,91% 0,94% 9%,97% 1%,100% 7%,98% 22%,100% 38%,97% 54%,100% 70%,97% 86%,100% 100%,94% 94%,90% 100%,10% 98%,6% 92%,3% 100%,0 95%,2% 78%,0 62%,3% 46%,0 30%,2% 16%)}
 .sticky .tape::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,#ffffff26 0 2px,#0000 2px 7px)}
 .sticky .ntext{min-height:110px;font:22px/1.12 'Caveat',cursive;color:#1f2b63;white-space:pre-wrap;overflow-wrap:anywhere;outline:none;cursor:text}
-.sticky .ntext:empty::before{content:"Escribí algo…";opacity:.45}
+.sticky .ntext:empty::before{content:"Escribí algo…";opacity:0;transition:opacity .15s}
+.sticky:hover .ntext:empty::before,.sticky .ntext:focus:empty::before{opacity:.45}
 .sticky .ndel{position:absolute;right:2px;top:2px;width:26px;height:26px;border:0;background:none;color:#0008;font:20px/1 var(--ui-font);cursor:pointer;opacity:0}
 .sticky:hover .ndel{opacity:1}
 @media (hover:none){.sticky .ndel{opacity:.6}}
@@ -1415,6 +1416,9 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
   .xpanel{padding:18px 16px}.xb .tb{height:42px}.sheetbox{padding:10px;place-items:start center;padding-top:max(10px,6vh)}
   .toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;line-height:1.3;padding-block:8px;border-radius:20px}
 }
+@media (max-width:389px){.btools:not(.folded) .tbody{column-gap:4px}.btools .addcarton{flex-basis:28px}}
+/* dos renglones parejos: arriba hilos, zoom y herramientas; abajo lo que se clava */
+@media (min-width:460px) and (max-width:640px){.btools:not(.folded) .spools{flex-basis:44%}}
 /* celular acostado: casi toda la altura para el corcho y la ficha */
 @media (max-height:480px){
   .mini{display:none}.status{padding-top:2px;padding-bottom:max(2px,env(safe-area-inset-bottom))}
@@ -2312,7 +2316,7 @@ function editNote(id){
   const sel = getSelection(); sel.selectAllChildren(el); sel.collapseToEnd();
   el.oninput = () => { const lim = S.notes.get(id)?.img ? 60 : 160; if (el.textContent.length > lim){ el.textContent = el.textContent.slice(0,lim); sel.selectAllChildren(el); sel.collapseToEnd(); } const n = S.notes.get(id); if (n) put('n', {...n, text:el.textContent, updated:Date.now()}); };
   el.onkeydown = e => { if (e.key==='Escape' || (e.key==='Enter' && (e.ctrlKey||e.metaKey))){ e.preventDefault(); el.blur(); } };
-  el.onblur = () => { el.contentEditable = 'false'; const n = S.notes.get(id); if (n && !n.img && urlsIn(n.text).length) el.innerHTML = lnText(n.text); if (n && !n.img && !n.text.trim()){ drop('n', id); render(); } else if (pendingRender) render(); };
+  el.onblur = () => { el.contentEditable = 'false'; const n = S.notes.get(id); if (n && !n.img && urlsIn(n.text).length) el.innerHTML = lnText(n.text); if (n && !n.text?.trim()) el.textContent = ''; if (pendingRender) render(); }; // vacía también se queda: se saca despegándola
 }
 async function shrinkImage(file){
   const bmp = await createImageBitmap(file);
@@ -2773,7 +2777,7 @@ function repaintInk(){ const g = drawHost()?.querySelector('.gink g'); if (g) g.
 /* con algo elegido, el color, el grosor y el punteado se le aplican */
 function selInk(patch){ const i = DRAW?.sel; if (i == null) return; const st = drawObj()?.ink?.[i]; if (!st || (st.k==='t' && !patch.c)) return; setInk(i, patch); repaintInk(); paintSel(); }
 $('desk').addEventListener('dblclick', e=>{ if (!DRAW) return; const t = e.target.closest('.inkt'); if (t && drawHost()?.contains(t)){ e.preventDefault(); DRAW.sel = +t.dataset.i; editTxt(DRAW.sel); } });
-document.addEventListener('keydown', e=>{ if (!DRAW || DRAW.sel == null || e.target.closest?.('input, textarea')) return;
+document.addEventListener('keydown', e=>{ if (!DRAW || DRAW.sel == null || e.target.closest?.('input, textarea') || e.target.isContentEditable) return;
   if (e.key==='Delete' || e.key==='Backspace'){ e.preventDefault(); delTxt(DRAW.sel); }
   if (e.key==='Enter'){ e.preventDefault(); editTxt(DRAW.sel); } });
 function placeText(e){
@@ -3007,7 +3011,7 @@ $('desk').addEventListener('pointerdown', e=>{
     if (e.target.closest('.mplay')){ e.preventDefault(); toggleAudio(st); return; }
     if (e.target.closest('.mpin')){ e.preventDefault(); BD = {it:e.target.closest('.mpin'), pin:true, sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; return; }
     if (e.target.closest('.ppin')){ e.preventDefault(); BD = {it:st, pin:true, sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; return; }
-    if (st.querySelector('.ntext')?.isContentEditable && e.target.closest('.ntext')) return;
+    if (st.querySelector('.ntext')?.isContentEditable && e.target.closest('.ntext') && S.notes.get(st.dataset.n)?.text) return; // con texto se selecciona; vacía, se arrastra
     e.preventDefault();
     BD = {note:st, n:S.notes.get(st.dataset.n), sx:e.clientX, sy:e.clientY, moved:false, id:e.pointerId}; BD.lk = !!BD.n?.lock || viewLocked(); BD.cap = !!e.target.closest('.ntext'); BD.ln = e.target.closest('.ul'); if (e.target.closest('.pres') && !BD.lk){ BD.psize = true; BD.w0 = st.offsetWidth; }
     st.setPointerCapture?.(e.pointerId); return;
@@ -3685,7 +3689,7 @@ function setFocusMode(on){
 $('tFull').onclick = () => setFocusMode(!document.body.classList.contains('focusmode'));
 document.addEventListener('fullscreenchange', ()=>{ if (!document.fullscreenElement && document.body.classList.contains('focusmode')) setFocusMode(false); });
 document.addEventListener('keydown', e=>{
-  if (e.target.closest?.('input, textarea, [contenteditable="true"]') || e.ctrlKey || e.metaKey || e.altKey || !$('ed').hidden) return;
+  if (e.target.closest?.('input, textarea, select') || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey || !$('ed').hidden) return;
   if (e.key==='Escape' && document.body.classList.contains('focusmode')){ setFocusMode(false); }
   else if ((e.key==='f' || e.key==='F') && ($('board') || $('lmap'))){ e.preventDefault(); setFocusMode(!document.body.classList.contains('focusmode')); }
 });
@@ -4112,7 +4116,7 @@ paintBk();
 
 /* ---------- Teclado ---------- */
 document.addEventListener('keydown', e=>{
-  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || !!document.activeElement?.isContentEditable || !!e.target.isContentEditable; // también las notas y el texto a mano
   if (!$('ed').hidden){
     if (e.key==='Escape'){ e.preventDefault(); ($('fontPop').hidden && $('colPop').hidden) ? close() : closePop(); }
     else if ((e.ctrlKey||e.metaKey) && e.key==='Enter'){ e.preventDefault(); close(); }
@@ -4121,9 +4125,9 @@ document.addEventListener('keydown', e=>{
     else if (e.altKey && e.key==='ArrowRight'){ e.preventDefault(); go(1); }
     return;
   }
-  if (e.key==='Escape'){ if (!$('prefs').hidden) $('prefs').hidden=true; else if ($('q').value){ $('q').value=''; render(); } else if (location.hash){ const v = view(), u = v && !isArch(S.stacks.get(v)) ? upOf(v) : INBOX; location.hash = u===INBOX ? '' : u; } return; } // sube un nivel
-  if (!typing && !document.activeElement?.isContentEditable && (e.ctrlKey||e.metaKey) && (e.key==='z' || e.key==='Z')){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
-  if (!typing && !document.activeElement?.isContentEditable && (e.ctrlKey||e.metaKey) && (e.key==='y' || e.key==='Y')){ e.preventDefault(); redo(); return; }
+  if (e.key==='Escape'){ if (e.target.isContentEditable || e.defaultPrevented) return; if (!$('prefs').hidden) $('prefs').hidden=true; else if ($('q').value){ $('q').value=''; render(); } else if (location.hash){ const v = view(), u = v && !isArch(S.stacks.get(v)) ? upOf(v) : INBOX; location.hash = u===INBOX ? '' : u; } return; } // sube un nivel
+  if (!typing && (e.ctrlKey||e.metaKey) && (e.key==='z' || e.key==='Z')){ e.preventDefault(); e.shiftKey ? redo() : undo(); return; }
+  if (!typing && (e.ctrlKey||e.metaKey) && (e.key==='y' || e.key==='Y')){ e.preventDefault(); redo(); return; }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.key==='n' || e.key==='N'){ e.preventDefault(); create(); }
   if (e.key==='/'){ e.preventDefault(); $('q').focus(); }

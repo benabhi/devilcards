@@ -28,10 +28,10 @@ function ghDlg(again){
     job.busy = ok.disabled = false; ok.textContent = 'Conectar'; };
 }
 function ghOff(){
-  const {body} = bkDialog('Desconectar GitHub'), n = ghLeft();
+  const {body, close} = bkDialog('Desconectar GitHub'), n = ghLeft();
   body.innerHTML = `<p class="bkp">Lo que ya está en GitHub no se toca. ${n ? `<b>Hay ${n === 1 ? '1 cambio' : n + ' cambios'} sin subir</b>: si borrás la copia de acá, se pierde${n === 1 ? '' : 'n'}.` : 'No queda nada por subir.'}</p><p class="bkp">En una compu prestada conviene borrar también la copia de este navegador.</p>
     <div class="xb"><button class="tb" data-x>Cancelar</button><span class="xst"></span><button class="tb" data-w>Desconectar y borrar la copia</button><button class="tb main" data-k>Desconectar</button></div>`;
-  body.querySelector('[data-k]').onclick = async () => { await DCO.disconnect(false); $('bkdlg')?.remove(); toast('GitHub desconectado. Tus fichas siguen en este navegador.'); };
+  body.querySelector('[data-k]').onclick = async () => { await DCO.disconnect(false); close(); toast('GitHub desconectado. Tus fichas siguen en este navegador.'); };
   body.querySelector('[data-w]').onclick = () => DCO.disconnect(true);
 }
 document.addEventListener('keydown', async e => { if (!(e.ctrlKey || e.metaKey) || e.altKey || e.key.toLowerCase() !== 's') return; e.preventDefault(); if (!DCO.cfg){ ghDlg(); return; } await flush(); if (!ghLeft()){ toast('Ya está todo en GitHub'); return; } DCO.sync(); }, true);
