@@ -636,6 +636,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .sticky.f-copia .pimg::before{content:"";position:absolute;inset:0;z-index:1;box-shadow:inset 0 0 0 1px #0002;pointer-events:none}
 .sticky .ppin{position:absolute;z-index:3;top:-6px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;
   background:radial-gradient(circle at 35% 30%,#ff8a7a,#c8261b 45%,#6e0f08);box-shadow:0 4px 5px #0007}
+:is(.ppin,.lpin).pc.pc{background:radial-gradient(circle at 35% 30%,color-mix(in srgb,var(--pc) 45%,#fff),var(--pc) 45%,color-mix(in srgb,var(--pc) 50%,#000))}
 .sticky.photo .tape{width:62px;height:20px;top:auto;left:auto;margin:0}
 .sticky.photo .tape.tl{top:-8px;left:-18px;transform:rotate(-38deg)}
 .sticky.photo .tape.br{bottom:-8px;right:-18px;transform:rotate(-38deg)}
@@ -859,7 +860,7 @@ body.focusmode .mpanel{top:62px}
 body.bg-quemado{background-image:radial-gradient(130% 90% at 50% 110%,#6e1a0c55 0%,transparent 60%),radial-gradient(140% 100% at 50% 45%,#0000 45%,#00000080 100%),url(img/corcho.webp)!important;
  background-size:auto,auto,400px 400px!important;background-repeat:no-repeat,no-repeat,repeat!important;background-attachment:fixed!important}
 .carton:not(.m-negro):not(.m-blanco){background-image:radial-gradient(120% 90% at 30% 20%,#ffffff1c,#0000 60%),linear-gradient(#0000,#0000000f),url(img/kraft.webp);background-size:auto,auto,320px 320px}
-.bg-quemado :is(.bar,.status),.bg-quemado .btools,.ctx,.descpop{
+.bg-quemado :is(.bar,.status),.bg-quemado .btools,.tams,.ctx,.descpop{
  background:linear-gradient(#ffffff0d,#0000 40%,#00000026),linear-gradient(#00000080,#00000099),url(img/madera.webp) 0 0/420px 420px!important}
 
 /* iconos del cartón sin aros ni bordes */
@@ -1442,7 +1443,7 @@ body.mkarm #desk .card[data-id],body.mkarm #desk .card[data-id] :is(.wl,.ul){cur
 @media (hover:hover){body:not(.mkarm) #desk .card[data-id] :is(.mks>i,.flg):hover,#edMks :is(.mks>i,.flg):hover{scale:1.09}}
 :is(.mks>i,.flg).fuera{visibility:hidden}.mkg{position:fixed!important;z-index:190;margin:0!important;pointer-events:none;translate:none}.mkg.saca{opacity:.72!important}i.mkg.saca:not(:empty){background-color:#f3ead6!important}
 .mktip{position:fixed;z-index:191;pointer-events:none;translate:16px 18px;padding:5px 9px 3px;border-radius:3px;background:#2b1d14;color:#f1e6d6;font:12.5px/1.3 var(--type);box-shadow:0 2px 6px #0009;white-space:nowrap}
-.csw{display:flex;gap:7px;padding:7px 8px 8px 36px}.ctx .csw button{width:24px;height:24px;padding:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #fff5}.ctx .csw button.est{border-radius:4px;background:var(--e) center/100% no-repeat;box-shadow:none}.ctx .csw button[aria-checked=true]{box-shadow:0 0 0 2px #f3ecdc}.ctx .csw button:focus-visible{outline:2px solid #e8c27a;outline-offset:2px}
+.csw{display:flex;gap:7px;padding:7px 8px 8px 36px}.csw.con{align-items:center;gap:6px}.csw.con>span{margin-right:auto;padding-right:8px;font:inherit;color:#f0e6d8}.ctx .csw button{width:24px;height:24px;padding:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #fff5}.ctx .csw button.est{border-radius:4px;background:var(--e) center/100% no-repeat;box-shadow:none}.ctx .csw button[aria-checked=true]{box-shadow:0 0 0 2px #f3ecdc}.ctx .csw button:focus-visible{outline:2px solid #e8c27a;outline-offset:2px}
 #marks{position:fixed;right:26px;top:112px;z-index:70;width:300px;max-height:calc(100dvh - 172px);display:flex;flex-direction:column;box-sizing:border-box;padding:12px 0 10px;border-radius:9px;color:#eadfce;font:13px var(--type);background:linear-gradient(#0002,#0006),url(img/madera.webp) center/420px;box-shadow:0 16px 36px #000d,0 1.5px 0 #ffffff26 inset,0 -2px 0 #0006 inset,0 0 0 1px #000b;animation:bringin .16s ease-out}
 body:has(.sdrawer) #marks{right:274px}
 .mkh{flex:none;position:relative;min-height:23px;margin:0 12px 11px}
@@ -1578,6 +1579,71 @@ body:has(.sdrawer) #marks{right:274px}
 .kb :is(.status,.btools,.mini){visibility:hidden}
 .kb .sheetbox{bottom:var(--kbh);height:auto}
 @media (max-height:480px){.kb .ed .card{width:calc(100vw - 80px);height:calc(var(--vvh) - 12px)}.kb .ed .tools{max-height:calc(var(--vvh) - 12px)}.kb .ed .tools :is(#prev,#next,#ruleBtn,#del){display:none}}
+/* ===== tamaños de la vista de tarjetas: tam0 íconos, tam1 chicas, tam2 medianas (lo de siempre), tam3 grandes ===== */
+.grid.tam0{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px 12px;padding-top:0}
+.grid:is(.tam0,.tam1,.tam2,.tam3){overflow-anchor:none}
+.grid.tam1{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px 11px}
+.grid.tam3{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:20px 18px}
+/* íconos: la ficha es una hojita con su título abajo. Lo que no se ve no se dibuja */
+.ico.ico.ico{--ih:60px;display:block;box-sizing:border-box;height:calc(var(--ih) + 46px);margin:0;padding:8px 2px 0;border:0;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;container-type:normal;content-visibility:auto;color:#eadfce;cursor:pointer;text-align:center;text-decoration:none}
+.ico.card::after{display:none}.ico.tdrag{box-shadow:none!important}
+.ip{--l:#c8261b9e;position:relative;display:block;width:min(100%,100px);height:var(--ih);margin:0 auto;border-radius:2px;background:var(--paper);box-shadow:0 1px 1px #0003,0 4px 7px -3px #0009;transition:box-shadow .15s ease;pointer-events:none}
+.ico.r-rayada .ip{background:linear-gradient(var(--l),var(--l)) 0 25%/100% 1.5px no-repeat,repeating-linear-gradient(#0000 0 8px,#4a7ac04d 8px 9px) 0 17px no-repeat,var(--paper)}
+.ico.r-cuadri .ip{background:repeating-linear-gradient(#0000 0 8px,#4a7ac03d 8px 9px),repeating-linear-gradient(90deg,#0000 0 8px,#4a7ac03d 8px 9px),var(--paper)}
+.ico.diab .ip{--l:#7a0e07;box-shadow:inset 0 0 0 1px #2a0d0640,inset 0 0 6px 2px #7a3a1273,0 4px 8px -3px #000c}
+.ico.diab .ip::after{content:"";position:absolute;right:0;top:0;width:24px;height:24px;border-radius:0 2px 0 0;background:radial-gradient(circle at 100% 0,#1a0a05 0 9px,#5a2a0ecc 12px,#a0602a40 17px,#0000 22px)}
+.ico b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;height:32px;margin-top:6px;overflow:hidden;overflow-wrap:anywhere;font:400 13px/16px var(--type);text-shadow:0 1px 2px #000c;pointer-events:none}
+.ico.ico:is(:hover,:focus-visible) .ip{box-shadow:0 2px 2px #0003,0 9px 13px -6px #000c}
+.ico .cpin{width:13px;height:13px;margin-left:-6px;top:-6px}.ico .stamp{display:none}
+.ico .dotm{width:16px;height:16px;top:3px;right:calc(3px + var(--i)*13px)}
+.ico .flg{top:max(21px,var(--ft,calc(27% + var(--i)*17.300%)));right:-4px;width:13px;height:9px;padding:0;font-size:0}
+#desk .ico.ico[data-id] :is(.mks>i,.flg){pointer-events:none}
+/* pilas y sobres en chico */
+.pile.ico .ip{background:linear-gradient(#c8261b9e,#c8261b9e) 0 25%/100% 1.5px no-repeat,var(--paper);transform:rotate(-1deg)}
+.pile.ico .ip::before,.pile.ico .ip::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:2px;background:var(--p1);transform:translate(4px,4px) rotate(4deg);box-shadow:0 1px 2px #0007}.pile.ico .ip::after{background:var(--p2);transform:translate(-3px,3px) rotate(-3.5deg)}.pile.ico .ip{isolation:isolate}
+/* el papel propio va en una capa de arriba, así las de abajo asoman */
+.pile.ico .ip{background:none;box-shadow:none}.ip>u{position:absolute;inset:0;display:grid;place-items:center;padding-top:22%;box-sizing:border-box;border-radius:2px;text-decoration:none;font:15px/1 var(--type);color:#4a4038;background:linear-gradient(#c8261b9e,#c8261b9e) 0 25%/100% 1.5px no-repeat,var(--paper);box-shadow:0 1px 1px #0003,0 3px 5px -2px #0008}
+.pile.ico.vac .ip::before,.pile.ico.vac .ip::after{display:none}
+.pile.ico.sb .ip{transform:none;border-radius:2px;background:linear-gradient(#d9b980,#c5a068);box-shadow:0 1px 1px #0003,0 4px 7px -3px #000a}.pile.ico.sb .ip::before,.pile.ico.sb .ip::after{display:none}
+.sb .ip svg{position:absolute;inset:0;width:100%;height:100%}.sb .ip>u{inset:auto 6px 5px auto;display:block;padding:0;background:none;box-shadow:none;font-size:13px;color:#4a3418}.sb .lacre{width:12px;height:12px;margin:-6px;top:60%}
+.grid .pile.ico:hover .ip{translate:0 -2px}
+.pile.ico.drop .ip{outline:3px dashed var(--red);outline-offset:4px}
+/* chicas: título y dos renglones, sin pie. El alto es fijo, así entran renglones enteros */
+.tam1 > .card,.tam1 > .pile .card,.tam1 .env{aspect-ratio:auto;height:71px}
+.tam1 > .card:not(.hasf,.pinned){content-visibility:auto}
+.tam1 .card .face{font-size:13px;padding-bottom:0}.tam1 > .card .foot,.tam1 .stamp,.tam1 .pdesc{display:none}
+.tam1.grid .card .txt{-webkit-mask-image:none;mask-image:none;flex:none;height:calc(var(--lh)*2)}
+.tam1 .dotm{width:16px;height:16px;top:5px;right:calc(6px + var(--i)*15px)}.tam1 .card.hasp .ttl{padding-right:calc(8px + var(--pd)*15px)}
+.tam1 .flg{top:max(24px,var(--ft,calc(27% + var(--i)*17.300%)));width:28px;height:12px;right:-6px;font:700 9px/13px var(--type);padding-right:5px}
+.tam1 > .pile{margin:0 4px 6px 2px}.tam1.grid > .pile .txt{visibility:hidden;height:0;flex:1}.tam1 .pile .foot{bottom:7px}
+.tam1 .env .efr{height:76%}.tam1 .enm{left:11px;bottom:3px;font-size:18px;max-width:58%}.tam1 .ect{right:9px;bottom:6px;font-size:11px}.tam1 .lacre{width:14px;height:14px;margin:-7px;top:46%}
+.tam1 .card::after{mix-blend-mode:normal;opacity:.3}
+/* medianas y grandes: lo que está lejos de la pantalla tampoco se dibuja (las que asoman por el borde, siempre) */
+.cv .grid:is(.tam2,.tam3) > .card:not(.hasf,.pinned){content-visibility:auto}
+/* grandes */
+.tam3 .pile .card .face,.tam3 .newpile{font-size:17px}.tam3 .enm{font-size:32px;left:22px;bottom:14px}.tam3 .ect{font-size:14px;right:20px;bottom:18px}.tam3 .lacre{width:28px;height:28px;margin:-14px}
+/* crear y traer, en los dos tamaños chicos */
+.tam0 > .slot{display:contents}.ico.nva{width:100%;font:inherit;color:#f0a894}.ico.nva .ip{display:grid;place-items:center;box-sizing:border-box;background:#0000001a;border:1.5px dashed #ff6a4588;box-shadow:none;font:24px/1 var(--type)}.ico.nva:hover .ip{background:#00000040;box-shadow:none}
+.ico.nva svg{width:26px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tam1 > .slot{grid-column:span 2;display:flex;gap:11px;height:71px}.tam1 > .slot .newpile{flex:1 1 0;width:auto;height:auto;aspect-ratio:auto;padding:0;font-size:15px;border-width:1.5px}
+.tam1 .slot .side{flex:1 1 0;display:flex;flex-direction:column;gap:7px}.tam1 .slot .pilelink{position:static;flex:1;min-height:0;justify-content:flex-start;padding:0 12px;border-radius:4px;gap:9px}.tam1 .slot .pw{display:inline}.tam1 .slot .ps{display:none}.tam1 .slot .pilelink svg{display:block}
+.grid:is(.tam0,.tam1) > .newpile{grid-column:span 2;aspect-ratio:auto;height:71px}
+/* bandejita para elegir el tamaño */
+.tams{position:fixed;left:max(12px,2.5vw);bottom:calc(52px + env(safe-area-inset-bottom));z-index:8;display:flex;gap:4px;padding:5px;border-radius:6px;box-shadow:inset 0 1px 0 #ffffff14,0 1px 0 #0009,0 3px 0 #3b2a1f,0 4px 0 #000a,0 14px 24px -8px #000d;background:#2a1d15}
+.tams[hidden]{display:none}.tams button{position:relative;display:grid;place-items:center;width:42px;height:36px;padding:0;border:0;border-radius:5px;color:#d9c9b0;cursor:pointer;background:linear-gradient(#ffffff14,#0000001f);box-shadow:0 1px 0 #ffffff1a inset,0 1px 2px #0008}
+.tams button:hover{color:#fff;background:linear-gradient(#ffffff24,#0000000d)}.tams button[aria-pressed=true]{color:#fff;background:#00000080;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff12}.tams button:focus-visible{outline:2px solid #e8c27a;outline-offset:2px}
+.tams svg{width:25px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5}
+.tams button::after{content:attr(data-n);position:absolute;left:0;bottom:calc(100% + 12px);translate:0 4px;padding:4px 9px 3px;font:12.5px/1.25 var(--ui-font);color:#33261c;white-space:nowrap;background:#efe3c8;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 6px #000a;opacity:0;pointer-events:none;transition:opacity .12s,translate .12s}
+@media (hover:hover){.tams button:is(:hover,:focus-visible)::after{opacity:1;translate:0 0;transition-delay:.12s}}
+.tams.dice button[aria-pressed=true]::after{opacity:1;translate:0 0}
+body.contams main{padding-bottom:128px}body.focusmode .tams{display:none}body:has(#ed:not([hidden])) .tams{visibility:hidden}
+@media (max-width:640px){
+  .tams{left:12px}.tams button{width:48px;height:44px}.tams:not(.abre) button:not([aria-pressed=true]){display:none}
+  .grid.tam0{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 6px}.ico.ico.ico{--ih:51px}.ico b{font-size:12.5px}
+  .grid.tam1{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tam1 > .card,.tam1 > .pile .card,.tam1 .env{height:52px}.tam1.grid .card .txt{height:var(--lh)}.tam1 > .slot{height:84px}.tam1 .pile .foot{bottom:2px}.tam1 .lacre{width:11px;height:11px;margin:-5.5px;top:38%}.tam1 .env .efr{height:64%}.tam1 .enm{bottom:1px;font-size:17px}.tam1 .ect{bottom:4px}
+  .grid.tam3{grid-template-columns:minmax(0,1fr);gap:15px}
+}
+@media (prefers-reduced-motion:reduce){.ip,.tams button::after{transition:none}}
 /* ===== índice: la vista de lista ===== */
 #lx{isolation:isolate;position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,41vw,560px);gap:clamp(38px,4vw,60px);height:var(--lxh,70vh);margin:-6px 0 0}
 #lx.solo{grid-template-columns:minmax(0,1fr);padding-right:22px}#lx.solo .lxr{display:none}
@@ -1755,6 +1821,7 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
 
 <div class="pens" id="pens" hidden><span class="plist" id="penList"></span><button class="ptool" id="penUndo" title="Deshacer el último trazo" aria-label="Deshacer el último trazo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button class="ptb" id="penClear" title="Borrar todo el dibujo">Borrar</button><span class="tacts"><span class="psep"></span><button class="ptb" id="txEdit" title="Cambiar el texto (Enter)">Editar</button><button class="ptb" id="txDel" title="Quitar lo elegido (Supr)">Quitar</button></span><button class="ptb main" id="penDone">Listo</button></div>
 <div class="pens selbar" id="selbar" role="toolbar" aria-label="Selección" hidden><span class="plbl" id="selN"></span><span class="psep"></span><button class="ptb" id="selOrd">Ordenar</button><button class="ptb" id="selLock">Trabar</button><button class="ptb" id="selPile">Apilar</button><button class="ptb" id="selClip">Clip</button><button class="ptb" id="selMk">Marcas</button><button class="ptb" id="selExp">Exportar</button><button class="ptb" id="selTrash" title="Tirar (Supr)">Tirar</button><span class="psep"></span><button class="ptb" id="selX" title="Soltar la selección (Esc)" aria-label="Soltar la selección">✕</button></div>
+<div class="tams" id="tams" role="group" aria-label="Tamaño de las fichas" hidden><button data-tam="0" data-n="Íconos" aria-label="Fichas como íconos" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="5" width="4.5" height="4" rx=".5"/><rect x="3" y="13" width="4.5" height="4" rx=".5"/><rect x="10" y="5" width="4.5" height="4" rx=".5"/><rect x="10" y="13" width="4.5" height="4" rx=".5"/><rect x="17" y="5" width="4.5" height="4" rx=".5"/><rect x="17" y="13" width="4.5" height="4" rx=".5"/></svg></button><button data-tam="1" data-n="Chicas" aria-label="Fichas chicas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3" width="9" height="4" rx=".5"/><rect x="2.5" y="9" width="9" height="4" rx=".5"/><rect x="2.5" y="15" width="9" height="4" rx=".5"/><rect x="13.5" y="3" width="9" height="4" rx=".5"/><rect x="13.5" y="9" width="9" height="4" rx=".5"/><rect x="13.5" y="15" width="9" height="4" rx=".5"/></svg></button><button data-tam="2" data-n="Medianas" aria-label="Fichas medianas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="2.5" y="12" width="9" height="6.5" rx=".5"/><rect x="13.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="13.5" y="12" width="9" height="6.5" rx=".5"/></svg></button><button data-tam="3" data-n="Grandes" aria-label="Fichas grandes" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="4" width="19" height="14" rx=".8"/><path d="M3 8h19M6 11.500h12M6 14.500h8"/></svg></button></div>
 <div class="mini" id="mini" hidden aria-label="Minimapa del corcho"></div>
 <div class="btools" id="btools" hidden>
   <button class="tfold" id="tFold" title="Guardar la bandeja" aria-label="Guardar la bandeja" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2233,7 +2300,22 @@ function askFileName(){ return new Promise(res=>{
   d.onkeydown = e => { if (e.key==='Escape'){ e.stopPropagation(); done(null); } };
 }); }
 async function chooseFile(val){ if (val!=='__new') return val; const n = await askFileName(); return n ? newFile(n) : null; }
-function slotHTML(){ return '<div class="slot"><button class="newpile" id="newCardSlot">+ Nueva ficha</button>' + '<button class="pilelink" id="newPile" title="Crear una pila para agrupar fichas"><svg aria-hidden="true" viewBox="0 0 24 21"><g transform="rotate(6 14.5 6.5)"><rect x="6.5" y="1.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4.7H21.5" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(-4 12 10)"><rect x="4" y="5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2H19" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(0 10 14.5)"><rect x="2" y="9.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M3 12.7H17" stroke="#c8261b" stroke-width="1.1"/></g></svg><span class="pw">Nueva pila</span><span class="ps">Pila</span></button><button class="pilelink bl" data-bring title="Traer acá una ficha o una pila de otro lugar (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M12 3v11M8 10.500l4 4 4-4"/></svg>Traer</button></div>'; }
+/* tamaños de la vista de tarjetas (P.tam, de cada equipo). Los íconos llevan lo mínimo: ni texto ni ajuste de letra */
+const tam = () => P.tam >= 0 && P.tam <= 3 ? P.tam|0 : 2;
+function icoCard(c){
+  const t = split(c.text)[0], n = esc(t) || 'Sin título';
+  return `<article class="card ico r-${by(RULES,c.rule).id}${isDevil(c.text) ? ' diab' : ''}${c.pinned ? ' pinned' : ''}" tabindex="0" role="button" draggable="true" data-id="${esc(c.id)}" aria-label="Abrir ficha ${n}" style="--paper:${by(PAPERS,c.paper).hex}"><span class="ip">${c.pinned ? '<i class="cpin" aria-hidden="true"></i>' : ''}${marksHTML(c)}</span><b>${n}</b></article>`;
+}
+function icoPile(st){
+  const cs = cardsIn(st.id), n = cs.length + subPiles(st.id).length, h = i => by(PAPERS, (cs[i] || cs[0])?.paper).hex;
+  return `<a class="pile ico${st.env ? ' sb' : ''}${n ? '' : ' vac'}" href="#${esc(st.id)}" data-pile="${esc(st.id)}" aria-label="${st.env ? 'Sobre' : 'Pila'} ${esc(st.name)}, ${n}" style="--paper:${h(0)};--p1:${h(1)};--p2:${h(2)}"><span class="ip">${st.env ? '<svg viewBox="0 0 230 138" preserveAspectRatio="none" aria-hidden="true"><path d="M0 138L90 65M230 138L140 65" stroke="#8a6a3a66" stroke-width="2"/><path d="M0 1L115 86 230 1z" fill="#dfc28e" stroke="#8a6a3a88" stroke-width="2"/></svg><i class="lacre"></i>' : ''}<u>${n || ''}</u></span><b>${esc(st.name)}</b></a>`;
+}
+function slotHTML(t){
+  const pi = '<svg aria-hidden="true" viewBox="0 0 24 21"><g transform="rotate(6 14.5 6.5)"><rect x="6.5" y="1.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4.7H21.5" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(-4 12 10)"><rect x="4" y="5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2H19" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(0 10 14.5)"><rect x="2" y="9.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M3 12.7H17" stroke="#c8261b" stroke-width="1.1"/></g></svg>', tr = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M12 3v11M8 10.500l4 4 4-4"/></svg>';
+  if (t===0) return `<div class="slot">${[['id="newCardSlot"', '+', 'Nueva ficha'], ['id="newPile" title="Crear una pila para agrupar fichas"', pi, 'Nueva pila'], ['data-bring title="Traer acá una ficha o una pila de otro lugar (R)"', tr, 'Traer']].map(([a, i, n])=>`<button class="ico nva" ${a}><span class="ip">${i}</span><b>${n}</b></button>`).join('')}</div>`;
+  const ls = '<button class="pilelink" id="newPile" title="Crear una pila para agrupar fichas"><svg aria-hidden="true" viewBox="0 0 24 21"><g transform="rotate(6 14.5 6.5)"><rect x="6.5" y="1.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M7.5 4.7H21.5" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(-4 12 10)"><rect x="4" y="5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M5 8.2H19" stroke="#c8261b" stroke-width="1.1"/></g><g transform="rotate(0 10 14.5)"><rect x="2" y="9.5" width="16" height="10" rx="1" fill="#2b1a13" stroke="currentColor" stroke-width="1.4"/><path d="M3 12.7H17" stroke="#c8261b" stroke-width="1.1"/></g></svg><span class="pw">Nueva pila</span><span class="ps">Pila</span></button><button class="pilelink bl" data-bring title="Traer acá una ficha o una pila de otro lugar (R)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M12 3v11M8 10.500l4 4 4-4"/></svg>Traer</button>';
+  return '<div class="slot"><button class="newpile" id="newCardSlot">+ Nueva ficha</button>' + (t===1 ? `<div class="side">${ls}</div>` : ls) + '</div>';
+}
 function emptyHTML(kind){
   const T = {
     clean:['Tablero despejado','Todo está guardado en los ficheros.\nBuscá con la lupa o abrí un fichero.'],
@@ -2260,7 +2342,7 @@ function render(){
   const all = new Set(); for (const c of S.cards.values()) tagsOf(c.text).forEach(t=>all.add(t));
   $('tags').innerHTML = [...all].sort().map(t=>`<option value="${esc(t)}">`).join('');
   $('vGrid').setAttribute('aria-pressed', P.view==='grid'); $('vList').setAttribute('aria-pressed', P.view==='list'); $('vFree').setAttribute('aria-pressed', P.view==='free'); $('vMap').setAttribute('aria-pressed', P.view==='map');
-  const gcls = 'grid', LV = P.view==='list';
+  const T = tam(), gcls = 'grid tam' + T, gcard = T===0 ? icoCard : cardHTML, gpile = T===0 ? icoPile : pileHTML, LV = P.view==='list';
   let cs;
   const fv = fview();
   $('mid').classList.toggle('pv', !q && (!!v || (!!fv && fv!=='ALL')));
@@ -2293,13 +2375,13 @@ function render(){
         <input id="fname" value="${esc(f.name)}" size="${Math.max(3, f.name.length + 1)}" aria-label="Nombre del fichero" maxlength="40"><span class="acts">
         <select id="fmat" class="lnksel" aria-label="Material">${MATS.map(m=>`<option value="${m.id}" ${m.id===(f.mat||'roble')?'selected':''}>${m.name}</option>`).join('')}</select>
         <button class="lnk" id="delFile">Borrar fichero</button></span>`;
-      if (LV && (cs.length || inn.piles.length)) lxRender({f:fv, cards:()=>inFile(fv).cards}); else desk.innerHTML = `<div class="${gcls}">${inn.piles.map(p=>pileHTML(p)).join('')}${(cs.length || inn.piles.length) ? cs.map(cardHTML).join('') + slotHTML() : emptyHTML('file')}</div>`;
+      if (LV && (cs.length || inn.piles.length)) lxRender({f:fv, cards:()=>inFile(fv).cards}); else desk.innerHTML = `<div class="${gcls}">${inn.piles.map(p=>gpile(p)).join('')}${(cs.length || inn.piles.length) ? cs.map(c=>gcard(c)).join('') + slotHTML(T) : emptyHTML('file')}</div>`;
     }
   } else if (q){
     cs = search(q);
     const fs = searchAll(q), nr = cs.length + fs.length;
     $('mid').innerHTML = `<span class="here">${nr} ${nr===1?'resultado':'resultados'}</span><button class="lnk" id="clearQ">Limpiar</button>`;
-    if (LV && nr) lxRender({q, found:fs, cards:()=>search(q)}); else desk.innerHTML = `<div class="${gcls}">${cs.map(cardHTML).join('') || (fs.length ? '' : emptyHTML('search'))}</div>` + foundHTML(fs);
+    if (LV && nr) lxRender({q, found:fs, cards:()=>search(q)}); else desk.innerHTML = `<div class="${gcls}">${cs.map(c=>gcard(c)).join('') || (fs.length ? '' : emptyHTML('search'))}</div>` + foundHTML(fs);
   } else if (v){
     cs = cardsIn(v).filter(c=>!isArch(c));
     const bp = subPiles(v);
@@ -2307,7 +2389,7 @@ function render(){
       <input id="pname" value="${esc(stackName(v))}" size="${Math.max(3, stackName(v).length + 1)}" aria-label="Nombre de la pila" maxlength="40"><span class="acts">
       ${cs.length?'<button class="lnk" id="flip">Hojear</button>':''}${cs.length>1?'<button class="lnk" id="shuf" title="Una ficha al azar (B)">Barajar</button>':''}${fileSel(S.stacks.get(v)?.file, 'pileFile')}<button class="lnk" id="descPile" title="Texto que se ve en la ficha de arriba de la pila">Descripción</button><button class="lnk" id="delPile">Borrar pila</button></span>`;
     const none = !cs.length && !bp.length, sh = P.view==='free' && onSheet(); if (P.view==='map') cs = cardsDeep(v); else if (sh) cs = sheetCards();
-    if (LV && !none) lxRender({v, cards:()=>cardsIn(v).filter(c=>!isArch(c))}); else desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}">${none ? emptyHTML('pile') : bp.map(pileHTML).join('') + cs.map(cardHTML).join('') + slotHTML()}</div>`;
+    if (LV && !none) lxRender({v, cards:()=>cardsIn(v).filter(c=>!isArch(c))}); else desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}">${none ? emptyHTML('pile') : bp.map(p=>gpile(p)).join('') + cs.map(c=>gcard(c)).join('') + slotHTML(T)}</div>`;
   } else {
     cs = cardsIn(INBOX).filter(c=>!isArch(c));
     const bp = subPiles(INBOX);
@@ -2315,7 +2397,7 @@ function render(){
     const none = !cs.length && !bp.length;
     const sh = P.view==='free' && onSheet();
     if (P.view==='map') cs = [...S.cards.values()].sort(byOrd); else if (sh) cs = sheetCards();
-    if (LV && !none) lxRender({cards:()=>cardsIn(INBOX).filter(c=>!isArch(c))}); else desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}${none?' bare':''}">${none ? emptyHTML(S.cards.size ? 'clean' : 'board') : bp.map(pileHTML).join('') + cs.map(cardHTML).join('') + slotHTML()}</div>`;
+    if (LV && !none) lxRender({cards:()=>cardsIn(INBOX).filter(c=>!isArch(c))}); else desk.innerHTML = P.view==='map' ? mapHTML(cs) : sh ? boardHTML([], true) : P.view==='free' ? boardHTML([...bp.map(p=>['s',p]), ...cs.map(c=>['c',c])], none) : `<div class="${gcls}${none?' bare':''}">${none ? emptyHTML(S.cards.size ? 'clean' : 'board') : bp.map(p=>gpile(p)).join('') + cs.map(c=>gcard(c)).join('') + slotHTML(T)}</div>`;
   }
   paintMid();
   if (CF){ cs = cs.filter(c=>(c.paper||'blanca')===CF);
@@ -2333,7 +2415,7 @@ function render(){
   const lx = !!$('lx'), w = lx ? 0 : cs.reduce((a,c)=>a+words(c.text),0), ch = lx ? 0 : cs.reduce((a,c)=>a+len(c.text),0);
   paintFilter();
   if (!$('lx')) $('stat').innerHTML = `${nf(cs.length)} ${cs.length===1?'ficha':'fichas'}<span class="stx"> · ${nf(w)} palabras · ${nf(ch)} caracteres</span>`;
-  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); document.body.classList.toggle('lxview', !!$('lx')); mapReady();
+  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); document.body.classList.toggle('lxview', !!$('lx')); tamPaint(); mapReady();
   if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); });
   $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
@@ -2349,10 +2431,16 @@ function fit(face, hi=2.2, lo=.5){
   face.style.setProperty('--k', a);
 }
 const FITC = new Map();
-function fitAll(){
+/* con miles de fichas, la letra se ajusta cuando la ficha se acerca a la pantalla. Si el navegador no avisa, se ajustan todas de entrada */
+const FITCV = 'ContentVisibilityAutoStateChangeEvent' in window && CSS.supports('content-visibility', 'auto'); if (FITCV) document.documentElement.classList.add('cv');
+let fitQ = null;
+document.addEventListener('contentvisibilityautostatechange', e=>{ if (e.skipped || !e.target.matches?.('.grid:is(.tam2,.tam3) > .card')) return; if (!fitQ){ fitQ = []; queueMicrotask(()=>{ const l = fitQ; fitQ = null; fitAll(l.filter(x=>x.isConnected)); }); } fitQ.push(e.target); }, true);
+const fitNear = el => { if (!FITCV || el.matches('.hasf,.pinned')) return true; const r = el.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight*2; };
+function fitAll(only){
   /* primero se mide todo y después se escribe: una sola pasada de maquetado por ronda en vez de una por ficha */
-  const fs = [...document.querySelectorAll('#desk .grid > .card .face, #desk .bi > .card .face')].map(f=>{ const id = f.closest('[data-id]')?.dataset.id, c = id && S.cards.get(id);
-    return {f, id, t:f.querySelector('.txt'), key: c ? `${c.updated}|${c.font}|${f.clientWidth}|${f.clientHeight}` : null}; });
+  const big = !!document.querySelector('#desk .tam3'); // cada tamaño recuerda su letra
+  const fs = (Array.isArray(only) ? only.map(c=>c.querySelector('.face')) : [...[...document.querySelectorAll('#desk .grid:not(.tam0,.tam1) > .card')].filter(fitNear).map(c=>c.querySelector('.face')), ...document.querySelectorAll('#desk .bi > .card .face')]).filter(Boolean).map(f=>{ const id = f.closest('[data-id]')?.dataset.id, c = id && S.cards.get(id);
+    return {f, id:id && big ? id + '|3' : id, t:f.querySelector('.txt'), key: c ? `${c.updated}|${c.font}|${f.clientWidth}|${f.clientHeight}` : null}; });
   const todo = [], hi = 1.8;
   for (const o of fs){ const hit = o.id && FITC.get(o.id); if (o.key && hit?.key===o.key) o.f.style.setProperty('--k', hit.k); else if (o.t) todo.push(o); }
   if (!todo.length) return;
@@ -2504,9 +2592,9 @@ function boardHTML(items, empty){
     maxX = Math.max(maxX, x + BW); maxY = Math.max(maxY, y + 170); k = k0; o = o0;
     const pl = k==='s' ? o : k==='n' && S.stacks.get(o.ref);
     const inner = pl ? (k==='n' && !o.pl && !onSheet() ? pileHTML(pl, true).replace(/<\/div><\/a>$/, '<i class="sello" aria-hidden="true">Duplicado</i></div></a>') : pileHTML(pl, true)) : k==='n' ? (o.pl ? cardHTML(S.cards.get(o.ref)).replace(' draggable="true"','') : copyHTML(S.cards.get(o.ref))) : cardHTML(o).replace(' draggable="true"','');
-    const pc = pl ? '#2457c5' : k==='n' && !o.pl ? '#8a86c4' : (isDevil(k==='n' ? S.cards.get(o.ref).text : o.text) ? '#111' : '#d0241a');
+    const pc = pinHex(o, pl ? '#2457c5' : k==='n' && !o.pl ? '#8a86c4' : (isDevil(k==='n' ? S.cards.get(o.ref).text : o.text) ? '#111' : '#d0241a'));
     const fd = cl && Math.min(cl.d, 4), ab = pl?.env && envOpen(pl.id), dn = ab ? Math.max(0, Math.round(92 - y)) : 0;
-    return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}${cl ? cl.d ? ' clp atras' : ' clp' : ''}${ab ? ' abre' : ''}" data-k="${k}" data-id="${esc(o.id)}"${cl ? ` data-cl="${esc(cl.id)}"` : ''} style="left:${x}px;top:${y}px;--r:${cl ? (-1 + fd*1.3).toFixed(1) : tilt(o.id)}deg${fd ? `;--fx:${fd*8}px;--fy:${fd*-7}px` : ''}${dn ? `;--dn:${dn}px` : ''}">${inner}${cl && !cl.d ? clipSVG(cl.n) : ''}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo"></span></div>`;
+    return `<div class="bi${hung ? ' hung' : ''}${k==='n' && !o.pl ? ' copia' : ''}${cl ? cl.d ? ' clp atras' : ' clp' : ''}${ab ? ' abre' : ''}" data-k="${k}" data-id="${esc(o.id)}"${cl ? ` data-cl="${esc(cl.id)}"` : ''} style="left:${x}px;top:${y}px;--r:${cl ? (-1 + fd*1.3).toFixed(1) : tilt(o.id)}deg${fd ? `;--fx:${fd*8}px;--fy:${fd*-7}px` : ''}${dn ? `;--dn:${dn}px` : ''}">${inner}${cl && !cl.d ? clipSVG(cl.n) : ''}<span class="pin" style="--pc:${pc}" title="Arrastrá hasta otra chinche para unir con un hilo. Clic derecho: cambiar el color"></span></div>`;
   });
   const scope = bscope();
   const gs = [...S.cartons.values()].filter(g=>(g.scope||INBOX)===scope).sort((a,b)=>((a.zt||0)-(b.zt||0)) || ((b.w*b.h)-(a.w*a.h)));
@@ -2519,13 +2607,33 @@ function boardHTML(items, empty){
   const html = [...items.map(([,o],i)=>[(atClip.get(o)?.lead[1] || o).zt||0, pcs[i]]), ...ns.map(n=>[n.zt||0, noteHTML(n)])].sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('');
   return sheetTabs() + `<div class="bwrap" id="bwrap"><div class="bsizer" id="bsizer"><div class="board" id="board" data-w="${maxX + 700}" data-h="${maxY + 600}" style="--z:${Z()};--iz:${1/Z()}">${gh}<svg class="threads" id="threads"></svg>${html}<div id="lines"></div></div></div>${empty && onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? '<div class="mnone"><h2>Este corcho está vacío</h2><p>Arrastrá fichas desde el cajón, o sumá notas, fotos, cartones y cordeles.</p></div>' : ''}${empty && !onSheet() && !cps.length && !gs.length && !ns.length && !lns.length ? `<div class="binvite"><div class="card r-rayada" style="--ff:'Special Elite'"><span class="ipin"></span><div class="face"><div class="ttl">El corcho está libre</div><div class="txt">Clavá tu primera ficha, pegá una nota o armá un cartón para agrupar.</div></div></div><div class="ebtns"><button class="ebtn main" data-e="new">+ Nueva ficha</button><button class="ebtn" data-e="note">Pegar nota</button><button class="ebtn" data-e="carton">Clavar cartón</button>${allOf(S.cards).length ? '' : '<button class="ebtn" data-e="demo">Ver un ejemplo</button>'}</div></div>` : ''}</div>` + drawerPanel();
 }
+/* color de la chinche: campo `pc` (un color de los hilos) en la ficha, pila, duplicado, nota o cartelito. Sin el campo, el de siempre. En los cartones es `pin` */
+const pinHex = (o, def) => o?.pc ? by(THREADS, o.pc).hex : def;
+const ppin = n => `<i class="ppin${n.pc ? ' pc' : ''}"${n.pc ? ` style="--pc:${pinHex(n)}"` : ''} title="Arrastrá para tender un hilo. Clic derecho: cambiar el color"></i>`;
+const pinDef = (k, o) => k==='s' || (k==='n' && S.stacks.has(o.ref) && o.pl) ? 'azul' : k==='n' && o.ref && !o.pl ? (S.stacks.has(o.ref) ? 'azul' : '') : k==='g' ? 'roja' : isDevil(k==='c' ? o.text : S.cards.get(o.ref)?.text || '') ? 'negra' : 'roja';
+/* las que cambian juntas: lo elegido con el lazo, o las fichas del mismo clip. Lo que va con cinta no tiene chinche */
+function pinKeys(key, el){ const l = SEL.has(key) ? [...SEL] : el?.dataset.cl ? mates(el).map(selKey) : [key]; return l.filter(k=>{ const o = keyObj(k); return o && (k[0]!=='n' || o.ref || holdOf(o)==='pin'); }); }
+const pinDots = (now, def, set) => [...(def ? [] : [{hex:'#8a86c4', label:'Lila, la de los duplicados', on:!now, run:()=>set('')}]), ...THREADS.map(x=>({hex:x.hex, label:'Chinche ' + x.name.toLowerCase(), on:x.id===(now || def), run:()=>set(x.id)}))];
+function pinRow(key, el){
+  const o = keyObj(key), ks = pinKeys(key, el); if (!o || !ks.includes(key)) return []; const g = key[0]==='g';
+  return [{t:ks.length > 1 ? `Chinches (${ks.length})` : 'Chinche', label:'Color de la chinche', sw:pinDots(g ? o.pin : o.pc, pinDef(key[0], o), id=>{
+    lastRec = 0; const t = Date.now(); ks.forEach(k=>{ const {pc, ...x} = keyObj(k), own = k[0]==='g' ? {...x, pin:id || 'roja'} : id && id!==pinDef(k[0], x) ? {...x, pc:id} : x; put(k[0], {...own, updated:t}); }); render(); sfx('pin'); })}];
+}
+/* clic derecho en la propia chinche: solo los colores */
+function pinPalette(e){
+  let t0 = e.target; if (t0.closest('.hit, .tgrip')) t0 = document.elementsFromPoint(e.clientX, e.clientY).find(x=>!x.closest('.hit, .tgrip')) || t0; // la punta del hilo pasa por encima de su chinche
+  const lp = t0.closest('.lpin'), p = !lp && t0.closest('.pin, .ppin, .gpin'); if ((!lp && !p) || !$('board')?.contains(lp || p)) return false;
+  if (lp){ const d = lp.closest('.tlabel').dataset, l = labelsOf(S.threads.get(d.t)).find(x=>x.id===d.l); if (!l) return false;
+    ctxOpen(e, [{t:'Chinche', label:'Color de la chinche', sw:pinDots(l.pc, 'roja', id=>{ lastRec = 0; saveLabels(d.t, labelsOf(S.threads.get(d.t)).map(x=>{ if (x.id!==d.l) return x; const {pc, ...y} = x; return id==='roja' ? y : {...y, pc:id}; })); drawThreads(); sfx('pin'); })}]); return true; }
+  const el = p.closest('.bi, .sticky, .carton'), r = el ? pinRow(selKey(el), el) : []; if (!r.length) return false; ctxOpen(e, r); return true;
+}
 const NCOLS = [{id:'amarilla',hex:'#f7e27a'},{id:'rosa',hex:'#f6b6c8'},{id:'verde',hex:'#bfe3a4'},{id:'celeste',hex:'#a9d6f0'},{id:'naranja',hex:'#f8c08a'}];
 function photoHTML(n){
   const src = n.img?.id ? '/_blob/' + encodeURIComponent(n.img.id) : (n.img?.src || '');
   const ar = n.img?.w && n.img?.h ? n.img.w / n.img.h : 1, V = n.crop, var_ = viewAR(n);
   const pc = v => (v*100).toFixed(3) + '%', at = (B, o) => `left:${pc((B.x-V.x)/V.w)};top:${pc((B.y-V.y)/V.h)};width:${pc(B.w/V.w)};height:${pc(B.h/V.h)}`;
   const fr = n.frame || 'polaroid', wide = Number.isFinite(n.w) ? n.w : fr==='polaroid' ? 200 : Math.round(ar >= 1 ? 230 : 170);
-  const pinH = holdOf(n)==='pin', hold = pinH ? '<i class="ppin"></i>' : '<i class="tape tl"></i><i class="tape br"></i>';
+  const pinH = holdOf(n)==='pin', hold = pinH ? ppin(n) : '<i class="tape tl"></i><i class="tape br"></i>';
   return `<div class="sticky photo f-${fr}${pinH ? ' pinend' : ''}${n.pins?.length ? ' haspins' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;width:${wide}px;--nc:#f4f1ea;--r:${(n.r ?? tilt(n.id)*1.6)}deg;--ar:${var_}">
     ${hold}<button class="ndel" aria-label="Despegar foto" title="Despegar">×</button><div class="pimg">${src ? `<img src="${esc(src)}" alt="" draggable="false" loading="lazy"${V ? ` style="position:absolute;max-width:none;${at({x:0,y:0,w:1,h:1})}"` : ''}>` : ''}<svg class="gink"${V ? ` style="inset:auto;${at(baseView(n))}"` : ''} viewBox="0 0 1000 ${Math.round(1000/(fr==='polaroid' ? 1 : ar))}" preserveAspectRatio="none" aria-hidden="true"><filter id="mk-${esc(n.id)}"><feTurbulence type="fractalNoise" baseFrequency=".5" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter><g filter="url(#mk-${esc(n.id)})">${(n.ink||[]).map((st,i)=>strokeSVG(st, i, 2.4)).join('')}</g></svg></div>${n.pins?.length ? `<div class="mpins">${mpinsHTML(n, true)}</div>` : ''}${fr==='polaroid' ? `<div class="ntext" spellcheck="false" title="Escribir el epígrafe">${esc(n.text||'')}</div>` : ''}${n.cut ? `<button class="srcchip" title="${n.cut.p ? 'Abrir el PDF en esa página' : 'Ver la foto original'}">${n.cut.p ? 'pág. ' + (+n.cut.p||1) : 'original'}</button>` : ''}<span class="frgs">${['n','e','s','w'].map(h=>`<i class="frg" data-g="${h}" title="Arrastrá el borde para tapar o mostrar parte de la foto"></i>`).join('')}</span><i class="pres" title="Agrandar o achicar"></i></div>`;
 }
@@ -2597,7 +2705,7 @@ function noteHTML(n){
   if (n.file) return mediaHTML(n);
   const pinH = holdOf(n)==='pin';
   return `<div class="sticky${pinH ? ' pinend' : ''}" data-n="${esc(n.id)}" style="left:${n.x}px;top:${n.y}px;--nc:${by(NCOLS,n.color).hex};--r:${tilt(n.id)*1.6}deg;--tr:${tilt(n.id+'t')*2.5}deg${noteBox(n)}">
-    ${pinH ? '<i class="ppin"></i>' : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${lnText(n.text)}</div><i class="pres" title="Cambiar el tamaño"></i></div>`;
+    ${pinH ? ppin(n) : '<i class="tape"></i>'}<button class="ndel" aria-label="Despegar nota" title="Despegar">×</button><div class="ntext" spellcheck="false">${lnText(n.text)}</div><i class="pres" title="Cambiar el tamaño"></i></div>`;
 }
 /* una nota se estira desde la esquina: más papel, más lugar para escribir (hasta 666) */
 const isPaper = n => !n.img && !n.file && !n.ref, noteW = n => n.w || 160, noteH = n => n.h || 150;
@@ -2677,7 +2785,7 @@ function mediaHTML(n){
   const f = n.file, nm = esc((f.name||'').replace(/\.[a-z0-9]{2,4}$/i,'') || (f.kind==='pdf' ? 'Documento' : 'Audio'));
   const st = `left:${n.x}px;top:${n.y}px;--r:${(n.r ?? tilt(n.id)*1.6)}deg`;
   const pinH = holdOf(n)==='pin', pe = pinH ? ' pinend' : '';
-  const hold = (pinH ? '<i class="ppin"></i>' : `<i class="tape" style="--tr:${tilt(n.id+'t')*2.5}deg"></i>`) + '<button class="ndel" aria-label="Despegar" title="Despegar">×</button>';
+  const hold = (pinH ? ppin(n) : `<i class="tape" style="--tr:${tilt(n.id+'t')*2.5}deg"></i>`) + '<button class="ndel" aria-label="Despegar" title="Despegar">×</button>';
   if (f.kind==='pdf') return `<div class="sticky media pdf${pe}" data-n="${esc(n.id)}" style="${st}" title="Tocá para leerlo">${hold}
     <div class="msheet"><span class="mstamp">PDF</span><b class="mname">${nm}</b><span class="mlines"></span><span class="msize">${fmtSize(f.size||0)}</span></div></div>`;
   return `<div class="sticky media audio${pe}" data-n="${esc(n.id)}" style="${st}">${hold}
@@ -3322,7 +3430,7 @@ function drawThreads(){
   const end = (p, other, ci) => p?.g ? (Number.isInteger(ci) && p.g[ci] ? p.g[ci] : nearest(p.g, other)) : p;
   let labels = '', out2 = '', knots2 = ''; const out = [], knots = [], loops = [];
   const grp = (t, h) => h ? `<g class="thr" data-t="${esc(t.id)}" style="--tc:${by(THREADS, t.color).hex}">${h}</g>` : '', hd = (id, h) => `<g class="hd" data-e="${esc(id)}">${h}</g>`;
-  const lpins = [];
+  const lpins = [], lpc = {};
   let todo = [...S.threads.values()], progress = true;
   while (todo.length && progress){ progress = false; const later = [];
   for (const t of todo){
@@ -3345,8 +3453,8 @@ function drawThreads(){
         busy.push({x:mx, y:my}); lp_ += `<ellipse cx="${mx}" cy="${my+.5}" rx="3.6" ry="3" fill="${col}" stroke="${dk}" stroke-width="1"/>`
                + `<path d="M${mx+2},${my+2} q4,4 3,9" stroke="${col}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
         const loop = `<path d="M-1.5,6 L-3.6,-18 C-4.8,-27.5 4.8,-27.5 3.6,-18 L1.5,6" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
-        labels += `<div class="tlabel${l.pin ? ' pinned' : ''}" data-t="${esc(t.id)}" data-l="${esc(l.id)}" style="left:${mx}px;top:${my+22}px;--r:${sw}deg"><svg class="tloop" viewBox="-12 -30 24 40" aria-hidden="true">${loop} stroke="${dk}" stroke-width="2.8"/>${loop} stroke="${col}" stroke-width="1.9"/></svg><span>${esc(l.v||'')}</span>${l.pin ? '<i class="lpin" title="Arrastrá para tender un hilo"></i>' : ''}</div>`;
-        if (l.pin){ const id = lblEnd(t.id, l.id); pos[id] = {x:mx, y:my+22+21}; lpins.push(id); }
+        labels += `<div class="tlabel${l.pin ? ' pinned' : ''}" data-t="${esc(t.id)}" data-l="${esc(l.id)}" style="left:${mx}px;top:${my+22}px;--r:${sw}deg"><svg class="tloop" viewBox="-12 -30 24 40" aria-hidden="true">${loop} stroke="${dk}" stroke-width="2.8"/>${loop} stroke="${col}" stroke-width="1.9"/></svg><span>${esc(l.v||'')}</span>${l.pin ? `<i class="lpin${l.pc ? ' pc' : ''}" style="--pc:${pinHex(l, '#c9241a')}" title="Arrastrá para tender un hilo. Clic derecho: cambiar el color"></i>` : ''}</div>`;
+        if (l.pin){ const id = lblEnd(t.id, l.id); pos[id] = {x:mx, y:my+22+21}; lpins.push(id); lpc[id] = pinHex(l, '#c9241a'); }
       });
       const q = F(prev, 1); d += ` Q${q.x},${q.y} ${b.x},${b.y}`; loops.push(grp(t, lp_));
     }
@@ -3373,7 +3481,7 @@ function drawThreads(){
   const gheads = Object.entries(corners).map(([id, ps])=>hd(id, ps.map(p=>head(p, pcs[id], 7.5)).join('')));
   const heads = still ? still.heads : [...gheads, ...[...bd.querySelectorAll('.bi:not(.hung)')].filter(el=>!el.dataset.cl || ends.has(el.dataset.id)).map(el=>{ const p = pos[el.dataset.id], c = el.querySelector('.pin')?.style.getPropertyValue('--pc') || '#d0241a';
     return hd(el.dataset.id, `${softDisc(p.x+2, p.y+4, 9)}<circle cx="${p.x}" cy="${p.y}" r="9.5" fill="${c}"/><circle cx="${p.x}" cy="${p.y}" r="9.5" fill="url(#shine)"/>`); })];
-  const pheads = still ? [] : [...[...bd.querySelectorAll('.sticky.pinend')].filter(el=>{ const on = ends.has(el.dataset.n); el.classList.toggle('tied', on); return on; }).map(el=>hd(el.dataset.n, head(pos[el.dataset.n], '#c9241a', 8))),
+  const pheads = still ? [] : [...[...bd.querySelectorAll('.sticky.pinend')].filter(el=>{ const on = ends.has(el.dataset.n); el.classList.toggle('tied', on); return on; }).map(el=>hd(el.dataset.n, head(pos[el.dataset.n], el.querySelector('.ppin.pc')?.style.getPropertyValue('--pc') || '#c9241a', 8))),
     ...[...bd.querySelectorAll('.mpin')].filter(el=>{ const on = ends.has(endId(el)); el.classList.toggle('tied', on); return on && !el.classList.contains('off'); }).map(el=>hd(endId(el), head(pos[endId(el)], el.style.getPropertyValue('--pc'), 7)))];
   if (!svg.querySelector('#tmp')) svg.innerHTML = '<defs><filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.2"/></filter>' + SOFT_DEFS
     + '<radialGradient id="shine" cx="36%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".12" stop-color="#fff" stop-opacity=".45"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></radialGradient></defs>'
@@ -3383,7 +3491,7 @@ function drawThreads(){
   const tm = svg.querySelector('#tmp'); tm.removeAttribute('d'); tm.removeAttribute('stroke');
   let tl = $('tlabels'); if (!tl){ tl = document.createElement('div'); tl.id = 'tlabels'; bd.appendChild(tl); }
   const tied = new Set(lpins.filter(id=>ends.has(id)));
-  const lheads = [...tied].map(id=>hd(id, head(pos[id], '#c9241a', 7.5))).join('');
+  const lheads = [...tied].map(id=>hd(id, head(pos[id], lpc[id] || '#c9241a', 7.5))).join('');
   const th = labels + (out2 || lheads ? `<svg class="tl2" width="${SW}" height="${SH}" aria-hidden="true">${out2}${knots2}${lheads}</svg>` : '');
   if (tl._h !== th || !tl.firstChild){ tl.innerHTML = th; tl._h = th; }
   tl.querySelectorAll('.tlabel.pinned').forEach(el=>el.classList.toggle('tied', tied.has(lblEnd(el.dataset.t, el.dataset.l))));
@@ -4240,7 +4348,7 @@ document.addEventListener('contextmenu', e=>{ const t = e.target.closest?.('.bta
 function ctxOpen(e, rows){
   ctxClose(); if (!rows.length) return;
   const m = document.createElement('div'); m.id = 'ctx'; m.className = 'ctx'; m.setAttribute('role','menu');
-  m.innerHTML = rows.map((r,i)=> r==='-' ? '<hr>' : r.sw ? `<div class="csw" role="group" aria-label="${r.label}">${r.sw.map((w,j)=>`<button role="menuitemradio" data-i="${i}" data-j="${j}" class="${w.star ? 'est' : ''}" aria-label="${w.label}" title="${w.label}" aria-checked="${!!w.on}" style="${w.star ? `--e:var(--e-${w.star})` : `--c:${w.hex}`}"></button>`).join('')}</div>` : `<button role="menuitem" data-i="${i}" class="${r.danger ? 'danger' : ''}"${r.pad ? ` style="padding-left:${10 + Math.min(r.pad, 6)*18}px"` : ''}><span class="ci">${r.icon||''}</span>${esc(r.label)}${r.key ? `<kbd>${r.key}</kbd>` : ''}</button>`).join('');
+  m.innerHTML = rows.map((r,i)=> r==='-' ? '<hr>' : r.sw ? `<div class="csw${r.t ? ' con' : ''}" role="group" aria-label="${r.label}">${r.t ? `<span>${r.t}</span>` : ''}${r.sw.map((w,j)=>`<button role="menuitemradio" data-i="${i}" data-j="${j}" class="${w.star ? 'est' : ''}" aria-label="${w.label}" title="${w.label}" aria-checked="${!!w.on}" style="${w.star ? `--e:var(--e-${w.star})` : `--c:${w.hex}`}"></button>`).join('')}</div>` : `<button role="menuitem" data-i="${i}" class="${r.danger ? 'danger' : ''}"${r.pad ? ` style="padding-left:${10 + Math.min(r.pad, 6)*18}px"` : ''}><span class="ci">${r.icon||''}</span>${esc(r.label)}${r.key ? `<kbd>${r.key}</kbd>` : ''}</button>`).join('');
   document.body.appendChild(m);
   const w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.min(e.clientX, innerWidth - w - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - h - 8) + 'px';
@@ -4269,8 +4377,10 @@ document.addEventListener('contextmenu', e=>{
   if (t.closest('input, textarea, select, [contenteditable="true"], .tnote')) return; // menú nativo para escribir, pegar, ortografía
   e.preventDefault(); ctxClose();
   const mq = mkAt(t); if (mq) return mkMenu(e, mq);
+  if (pinPalette(e)) return;
   const clEl = t.closest('.bi[data-cl]'), clKs = clEl ? mates(clEl).map(selKey) : null;
   const lockRow = (k, id, o) => { const on = clKs ? clKs.some(x=>keyObj(x)?.lock) : !!o?.lock; return {icon: on ? IC.unlock : IC.lock, label: on ? 'Destrabar' : 'Trabar en su lugar', run:()=>{ lastRec = 0; clKs?.forEach(x=>put(x[0], {...keyObj(x), lock:!on, updated:Date.now()})); setObj(k, id, {lock:!on}); }}; };
+  const pinOf = (k, id, o, it) => it.matches('.hung') ? [] : pinRow(k + ':' + id, it); // colgada de un cordel va con broche
   const mkRow = id => ({icon:IC.mark, label:'Marcas…', run:()=>marksOpen([id])}), envRows = id => { const p = S.stacks.get(id), pk = t.closest?.('.pk')?.dataset.pk; return [...(pk ? [{icon:IC.open, label:'Sacar esta ficha', run:()=>pkOut(pk, id)}] : []), ...(p.env && $('board')?.contains(t) ? [{icon:IC.env, label:envOpen(id) ? 'Cerrar el sobre' : 'Abrir el sobre', run:()=>envToggle(id)}] : []), {icon:p.env ? IC.box : IC.env, label:p.env ? 'Volver a pila' : 'Guardar en un sobre', run:()=>setObj('s', id, {env:p.env ? undefined : true})}]; };
   const renRow = (id, el) => ({icon:IC.pen, label:'Renombrar…', run:()=>askBoardName('Nombre de la pila', S.stacks.get(id).name, el, v=>setObj('s', id, {name:v}), v=>nameTaken('s', v, id) ? 'Ya hay una pila con ese nombre' : '')});
   const zClip = z => { lastRec = 0; clKs.forEach((x,i)=>put(x[0], {...keyObj(x), zt:z+i, updated:Date.now()})); render(); };
@@ -4289,13 +4399,13 @@ document.addEventListener('contextmenu', e=>{
   if (bd && bd.contains(t)){
     const it = t.closest('.bi'), st = !it && t.closest('.sticky'), cg = !it && !st && t.closest('.carton');
     if (it?.dataset.k==='n'){ const id = it.dataset.id, o = S.notes.get(id); if (!o) return;
-      if (S.stacks.has(o.ref)) return ctxOpen(e, [{icon:IC.open, label:'Ver todo lo de adentro', run:()=>{ location.hash = o.ref; }}, ...envRows(o.ref), renRow(o.ref, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(o.ref, it)}, {icon:IC.find, label:'Verla en el corcho principal', run:()=>jumpTo('s', o.ref)}, intoRow(['n:' + id], e), ...hungRows('n', id), '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:'Sacar de este corcho', danger:true, run:()=>delCopy(id)}]);
-      return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', key:'clic', run:()=>open(o.ref)}, {icon:IC.find, label:o.pl ? 'Verla en el corcho principal' : 'Ir a la original', run:()=>jumpTo('c', o.ref)}, {icon:IC.row, label:'Ver en el índice', run:()=>goIndex(o.ref)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(o.ref)}, mkRow(o.ref), ...(o.pl ? [intoRow(['n:' + id], e)] : []), ...hungRows('n', id), {icon:IC.dup, label:o.pl ? 'Duplicar' : 'Otro duplicado', run:()=>dupCard(o.ref, it)}, '-', lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:o.pl ? 'Sacar de este corcho' : 'Quitar duplicado', danger:true, run:()=>delCopy(id)}]); }
+      if (S.stacks.has(o.ref)) return ctxOpen(e, [{icon:IC.open, label:'Ver todo lo de adentro', run:()=>{ location.hash = o.ref; }}, ...envRows(o.ref), renRow(o.ref, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(o.ref, it)}, {icon:IC.find, label:'Verla en el corcho principal', run:()=>jumpTo('s', o.ref)}, intoRow(['n:' + id], e), ...hungRows('n', id), '-', ...pinOf('n', id, o, it), lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:'Sacar de este corcho', danger:true, run:()=>delCopy(id)}]);
+      return ctxOpen(e, [{icon:IC.open, label:'Abrir ficha', key:'clic', run:()=>open(o.ref)}, {icon:IC.find, label:o.pl ? 'Verla en el corcho principal' : 'Ir a la original', run:()=>jumpTo('c', o.ref)}, {icon:IC.row, label:'Ver en el índice', run:()=>goIndex(o.ref)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(o.ref)}, mkRow(o.ref), ...(o.pl ? [intoRow(['n:' + id], e)] : []), ...hungRows('n', id), {icon:IC.dup, label:o.pl ? 'Duplicar' : 'Otro duplicado', run:()=>dupCard(o.ref, it)}, '-', ...pinOf('n', id, o, it), lockRow('n', id, o), ...zRows('n', id), '-', {icon:IC.trash, label:o.pl ? 'Sacar de este corcho' : 'Quitar duplicado', danger:true, run:()=>delCopy(id)}]); }
     if (it){ const k = it.dataset.k, id = it.dataset.id, o = mapOf(k).get(id);
       const rows = [{icon:IC.open, label: k==='c' ? 'Abrir ficha' : 'Abrir pila', key:'clic', run:()=> k==='c' ? open(id) : (location.hash = id)}];
       if (k==='s') rows.push(...envRows(id), renRow(id, it), {icon:IC.name, label:'Descripción…', run:()=>openDesc(id, it)}, intoRow(['s:' + id], e), ...hungRows(k, id)); else rows.push(intoRow(['c:' + id], e), ...hungRows(k, id), ...(o?.src ? [{icon:IC.open, label:`Ver en el PDF, página ${+o.src.p||1}`, run:()=>goSrc(o.src)}] : []), ...(histOf(id).length ? [{icon:IC.back, label:'Versiones anteriores…', run:()=>histDlg(id)}] : []), {icon:IC.row, label:'Ver en el índice', run:()=>goIndex(id)}, {icon:MAP_IC, label:'Ver en el mapa', run:()=>setMap(id)}, mkRow(id), {icon:IC.dup, label:'Duplicar', run:()=>dupCard(id, it)}, {icon:IC.print, label:'Imprimir…', run:()=>exportDlg([id])});
       if ((k==='c' || k==='s') && boards().length > 1) rows.push('-', ...boards().filter(b=>b.id!==BOARD).map(b=>({icon:IC.box, label:`Mover a «${b.name}»`, run:()=>moveToBoard(k, id, b.id)})));
-      rows.push('-', lockRow(k, id, o), ...zRows(k, id));
+      rows.push('-', ...pinOf(k, id, o, it), lockRow(k, id, o), ...zRows(k, id));
       if (k==='c') rows.push('-', {icon:IC.trash, label:'Tirar a la papelera', danger:true, run:()=>{ trashCard(o); render(); }});
       return ctxOpen(e, rows); }
     if (st){ const id = st.dataset.n, n = S.notes.get(id); const rows = [];
@@ -4308,10 +4418,10 @@ document.addEventListener('contextmenu', e=>{
       if (n?.file?.kind==='audio') rows.push({icon:IC.open, label: st.classList.contains('playing') ? 'Pausar' : 'Reproducir', run:()=>toggleAudio(st)}, '-');
       if (n){ const pinH = holdOf(n)==='pin';
         rows.push({icon: pinH ? IC.tape : IC.pin, label: pinH ? 'Sujetar con cinta' : 'Sujetar con chinche', run:()=>setHold(id, pinH ? 'tape' : 'pin')}); }
-      rows.push(lockRow('n', id, n), ...zRows('n', id), '-', {icon:IC.trash, label: n?.img ? 'Despegar foto' : n?.file ? 'Despegar' : 'Despegar nota', danger:true, run:()=>delNote(id)});
+      rows.push(...pinRow('n:' + id, st), lockRow('n', id, n), ...zRows('n', id), '-', {icon:IC.trash, label: n?.img ? 'Despegar foto' : n?.file ? 'Despegar' : 'Despegar nota', danger:true, run:()=>delNote(id)});
       return ctxOpen(e, rows); }
     if (cg){ const id = cg.dataset.g, g = S.cartons.get(id);
-      return ctxOpen(e, [{icon:IC.name, label:'Título y material…', run:()=>openGMenu(id, cg.querySelector('.gname'))}, {icon:IC.pen, label:'Dibujar con fibrón', run:()=>startDraw(id,'g')}, '-', lockRow('g', id, g), ...zRows('g', id), '-', {icon:IC.trash, label:'Borrar cartón', danger:true, run:()=>delCarton(id)}]); }
+      return ctxOpen(e, [{icon:IC.name, label:'Título y material…', run:()=>openGMenu(id, cg.querySelector('.gname'))}, {icon:IC.pen, label:'Dibujar con fibrón', run:()=>startDraw(id,'g')}, '-', ...pinRow('g:' + id, cg), lockRow('g', id, g), ...zRows('g', id), '-', {icon:IC.trash, label:'Borrar cartón', danger:true, run:()=>delCarton(id)}]); }
     if (t.closest('.hit, .tlabel, .tgrip, .tmenu')) return;
     return ctxOpen(e, [{icon:IC.plus, label:'Nueva ficha', key:'N', run:()=>create()}, {icon:IC.note, label:'Pegar una nota', run:()=>newNote()}, {icon:IC.box, label:'Nueva pila acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}); }}, {icon:IC.env, label:'Nuevo sobre acá…', run:()=>{ const r = bd.getBoundingClientRect(); newPile({x:Math.max(0, (e.clientX-r.left)/Z() - 30), y:Math.max(8, (e.clientY-r.top)/Z() - 20)}, {getBoundingClientRect:()=>({left:e.clientX, bottom:e.clientY, width:0})}, true); }}, {icon:IC.box, label:'Clavar un cartón', run:()=>newCarton()}, {icon:IC.line, label:'Tender un cordel', run:()=>newLine()}, {icon:IC.bring, label:'Traer una ficha…', key:'R', run:()=>$('bring') || bringOpen()}, {icon:IC.plus, label:'Nuevo corcho…', run:()=>newSheet(document.querySelector('[data-shnew]'))}, {icon:IC.photo, label:'Pegar una foto…', run:()=>$('photoIn')?.click()}, '-', {icon:IC.grid, label:'Lazo', key:'L', run:()=>setLasso(true)}, {icon: viewLocked() ? IC.unlock : IC.lock, label: viewLocked() ? 'Destrabar la vista' : 'Trabar la vista', key:'T', run:()=>setViewLock(!viewLocked())}, {icon:IC.print, label:'Imprimir y exportar…', key:'Ctrl+P', run:()=>exportDlg()}]);
   }
@@ -4976,14 +5086,45 @@ let pkT = 0;
 function peekHide(){ clearTimeout(pkT); const p = $('peek'); if (p) p.hidden = true; }
 function peekShow(c, r){ const p = $('peek'); p.innerHTML = cardHTML({...c, pinned:false}).replace(' draggable="true"','').replace('tabindex="0"','tabindex="-1"'); p.hidden = false; fit(p.querySelector('.face'), 1.8);
   const w = p.offsetWidth, h = p.offsetHeight; p.style.left = Math.max(8, Math.min(innerWidth-w-8, r.left + r.width/2 - w/2)) + 'px'; p.style.top = (r.top - h - 12 > 8 ? r.top - h - 12 : r.bottom + 12) + 'px'; }
-document.addEventListener('pointerover', e=>{ if (e.pointerType!=='mouse') return; const w = e.target.closest?.('.wl:not(.broken)'), g = !w && e.target.closest?.('#back [data-go]'); if (!w && !g){ if (e.target.id!=='ta') peekHide(); return; }
-  if ($('board')?.classList.contains('far')) return; const c = w ? resolveLink(w.textContent) : S.cards.get(g.dataset.go); if (!c) return; clearTimeout(pkT); pkT = setTimeout(()=>{ if (!BD && (w||g).isConnected) peekShow(c, (w||g).getBoundingClientRect()); }, 280); });
+document.addEventListener('pointerover', e=>{ if (e.pointerType!=='mouse') return; const w = e.target.closest?.('.wl:not(.broken)'), g = w ? null : e.target.closest?.('#back [data-go], #desk .card.ico'); if (!w && !g){ if (e.target.id!=='ta') peekHide(); return; }
+  if ($('board')?.classList.contains('far')) return; const c = w ? resolveLink(w.textContent) : S.cards.get(g.dataset.go || g.dataset.id); if (!c || dragId || (g && MARK)) return; clearTimeout(pkT); pkT = setTimeout(()=>{ if (!BD && (w||g).isConnected) peekShow(c, (g?.querySelector('.ip') || w || g).getBoundingClientRect()); }, g?.matches('.ico') ? 550 : 280); });
 let pkQ = '';
 $('ta').addEventListener('pointermove', e=>{ if (e.pointerType!=='mouse' || !document.caretPositionFromPoint) return; const p = document.caretPositionFromPoint(e.clientX, e.clientY), v = $('ta').value; let q = '';
   if (p && (p.offsetNode===$('ta') || p.offsetNode?.nodeType===3)) for (const m of v.matchAll(WL_RE)) if (p.offset > m.index && p.offset < m.index + m[0].length){ q = m[1]; break; }
   if (q===pkQ) return; pkQ = q; peekHide(); const c = q && resolveLink(q); if (c && c.id!==cur?.id) pkT = setTimeout(()=>peekShow(c, {left:e.clientX-10, width:20, top:e.clientY-16, bottom:e.clientY+16}), 280); });
 $('ta').addEventListener('pointerleave', ()=>{ pkQ = ''; peekHide(); });
 for (const t of ['pointerdown','wheel','keydown']) document.addEventListener(t, peekHide, {capture:true, passive:true});
+
+/* ---------- Tamaño de las fichas en la vista de tarjetas ---------- */
+const TAMN = ['Íconos', 'Chicas', 'Medianas', 'Grandes'], tamOn = () => !$('tams').hidden && $('ed').hidden;
+let tamT = 0;
+function tamPaint(){
+  const b = $('tams'), on = !!document.querySelector('#desk > .grid:is(.tam0,.tam1,.tam2,.tam3) > :is(.card,.pile)'); b.hidden = !on; document.body.classList.toggle('contams', on); if (!on) b.classList.remove('abre');
+  const t = tam(); b.querySelectorAll('button').forEach((x,i)=>{ x.setAttribute('aria-pressed', i===t); if (b.classList.contains('abre') || innerWidth > 640) x.removeAttribute('aria-expanded'); else if (i===t) x.setAttribute('aria-expanded', 'false'); });
+}
+/* lo que se estaba mirando queda en su lugar: lo que está bajo el mouse o entre los dedos, la ficha con el foco, o la primera entera */
+function setTam(n, x, y){
+  n = Math.max(0, Math.min(3, n)); if (n===tam()) return false; peekHide(); ctxClose();
+  const sel = '#desk .grid > :is(.card[data-id],.pile[data-pile])', all = [...document.querySelectorAll(sel)], top = document.querySelector('.bar')?.getBoundingClientRect().bottom || 0, seen = e => { const r = e.getBoundingClientRect(); return r.height && r.bottom > top + 20 && r.top < innerHeight - 60; };
+  const pt = x == null ? null : document.elementFromPoint(x, y)?.closest(sel), foc = document.activeElement?.closest?.(sel), a = pt || (foc && seen(foc) ? foc : all.find(e=>e.offsetHeight && e.getBoundingClientRect().top >= top - 6)) || all.at(-1);
+  const at = e => { const r = e.getBoundingClientRect(); return pt ? r.top + r.height/2 : r.top; }, was = a && at(a), id = a?.dataset.id, pi = a?.dataset.pile;
+  P.tam = n; savePrefs(); render();
+  const now = a && document.querySelector(`#desk .grid > ${id ? `.card[data-id="${CSS.escape(id)}"]` : `.pile[data-pile="${CSS.escape(pi)}"]`}`);
+  if (now){ if (foc===a) now.focus({preventScroll:true}); scrollBy(0, at(now) - was); }
+  return true;
+}
+/* el nombre del tamaño se muestra un momento al cambiarlo sin tocar la bandeja */
+function tamStep(d, x, y){ if (!setTam(tam() + d, x, y)) return; const b = $('tams'); b.classList.add('dice'); clearTimeout(tamT); tamT = setTimeout(()=>b.classList.remove('dice'), 1100); }
+$('tams').addEventListener('click', e=>{
+  const b = e.target.closest('button'), t = $('tams'); if (!b) return; if (innerWidth <= 640 && !t.classList.contains('abre')){ t.classList.add('abre'); tamPaint(); return; }
+  t.classList.remove('abre'); setTam(+b.dataset.tam); tamPaint(); t.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+});
+document.addEventListener('click', e=>{ const t = $('tams'); if (!t.classList.contains('abre') || t.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); t.classList.remove('abre'); tamPaint(); }, true); // tocar afuera solo la cierra
+let tamW = 0, tamA = 0;
+document.addEventListener('wheel', e=>{
+  if (!(e.ctrlKey || e.metaKey) || !tamOn() || e.target.closest?.('.lightbox, #ctx, #marks, #bring, #pad, .status, .bar')) return; e.preventDefault(); // un paso por vez, también con el panel táctil
+  const n = Date.now(); if (n - tamA > 400) tamW = 0; if (n - tamA < 0) return; tamA = n; tamW += e.deltaY; if (Math.abs(tamW) < 24) return; const d = tamW < 0 ? 1 : -1; tamW = 0; tamA = n + 170; tamStep(d, e.clientX, e.clientY);
+}, {passive:false});
 
 /* ---------- Imprimir y exportar ---------- */
 async function saveFile(name, blob){
@@ -5577,7 +5718,7 @@ function stampList(){ const m = new Map(STAMPS); (P.stamps||[]).forEach(([t,c])=
 function setMarks(id, f){ // f cambia una copia de las marcas de la ficha
   const c = S.cards.get(id); if (!c) return false; const m = {s:[...(c.mk?.s||[])], f:[...(c.mk?.f||[])], p:[...(c.mk?.p||[])]}; if (f(m)===false) return false;
   const l = Object.fromEntries(Object.entries(m).filter(([,l])=>l.length)), mk = Object.keys(l).length ? l : undefined; if (cur?.id===id) change({mk}); else put('c', {...c, mk, updated:Date.now()});
-  const n = S.cards.get(id); document.querySelectorAll(`#desk .card[data-id="${CSS.escape(id)}"]`).forEach(el=>{ el.querySelectorAll('.mks, .flg').forEach(x=>x.remove()); el.insertAdjacentHTML('beforeend', marksHTML(n)); el.classList.toggle('hasf', !!n.mk?.f); el.classList.toggle('hasp', !!n.mk?.p); el.classList.toggle('hass', !!n.mk?.s); el.style.setProperty('--pd', n.mk?.p?.length || 0); }); if ($('lxS')) lxFresh(id);
+  const n = S.cards.get(id); document.querySelectorAll(`#desk .card[data-id="${CSS.escape(id)}"]`).forEach(el=>{ el.querySelectorAll('.mks, .flg').forEach(x=>x.remove()); (el.querySelector(':scope > .ip') || el).insertAdjacentHTML('beforeend', marksHTML(n)); el.classList.toggle('hasf', !!n.mk?.f); el.classList.toggle('hasp', !!n.mk?.p); el.classList.toggle('hass', !!n.mk?.s); el.style.setProperty('--pd', n.mk?.p?.length || 0); }); if ($('lxS')) lxFresh(id);
   return true;
 }
 const sameMk = (k, a, b) => k==='p' ? a===b : k==='f' ? a.c===b.c && (a.t||'')===(b.t||'') : a.t===b.t;
@@ -5661,8 +5802,8 @@ function mkWorn(ids){
 }
 /* pone una marca en una ficha de las que se ven; at = dónde se tocó o se soltó */
 function mkPut(card, k, m, at, dropped){
-  const id = card.dataset.id, r = card.getBoundingClientRect(), list = P.view==='list' && !$('board'), lim = (v, a) => Math.round(Math.max(a, Math.min(1-a, v))*1000)/1000; lastRec = 0;
-  if (k==='s'){ if (addMk(id, 's', m, list ? null : {x:lim((at.clientX-r.left)/r.width, .2), y:lim((at.clientY-r.top)/r.height, .14)})) sfx('stamp'); return; }
+  const id = card.dataset.id, r = card.getBoundingClientRect(), mini = !!card.closest('.tam0, .tam1'), list = mini || (P.view==='list' && !$('board')), lim = (v, a) => Math.round(Math.max(a, Math.min(1-a, v))*1000)/1000; lastRec = 0;
+  if (k==='s'){ if (addMk(id, 's', m, list ? null : {x:lim((at.clientX-r.left)/r.width, .2), y:lim((at.clientY-r.top)/r.height, .14)})){ sfx('stamp'); if (mini) toast(`Sello ${m.t} puesto. Se ve desde el tamaño mediano`, undo); } return; }
   const y = k==='f' && dropped && !list ? Math.round(Math.max(.02, Math.min(.84, (at.clientY-r.top)/r.height - .06))*1000)/1000 : null;
   if (hasMk(id, k, m)){ if (y===null) toast('Esa ficha ya la tiene. Para sacarla, arrastrala afuera'); else { setMarks(id, q=>{ q.f = q.f.map(x=>sameMk('f', x, m) ? {...x, y} : x); }); sfx('paper'); } return; }
   if (addMk(id, k, y===null ? m : {...m, y})) sfx('paper');
@@ -5992,7 +6133,7 @@ function lxCtx(e, el, {mkRow, envRows, renRow}){
 /* ---------- Pantallas táctiles ---------- */
 /* dedo apoyado = clic derecho. Android lo avisa solo; iOS no, así que se cuenta acá y se evita el doble */
 let LP = null, lpAt = 0, lpEat = false, TD = null;
-const dropBD = () => { if (BD?.ext) return BD.stop?.(); if (!BD) return; markDrop(null); const b = BD; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else render(); };
+const dropBD = () => { if (BD?.ext) return BD.stop?.(); if (!BD) return; markDrop(null); const b = BD, moved = b.moved; if (b.draw) b.st.p.length = 0; b.moved = false; endBD({type:'pointercancel', target:document.body}); $('tmp')?.removeAttribute('d'); if (b.draw || b.tedit) repaintInk(); else if (!b.pin || moved) render(); };
 const lpStop = () => { if (LP) clearTimeout(LP.t); LP = null; };
 document.addEventListener('pointerdown', e=>{
   lpStop(); lpEat = false; lastTouch = e.pointerType==='touch'; if (e.pointerType!=='touch' || !e.isPrimary || DRAW) return;
@@ -6037,13 +6178,15 @@ const TDL = [['touchmove', tdMove], ['touchend', tdEnd], ['touchcancel', ()=>tdE
 let PZ = null; const mid2 = t => ({x:(t[0].clientX+t[1].clientX)/2, y:(t[0].clientY+t[1].clientY)/2, d:Math.hypot(t[0].clientX-t[1].clientX, t[0].clientY-t[1].clientY) || 1});
 document.addEventListener('touchstart', e=>{
   if (e.touches.length!==2){ return; } lpStop(); const lb = e.target.closest?.('.lightbox'), w = !lb && e.target.closest?.('#bwrap'), at = mid2(e.touches);
-  if (!w && !lb?.pz) return; e.preventDefault(); if (BD) dropBD();
-  PZ = w ? {w, z:Z(), at, last:at} : {lb, view:lb.pz.view, z:lb.pz.get(), at, last:at};
+  const gr = !w && !lb && tamOn() && !!e.target.closest?.('#desk');
+  if (!w && !lb?.pz && !gr) return; e.preventDefault(); if (BD) dropBD(); if (TD) tdEnd(null);
+  PZ = gr ? {gr, at, last:at} : w ? {w, z:Z(), at, last:at} : {lb, view:lb.pz.view, z:lb.pz.get(), at, last:at};
   /* se escucha en lo que se tocó: si el corcho se redibuja, los dedos siguen avisando ahí */
   PZ.on = [...new Set([...e.touches].map(t=>t.target))]; for (const x of PZ.on){ x.addEventListener('touchmove', pzMove, {passive:false}); x.addEventListener('touchend', pzEnd); x.addEventListener('touchcancel', pzEnd); }
 }, {passive:false, capture:true});
 function pzMove(e){
   if (!PZ || e.touches.length<2) return; e.preventDefault(); const m = mid2(e.touches), k = m.d/PZ.at.d; PZ.k = k;
+  if (PZ.gr){ const l = PZ.last; PZ.last = m; if (k > 1.35 || k < .74){ PZ.at = m; tamStep(k > 1 ? 1 : -1, m.x, m.y); } else scrollBy(0, l.y - m.y); return; } // en las tarjetas, cada tramo del pellizco pasa de tamaño
   if (PZ.f) return; PZ.f = requestAnimationFrame(()=>{ if (!PZ) return; PZ.f = 0; const c = {clientX:m.x, clientY:m.y}, l = PZ.last; PZ.last = m;
     if (PZ.w){ if (PZ.go || Math.abs(k-1) > .06){ PZ.go = true; setZoom(PZ.z*k, m.x, m.y, true); } }
     else if (PZ.lb.pz.set){ if (PZ.go || Math.abs(k-1) > .06){ PZ.go = true; PZ.lb.pz.set(PZ.z*k, c); } }
@@ -6052,7 +6195,7 @@ function pzMove(e){
 }
 function pzEnd(e){ if (!PZ || e.touches.length>1) return; const p = PZ; PZ = null; cancelAnimationFrame(p.f); lpEat = false;
   for (const x of p.on){ x.removeEventListener('touchmove', pzMove); x.removeEventListener('touchend', pzEnd); x.removeEventListener('touchcancel', pzEnd); }
-  if (p.w){ savePrefs(); drawThreads(); drawMini(); } else if (p.lb.pz.end){ p.view.style.transform = ''; if (p.k) p.lb.pz.end(p.z*p.k); } else p.lb.panned = Date.now(); }
+  if (p.gr) return; if (p.w){ savePrefs(); drawThreads(); drawMini(); } else if (p.lb.pz.end){ p.view.style.transform = ''; if (p.k) p.lb.pz.end(p.z*p.k); } else p.lb.panned = Date.now(); }
 /* teclado en pantalla: lo que se escribe queda siempre a la vista */
 const vvp = window.visualViewport;
 function keyb(){ const on = TOUCH && vvp.scale < 1.05 && innerHeight - vvp.height > 120, r = document.documentElement; r.classList.toggle('kb', on); r.style.setProperty('--vvh', vvp.height + 'px'); r.style.setProperty('--vvt', (on ? vvp.offsetTop : 0) + 'px'); r.style.setProperty('--kbh', (on ? innerHeight - vvp.height - vvp.offsetTop : 0) + 'px'); }

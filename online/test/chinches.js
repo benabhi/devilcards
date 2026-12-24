@@ -1,0 +1,54 @@
+/* Color de las chinches: fichas, pilas, duplicados, notas, cartelitos y cartones, en compu y celular.
+   node online/test/chinches.js [capturas]   (después de build.py; necesita playwright) */
+const {chromium} = require('playwright'), http = require('http'), fs = require('fs'), path = require('path'), assert = require('assert');
+const D = path.join(__dirname, '../../dist'), SHOTS = process.argv[2], PORT = 8167, T = {html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', webp: 'image/webp', woff2: 'font/woff2', png: 'image/png'};
+const s = http.createServer((q, a) => { const f = path.join(D, decodeURIComponent(q.url.split('?')[0]).slice(1) || 'index.html'); if (!fs.existsSync(f)) { a.writeHead(404); return a.end(); } a.writeHead(200, {'Content-Type': T[f.split('.').pop()] || 'text/plain'}); fs.createReadStream(f).pipe(a); }).listen(PORT);
+const base = {font: 'olivetti', paper: 'blanca', ink: 'negra', rule: 'rayada', links: [], updated: 5}, w = ms => new Promise(r => setTimeout(r, ms));
+const HEX = {roja: '#d0241a', azul: '#2457c5', verde: '#2f8a3c', amarilla: '#e7b416', negra: '#1c1a18', blanca: '#f1ece2'};
+let bad = 0; const errs = [];
+async function tanda(b, name, o) {
+  const cel = !!o.isMobile, c = await b.newContext(o), p = await c.newPage(); p.setDefaultTimeout(5000); p.on('pageerror', e => errs.push(name + ' ' + e.stack.slice(0, 300)));
+  await p.goto(`http://localhost:${PORT}/`); await p.locator('.ghf').waitFor(); await p.locator('[data-x]').first().click();
+  await p.evaluate(async ([base, cel]) => {
+    const db = await claude.use('db'), l = 'data/users/yo/', at = cel ? [[8, 30], [190, 230], [8, 410], [190, 545]] : [[40, 40], [420, 40], [40, 300], [420, 300]];
+    for (const [i, [id, text]] of [['a', 'Eä\nEl mundo.'], ['b', 'Varda\nEstrellas.'], ['d', 'Demonio\n' + 'ay '.repeat(300).slice(0, 659)]].entries()) await db.doc(l + id).set({id, code: String(i + 1), text, bx: at[i][0], by: at[i][1], zt: i + 1, created: 9 - i, ...base});
+    const L = async (k, o) => db.doc(l + 'lists/' + k + '/' + o.id).set({updated: 5, ...o});
+    await L('stacks', {id: 'p1', name: 'Libro', bx: at[3][0], by: at[3][1], zt: 9, created: 1}); await L('notes', {id: 'dup', ref: 'a', bx: cel ? 190 : 800, by: cel ? 370 : 40, zt: 10});
+    await L('notes', {id: 'n1', text: 'con chinche', color: 'amarilla', hold: 'pin', x: cel ? 250 : 820, y: cel ? 60 : 320, zt: 11}); await L('notes', {id: 'n2', text: 'con cinta', color: 'rosa', hold: 'tape', x: cel ? 8 : 1030, y: cel ? 222 : 320, zt: 12});
+    await L('cartons', {id: 'g1', name: 'Valar', x: 40, y: 780, w: 240, h: 150});
+    await L('threads', {id: 't1', a: 'a', b: 'b', color: 'azul', slack: .8, labels: [{id: 'l1', v: 'canta', lp: .5, pin: true}]}); await L('threads', {id: 't2', a: 't1~l1', b: 'n1', color: 'verde', labels: []});
+  }, [base, cel]);
+  await p.reload(); await w(1000); await p.click('#vFree'); await p.locator('#board').waitFor(); await w(900); await p.evaluate(() => document.getElementById('bwrap').scrollTo(0, 0)); await w(200);
+  const shot = n => SHOTS && p.screenshot({path: path.join(SHOTS, 'chinche-' + name + '-' + n + '.png')});
+  const st = async () => { await w(900); return p.evaluate(async () => { const o = {}, db = await claude.use('db'); for (const k of ['', '/lists/stacks', '/lists/notes', '/lists/threads', '/lists/cartons']) await new Promise(r => db.collection('data/users/yo' + k).onSnapshot(s => { s.docs.forEach(d => { const v = d.data(); if (v.id) o[v.id] = v; }); r(); })); return o; }); };
+  const SEL = {a: '.bi[data-id=a] .pin', b: '.bi[data-id=b] .pin', d: '.bi[data-id=d] .pin', p1: '.bi[data-id=p1] .pin', dup: '.bi[data-id=dup] .pin', n1: '.sticky[data-n=n1] .ppin', l1: '.tlabel .lpin'};
+  const cdp = await c.newCDPSession(p), centro = sel => p.locator(sel).first().evaluate(e => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; });
+  /* clic derecho en la compu, toque largo en el celular */
+  const menu = async (sel, at) => { const [x, y] = at || await centro(sel); if (cel) { await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]}); await w(750); await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []}); } else await p.mouse.click(x, y, {button: 'right'}); await p.locator('#ctx').waitFor(); };
+  const elegir = async n => { const h = p.locator(`#ctx .csw [aria-label="${n}"]`); if (cel) await h.tap(); else await h.click(); await w(400); };
+  const pc = sel => p.locator(sel).first().evaluate(e => e.style.getPropertyValue('--pc').trim()), cabeza = id => p.evaluate(id => document.querySelector(`#threads .hd[data-e="${id}"], .tl2 .hd[data-e="${id}"]`)?.querySelectorAll('circle')[1]?.getAttribute('fill'), id);
+  const deshacer = async () => { await p.evaluate(() => { document.body.focus(); }); await p.keyboard.press('Control+z'); await p.evaluate(() => { }); await w(500); };
+  const pruebas = {
+    'sin elegir nada, cada chinche conserva su color': async () => { assert.strictEqual(await pc(SEL.a), HEX.roja); assert.strictEqual(await pc(SEL.d), '#111'); assert.strictEqual(await pc(SEL.p1), HEX.azul); assert.strictEqual(await pc(SEL.dup), '#8a86c4'); assert.strictEqual(await cabeza('n1'), '#c9241a'); await shot('antes'); },
+    'en la chinche solo aparecen los colores': async () => { await menu(SEL.b); assert.strictEqual(await p.locator('#ctx [role=menuitem]').count(), 0); assert.strictEqual(await p.locator('#ctx .csw button').count(), 6); assert.strictEqual(await p.locator('#ctx [aria-checked=true]').getAttribute('aria-label'), 'Chinche rojo'); await shot('puntos'); await p.keyboard.press('Escape'); },
+    'se guarda, cambia la cabeza sobre el hilo, sobrevive a recargar y se deshace': async () => {
+      await menu(SEL.b); await elegir('Chinche verde'); assert.strictEqual(await pc(SEL.b), HEX.verde); assert.strictEqual(await cabeza('b'), HEX.verde); assert.strictEqual((await st()).b.pc, 'verde');
+      await p.reload(); await p.locator('#board').waitFor(); await w(900); assert.strictEqual(await pc(SEL.b), HEX.verde); await menu(SEL.b); await elegir('Chinche azul'); assert.strictEqual(await pc(SEL.b), HEX.azul); await deshacer(); assert.strictEqual(await pc(SEL.b), HEX.verde);
+      await menu(SEL.b); await elegir('Chinche rojo'); assert(!('pc' in (await st()).b)); },
+    'el duplicado tiene su propio color': async () => { await menu(SEL.dup); assert.strictEqual(await p.locator('#ctx .csw button').count(), 7); await elegir('Chinche amarillo'); const q = await st(); assert.strictEqual(q.dup.pc, 'amarilla'); assert(!q.a.pc); assert.strictEqual(await pc(SEL.a), HEX.roja); await menu(SEL.dup); await elegir('Lila, la de los duplicados'); assert.strictEqual(await pc(SEL.dup), '#8a86c4'); await menu(SEL.dup); await elegir('Chinche amarillo'); },
+    'pila y ficha 666': async () => { await menu(SEL.p1); await elegir('Chinche blanco'); await menu(SEL.d); assert.strictEqual(await p.locator('#ctx [aria-checked=true]').getAttribute('aria-label'), 'Chinche negro'); await elegir('Chinche amarillo'); const q = await st(); assert.strictEqual(q.p1.pc, 'blanca'); assert.strictEqual(q.d.pc, 'amarilla'); },
+    'nota con chinche; la de cinta no la ofrece': async () => { const [x, y] = await centro(SEL.n1); await menu(null, [x, y]); await elegir('Chinche azul'); assert.strictEqual((await st()).n1.pc, 'azul'); assert.strictEqual(await cabeza('n1'), HEX.azul); assert(await p.locator('.sticky[data-n=n1]').evaluate(e => e.matches('.tied')));
+      await menu('.sticky[data-n=n2]'); assert.strictEqual(await p.locator('#ctx .csw.con').count(), 0); await p.keyboard.press('Escape'); await menu('.sticky[data-n=n1] .ntext'); assert.strictEqual(await p.locator('#ctx .csw.con').count(), 1); await p.keyboard.press('Escape'); },
+    'cartelito colgado': async () => { await menu(SEL.l1); assert.strictEqual(await p.locator('#ctx [role=menuitem]').count(), 0); await elegir('Chinche verde'); assert.strictEqual((await st()).t1.labels[0].pc, 'verde'); assert.strictEqual((await st()).t1.labels[0].v, 'canta'); assert.strictEqual(await cabeza('t1~l1'), HEX.verde); await shot('colores'); },
+    'fila en el menú de la ficha y del cartón': async () => { const r = await p.locator('.bi[data-id=b] .txt').boundingBox(); await menu(null, [r.x + 40, r.y + r.height / 2]); assert.strictEqual(await p.locator('#ctx .csw.con').innerText(), 'Chinche'); await shot('menu'); await elegir('Chinche negro'); assert.strictEqual((await st()).b.pc, 'negra');
+      await p.evaluate(() => document.querySelector('.carton .gname').scrollIntoView({block: 'center'})); await w(200); await menu('.carton .gname'); await elegir('Chinche verde'); const g = (await st()).g1; assert.strictEqual(g.pin, 'verde'); assert(!g.pc); await p.evaluate(() => document.getElementById('bwrap').scrollTo(0, 0)); await w(200); }};
+  if (!cel) Object.assign(pruebas, {
+    'varias elegidas cambian juntas, y de una vez se deshace': async () => { await p.keyboard.press('l'); await w(200); await p.mouse.move(6, 90); const v = await p.locator('#bwrap').boundingBox(); await p.mouse.move(v.x + 4, v.y + 4); await p.mouse.down(); for (const q of [[v.x + v.width - 20, v.y + 4], [v.x + v.width - 20, v.y + v.height - 6], [v.x + 4, v.y + v.height - 6], [v.x + 4, v.y + 6]]) await p.mouse.move(...q, {steps: 6}); await p.mouse.up(); await w(400); await shot('lazo'); await menu(SEL.a); assert.match(await p.locator('#ctx .csw.con').innerText(), /\(6\)/); await elegir('Chinche blanco'); let q = await st(); assert.deepStrictEqual([q.a.pc, q.b.pc, q.n1.pc, q.n2.pc, q.g1.pin], ['blanca', 'blanca', 'blanca', undefined, 'verde']);
+      await deshacer(); q = await st(); assert.deepStrictEqual([q.a.pc, q.b.pc, q.n1.pc, q.g1.pin], [undefined, 'negra', 'azul', 'verde']); await p.keyboard.press('Escape'); await w(200); },
+    'arrastrar la chinche pintada sigue tendiendo un hilo': async () => { const A = await centro(SEL.d), B = await centro(SEL.p1); await p.mouse.move(...A); await p.mouse.down(); await p.mouse.move(...B, {steps: 6}); await p.mouse.up(); const q = await st(); assert(Object.values(q).some(t => t.a === 'd' && t.b === 'p1')); },
+  });
+  for (const [n, f] of Object.entries(pruebas)) try { await f(); console.log('ok ', name, n); } catch (e) { bad++; console.log('MAL', name, n, String(e.stack).split('\n').slice(0, 9).join('\n')); await shot('mal' + bad); await p.keyboard.press('Escape'); }
+  await c.close();
+}
+(async () => { const b = await chromium.launch(); await tanda(b, 'compu', {viewport: {width: 1280, height: 800}}); await tanda(b, 'celu', {viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2}); await b.close(); s.close();
+  console.log(errs.length ? 'ERRORES ' + errs.join('\n') : 'sin errores de página'); console.log(bad || errs.length ? bad + ' mal' : 'todo bien'); process.exit(bad || errs.length ? 1 : 0); })();
