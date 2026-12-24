@@ -3535,7 +3535,7 @@ async function xBuild(o, live){
   document.body.prepend(pr); let css; try{ css = xPick(await xSheet(), pr); } finally { pr.remove(); } if (!live()) return;
   css += XVCSS; const tx = new Set(); css = css.replace(/url\((["']?)img\/([\w-]+)\.(webp|png|svg)\1\)/g, (m, q, n, x)=>{ tx.add(n + '.' + x); return `var(--tx-${n})`; });
   const own = getComputedStyle(document.body), vars = new Map(), need = t => { for (const [, v] of t.matchAll(/var\((--[\w-]+)/g)) if (!vars.has(v) && !v.startsWith('--tx-')){ const x = own.getPropertyValue(v).trim(); vars.set(v, x); need(x); } }; need(css); need(pr.innerHTML);
-  let root = ':root{color-scheme:dark;'; vars.forEach((v, k)=>{ if (v) root += `${k}:${v};`; }); for (const f of tx) root += `--tx-${f.split('.')[0]}:url(${await dataURL('img/' + f)});`; root += '}\n';
+  let root = ':root{color-scheme:dark;'; vars.forEach((v, k)=>{ if (v) root += `${k}:${v};`; }); for (const f of tx) { const u = await dataURL('img/' + f).catch(()=>''); root += `--tx-${f.split('.')[0]}:${u ? `url(${u})` : 'none'};`; } root += '}\n';
   const fonts = fontsFor(pr.innerHTML + css + root), safe = s => s.replace(/<\/(?=style)/gi, '<\\/'), non = [...crypto.getRandomValues(new Uint8Array(18))].map(x=>x.toString(16).padStart(2, '0')).join('');
   D.n = D.c.length; const day = new Date().toLocaleDateString('es-AR', {day:'numeric', month:'long', year:'numeric'}), sub = `${nf(D.n)} ${D.n===1 ? 'ficha' : 'fichas'} · ${day}`;
   const btn = (id, t, l) => `<button id="${id}"${l ? ` aria-label="${l}"` : ''}>${t}</button>`;
