@@ -554,7 +554,7 @@ function render(){
   const lx = !!$('lx'), w = lx ? 0 : cs.reduce((a,c)=>a+words(c.text),0), ch = lx ? 0 : cs.reduce((a,c)=>a+len(c.text),0);
   paintFilter();
   if (!$('lx')) $('stat').innerHTML = `${nf(cs.length)} ${cs.length===1?'ficha':'fichas'}<span class="stx"> · ${nf(w)} palabras · ${nf(ch)} caracteres</span>`;
-  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); mapReady();
+  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); document.body.classList.toggle('lxview', !!$('lx')); mapReady();
   if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); });
   $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
@@ -2036,7 +2036,7 @@ function change(patch){
   if (cur.text.trim()) put('c', cur);
   paintEditor(); lxTyped();
 }
-function close(){ if (!cur) return; if (DOCK){ commit(); $('ed').contains(document.activeElement) && $('lxS')?.focus({preventScroll:true}); lxUndock(); render(); return; } const nid = cur.id; commit(); if (NEWSH && NEWSH===bscope() && $('board') && S.cards.has(nid) && !placedIn(NEWSH).has(nid)){ const q = freeSpot(); placeCard(nid, q.x, q.y); } NEWSH = null; cur = null; $('ed').hidden = true; closePop(); render(); }
+function close(){ if (!cur) return; if (DOCK){ commit(); $('ed').contains(document.activeElement) && $('lxS')?.focus({preventScroll:true}); lxUndock(); render(); if (LX.sel) lxShow(LX.sel); return; } const nid = cur.id; commit(); if (NEWSH && NEWSH===bscope() && $('board') && S.cards.has(nid) && !placedIn(NEWSH).has(nid)){ const q = freeSpot(); placeCard(nid, q.x, q.y); } NEWSH = null; cur = null; $('ed').hidden = true; closePop(); render(); }
 function go(d){ if (DOCK) return lxMove(d); const i = list.indexOf(cur?.id), id = list[i+d]; if (!id) return; commit(); open(id, list); }
 
 /* ---------- Dorso ---------- */
@@ -2213,6 +2213,7 @@ function acPick(i){
 }
 function acKey(e){
   if ($('ac').hidden || AC.el !== e.target) return;
+  if (e.key==='Enter' && (e.ctrlKey || e.metaKey)) return acClose(); // pide la ficha siguiente, no la sugerencia
   const n = AC.items.length;
   if (e.key==='ArrowDown' || e.key==='ArrowUp'){ AC.i = (AC.i + (e.key==='ArrowDown'?1:-1) + n) % n;
     $('ac').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected', j===AC.i)); }
@@ -3454,7 +3455,7 @@ const MV = {key:null, x:0, y:0, z:1, pos:new Map(), focus:null};
 let MG = null;
 function setMap(id){
   if (P.view!=='map') P.mapBack = P.view;
-  P.view = 'map'; savePrefs(); MV.focus = id || null; MV.key = null; $('q').value = '';
+  P.view = 'map'; savePrefs(); MV.focus = id || null; MV.key = null; if (id && S.cards.has(id)) HERE = {id, v:'map'}; $('q').value = '';
   const h = id || fview() ? '' : location.hash.slice(1);
   if (location.hash.slice(1) !== h) location.hash = h; else render();
 }
@@ -3982,19 +3983,20 @@ function lxBuild(){
     const w = cut ? Math.min(168, 44 + 9*Math.max(3, ...l.map(c=>lxGroup(c, so, step)[1].length))) : 0; // lugar para la lengüeta, que sube sobre el renglón de arriba sin taparlo
     for (const c of l){ if (cut){ const g = lxGroup(c, so, step); if (g[0]!==last){ const pv = R.at(-1), up = !last && pv?.on; if (up) pv.w = w; last = g[0]; R.push({k:'-', d, sec, g, top:!up && pv?.k!=='c'}); } } R.push({k:'c', id:c.id, d, sec, w}); } };
   if (LX.flat) put1((q ? cards() : lxDeep()).filter(lxPass), 0, '');
-  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); put1(l, d, sec); };
+  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); if (l.length && ps.some(s=>op[s.id])) R.push({k:'~', d, sec, n:l.length}); put1(l, d, sec); };
     lvl(f ? inFile(f).piles : subPiles(v || INBOX), cards(), 0, ''); }
   LX.rows = R; LX.at = new Map(); R.forEach((r,i)=>{ if (r.id) LX.at.set(r.k + ':' + r.id, i); }); LX.seps = R.flatMap((r,i)=>r.k==='-' ? [i] : []);
   shown = R.filter(r=>r.k==='c').map(r=>r.id); lxStat(); LX.set.forEach(k=>{ if (!LX.at.has(k)) LX.set.delete(k); });
 }
 /* alto de cada renglón: las fichas y pilas van parejas; el separador es una tira fina */
 const LX_SEP = 9, LX_TAB = 24;
-function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k!=='-' ? LX.h : r.top ? LX_SEP + LX_TAB : LX_SEP); }); }
+function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k==='~' ? 24 : r.k!=='-' ? LX.h : r.top ? LX_SEP + LX_TAB : LX_SEP); }); }
 const lxAtY = y => { let a = 0, b = LX.rows.length; while (a < b){ const m = (a+b) >> 1; if (LX.y[m+1] <= y) a = m+1; else b = m; } return a; };
 const lxKey = i => { const r = LX.rows[i]; return r?.id ? r.k + ':' + r.id : null; };
 const LX_ENV = '<svg viewBox="0 0 22 18"><path d="M1.500 2.500h19v13h-19zM1.500 2.500l9.500 7.500 9.500-7.500"/></svg>';
 function lxRow(r, i){
   const top = `top:${LX.y[i]}px;--d:${Math.min(r.d, 8)}${r.w ? `;--g:${r.w}px` : ''}`; if (r.k==='-') return `<div class="sepa k-${lxTint(r.g)}${r.top ? ' top' : ''}" role="presentation" data-i="${i}" style="${top}"><span title="${esc(r.g[1])}. Clic derecho: cambiar el color"><b>${esc(r.g[1])}</b></span></div>`;
+  if (r.k==='~') return `<div class="sue" role="presentation" data-i="${i}" style="${top}"><b>Sueltas</b> · ${nf(r.n)} ${r.n===1?'ficha':'fichas'}</div>`;
   const key = r.k + ':' + r.id, cls = (key===LX.sel ? ' sel' : '') + (LX.set.has(key) ? ' pick' : ''), at = `id="lr${i}" role="treeitem" aria-level="${r.d+1}" aria-selected="${LX.set.has(key)}" data-i="${i}" draggable="true" style="${top}"`;
   if (r.k==='s'){ const p = S.stacks.get(r.id), n = cardsIn(r.id).length, s = subPiles(r.id).length, x = [s ? `${s} ${s===1?'pila':'pilas'}` : '', n || !s ? `${n} ${n===1?'ficha':'fichas'}` : ''].filter(Boolean).join(' · ');
     return `<div class="lr lp${p.env ? ' sob' : ''}${r.on ? ' on' : ''}${cls}" ${at} aria-expanded="${!!r.on}" data-pile="${esc(r.id)}"><span class="n"></span><span class="t"><button class="car" tabindex="-1" data-lt aria-label="${r.on ? 'Plegar' : 'Desplegar'} ${esc(p.name)}"></button>${p.env ? LX_ENV : ''}<b>${esc(p.name)}</b><em>${x}</em></span><span class="m"></span><span class="f"><button class="lgo" tabindex="-1" data-lgo title="Entrar a la pila">Abrir</button></span></div>`; }
@@ -4107,7 +4109,7 @@ function lxRename(key){
   const i = LX.at.get(key); if (i==null) return; lxShow(key); const el = LX.node.get(i), b = el?.querySelector('.t b'); if (!b) return; const card = key[0]==='c', id = key.slice(2), o = keyObj(key), [t, body] = card ? split(o.text) : [o.name, ''], inp = document.createElement('input');
   inp.className = 'lren'; inp.value = t; inp.maxLength = card ? Math.min(80, MAX - body.length) : 40; inp.setAttribute('aria-label', card ? 'Título de la ficha' : 'Nombre de la pila'); b.hidden = true; b.after(inp); const em = el.querySelector('em'); if (em) em.hidden = true; el.draggable = false; inp.focus(); inp.select(); let fin = false;
   const done = ok => { if (fin) return; const v = inp.value.replace(/\s+/g,' ').trim(), now = keyObj(key); if (ok && now && v!==t){ if (!card && (!v || nameTaken('s', v, id))){ if (v){ toast('Ya hay una pila con ese nombre'); if (ok==='enter'){ inp.select(); return; } } } else if (!card || v || body.trim()){ lastRec = 0; put(key[0], card ? {...now, text:join(v, split(now.text)[1]), updated:Date.now()} : {...now, name:v, updated:Date.now()}); } }
-    fin = true; const kb = ok==='enter' || !ok; inp.remove(); LX.node.get(i)===el && LX.node.delete(i); el.remove(); if (kb) $('lxS')?.focus({preventScroll:true}); render(); };
+    fin = true; const kb = ok==='enter' || !ok; inp.remove(); LX.node.get(i)===el && LX.node.delete(i); el.remove(); if (kb) $('lxS')?.focus({preventScroll:true}); render(); if (kb) lxShow(key); };
   inp.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ e.preventDefault(); done('enter'); } else if (e.key==='Escape'){ e.preventDefault(); done(false); } }); inp.addEventListener('blur', ()=>done('blur'));
 }
 /* lo elegido, en el orden en que se ve */
@@ -4152,6 +4154,12 @@ $('desk').addEventListener('click', e=>{
   lxPick(k); if (pile){ lxToggle(k.slice(2)); if (e.detail===2 && lxWide()) lxRename(k); } else if (!lxWide()) open(k.slice(2));
 });
 $('desk').addEventListener('dblclick', e=>{ const r = e.target.closest('.lr'); if (!r || r.dataset.pile || !lxWide() || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest('button, .lren, [data-mk]')) return; e.preventDefault(); lxRename(lxKey(+r.dataset.i)); });
+/* desde un encabezado, un filtro o el botón de la vista, las flechas siguen siendo del índice */
+document.addEventListener('keydown', e=>{
+  if (!e.isTrusted || !lxOn() || e.altKey || !/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|F2)$/.test(e.key) || $('ctx') || !$('prefs').hidden || document.querySelector('.lightbox, .descpop, .sheetbox')) return;
+  const t = e.target; if (t.id==='lxS' || !(t===document.body || t.closest?.('#lx, header.bar, #mid')) || t.matches('input, textarea, select') || t.isContentEditable) return;
+  e.preventDefault(); e.stopPropagation(); $('lxS').focus({preventScroll:true}); $('lxS').dispatchEvent(new KeyboardEvent('keydown', {key:e.key, shiftKey:e.shiftKey, bubbles:true, cancelable:true}));
+}, true);
 $('desk').addEventListener('keydown', e=>{
   if (e.target.id!=='lxS') return; const mod = e.ctrlKey || e.metaKey, how = e.shiftKey ? 'to' : '', pg = Math.max(1, Math.floor($('lxS').clientHeight/LX.h) - 2), k = LX.sel, id = k?.slice(2), r = LX.rows[LX.at.get(k)]; let hit = true;
   if (e.altKey) return;
@@ -4178,6 +4186,7 @@ function lxDropAt(it){
 /* si uno se fue a otra pila o fichero, la ficha de antes ya no lo sigue */
 function hereOk(c){ if (!c) return false; const f = fview(), at = view(), st = stackOf(c); if (f) return c.file===f; if (isArch(c)) return false; if (at) return inside(at).has(st); return st===INBOX || HERE.v==='map' || (HERE.v==='list' && (LX.flat || !!lxP().open?.[st])); }
 function goView(v){
+  if (P.view==='map' && S.cards.has(MV.focus)) HERE = {id:MV.focus, v:'map'};
   const h = HERE && HERE.v===P.view && P.view!==v && hereOk(S.cards.get(HERE.id)) ? HERE.id : null; if (P.view==='list' && v!=='list') CF = '';
   if (h && v==='free'){ const c = S.cards.get(h); if (!isArch(c) && !archOf(stackOf(c))){ HERE = {id:h, v}; return jumpTo('c', h); } }
   if (v==='map'){ if (h) HERE = {id:h, v}; return setMap(h); } if (h) HERE = {id:h, v};
