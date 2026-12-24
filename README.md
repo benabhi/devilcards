@@ -53,6 +53,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Al pasar de una a otra seguís en la misma ficha.
 - Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
+- El mapa muestra qué ficha nombra a cuál. Tocás una y la escribís al costado, con sus vecinas colgando; tocás una línea y ves la frase que las une. Avisa cuáles se nombran sin estar unidas, encuentra el camino más corto entre dos y las agrupa por pila o etiqueta, en cartones que se pueden llevar al corcho.
 - Buscador de fichas, pilas, notas, carteles y archivos.
 
 **Armar el corcho**

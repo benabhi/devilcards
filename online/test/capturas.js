@@ -24,7 +24,7 @@ const data = [
   { const c = await b.newContext({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), q = await c.newPage(); await q.goto('http://localhost:8133/'); await q.locator('.ghf').waitFor(); await q.keyboard.press('Escape'); await q.locator('[data-e=demo]').click(); await q.waitForTimeout(800); await q.click('#vFree'); await q.mouse.move(700, 845); await q.addStyleTag({content: '#toast,.toast{display:none!important}'}); await q.waitForTimeout(2500); await snap('captura', q); await c.close(); }
   await p.evaluate(async d => { const db = await claude.use('db'); for (const [k, o] of d) await db.doc(`data/users/yo/${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, data);
   const view = async v => { await p.click('#v' + v); await p.mouse.move(700, 845); await p.waitForTimeout(2500); };
-  await p.reload(); await p.waitForTimeout(1200); await view('Free'); await snap('cordel'); await view('Map'); await snap('mapa'); await view('Grid');
+  await p.reload(); await p.waitForTimeout(1200); await view('Free'); await snap('cordel'); await view('Map'); await p.locator('.mnode[data-id=e] span').click(); await p.mouse.move(700, 845); await p.waitForTimeout(700); await snap('mapa'); await p.keyboard.press('Escape'); await view('Grid');
   await p.getByText('Margaret Hamilton').first().click(); await p.waitForTimeout(1500); await snap('ficha');
   /* tarjetas con pilas, una pila por dentro, ficheros y anotaciones sobre un cartón */
   const extra = [
