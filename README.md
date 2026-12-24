@@ -36,6 +36,14 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](marcas.webp) | ![Los adhesivos del panel de marcas: banderitas, estrellitas, stickers y letras](panel.webp) |
 
+| Argolla de etiquetas | Fotos y documentos de otras pizarras |
+| --- | --- |
+| ![Las fichas de una etiqueta abiertas en abanico, colgadas de una argolla](argolla.webp) | ![El panel para traer fotos, PDF y audios de otros corchos](traer.webp) |
+
+| Exportar un corcho | La página, en la compu y en el celular |
+| --- | --- |
+| ![La ventana de exportar, con lo que se puede incluir en la página](exportar.webp) | ![El corcho exportado, abierto en un navegador y en un teléfono con una ficha en grande](pagina.webp) |
+
 | Ficheros y papelera | En la compu y en el celular |
 | --- | --- |
 | ![Tres cajones de madera con sus rótulos y la papelera](ficheros.webp) | ![Las mismas fichas en una compu y en un celular](sincronizar.webp) |
@@ -55,18 +63,22 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Al pasar de una a otra seguís en la misma ficha.
 - Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
+- El mapa muestra qué ficha nombra a cuál. Tocás una y la escribís al costado, con sus vecinas colgando; tocás una línea y ves la frase que las une. Avisa cuáles se nombran sin estar unidas, encuentra el camino más corto entre dos y las agrupa por pila o etiqueta, en cartones que se pueden llevar al corcho.
 - Buscador de fichas, pilas, notas, carteles y archivos.
 
 **Armar el corcho**
 - Hilos de colores entre chinches, que también se eligen de color, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
+- Argollas que juntan las fichas de una o varias etiquetas, estén donde estén. Se abren en abanico, se les suelta una ficha para etiquetarla y llevan al índice o al mapa ya filtrados.
 - Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, stickers, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
 - Fotos, PDF y audios. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
+- La misma foto, PDF o audio en varias pizarras, cada una con sus anotaciones y sin guardar el archivo dos veces. Se copia y se pega, o se trae desde un panel que los muestra todos.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
 **Llevar y compartir**
 - Fichas en PDF a tamaño real, el corcho como imagen y un respaldo completo en un solo archivo.
+- Un corcho o el tablero entero como página web: un solo archivo que se abre en cualquier navegador, sin internet, para recorrer, buscar y leer sin cambiar nada. Vos elegís si van las fotos, los archivos, los dorsos y lo que guardan los sobres; lo que dejás afuera no queda en el archivo.
 - Sincronización opcional entre equipos con un repo privado tuyo de GitHub. Guarda en segundo plano y funciona sin conexión.
 - App de escritorio que guarda en tu equipo, avisa cuando hay una versión nueva y se actualiza con un clic.
 - Pensada también para el celular: dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
