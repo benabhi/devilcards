@@ -3978,25 +3978,27 @@ function lxStat(){ const n = LX.cs; let w = 0, l = 0; if (n <= 600) for (const i
 function lxBuild(){
   const {v, f, q, cards} = LX.ctx, p = lxP(), so = p.so || 'm', R = [], op = p.open || {}; LX.adj = null; LX.cs = 0;
   LX.flat = !!(q || p.flat || lxFiltered());
-  const put1 = (l, d, sec) => { l = lxSort(l); LX.cs += l.length; let last = null, cut = so!=='m' && l.length >= 6;
+  const put1 = (l, d, sec, sub, open) => { l = lxSort(l); LX.cs += l.length; let last = null, cut = so!=='m' && l.length >= 6;
     const step = cut && so==='n' ? [10,20,50,100,200,500].find(s=>Math.max(...l.map(c=>lxI(c).num))/s <= 16) || 1000 : 0; if (cut){ const g = new Set(); for (const c of l){ g.add(lxGroup(c, so, step)[0]); if (g.size > 1) break; } cut = g.size > 1; }
     const w = cut ? Math.min(168, 44 + 9*Math.max(3, ...l.map(c=>lxGroup(c, so, step)[1].length))) : 0; // lugar para la lengüeta, que sube sobre el renglón de arriba sin taparlo
-    for (const c of l){ if (cut){ const g = lxGroup(c, so, step); if (g[0]!==last){ const pv = R.at(-1), up = !last && pv?.on; if (up) pv.w = w; last = g[0]; R.push({k:'-', d, sec, g, top:!up && pv?.k!=='c'}); } } R.push({k:'c', id:c.id, d, sec, w}); } };
+    /* la primera lengüeta se apoya en el renglón de su pila; si no lo tiene justo arriba, en uno que dice cuántas fichas siguen */
+    const pv = R.at(-1), own = pv?.k==='s' && pv.id===sec; if (l.length && (open || (cut && !own))) R.push({k:'~', d, sec, n:l.length, sub, w}); else if (cut) pv.w = w;
+    for (const c of l){ if (cut){ const g = lxGroup(c, so, step); if (g[0]!==last){ last = g[0]; R.push({k:'-', d, sec, g}); } } R.push({k:'c', id:c.id, d, sec, w}); } };
   if (LX.flat) put1((q ? cards() : lxDeep()).filter(lxPass), 0, '');
-  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); if (l.length && ps.some(s=>op[s.id])) R.push({k:'~', d, sec, n:l.length}); put1(l, d, sec); };
+  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); put1(l, d, sec, ps.length > 0, ps.some(s=>op[s.id])); };
     lvl(f ? inFile(f).piles : subPiles(v || INBOX), cards(), 0, ''); }
   LX.rows = R; LX.at = new Map(); R.forEach((r,i)=>{ if (r.id) LX.at.set(r.k + ':' + r.id, i); }); LX.seps = R.flatMap((r,i)=>r.k==='-' ? [i] : []);
   shown = R.filter(r=>r.k==='c').map(r=>r.id); lxStat(); LX.set.forEach(k=>{ if (!LX.at.has(k)) LX.set.delete(k); });
 }
 /* alto de cada renglón: las fichas y pilas van parejas; el separador es una tira fina */
 const LX_SEP = 9, LX_TAB = 24;
-function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k==='~' ? 24 : r.k!=='-' ? LX.h : r.top ? LX_SEP + LX_TAB : LX_SEP); }); }
+function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k==='-' ? LX_SEP : LX.h); }); }
 const lxAtY = y => { let a = 0, b = LX.rows.length; while (a < b){ const m = (a+b) >> 1; if (LX.y[m+1] <= y) a = m+1; else b = m; } return a; };
 const lxKey = i => { const r = LX.rows[i]; return r?.id ? r.k + ':' + r.id : null; };
 const LX_ENV = '<svg viewBox="0 0 22 18"><path d="M1.500 2.500h19v13h-19zM1.500 2.500l9.500 7.500 9.500-7.500"/></svg>';
 function lxRow(r, i){
-  const top = `top:${LX.y[i]}px;--d:${Math.min(r.d, 8)}${r.w ? `;--g:${r.w}px` : ''}`; if (r.k==='-') return `<div class="sepa k-${lxTint(r.g)}${r.top ? ' top' : ''}" role="presentation" data-i="${i}" style="${top}"><span title="${esc(r.g[1])}. Clic derecho: cambiar el color"><b>${esc(r.g[1])}</b></span></div>`;
-  if (r.k==='~') return `<div class="sue" role="presentation" data-i="${i}" style="${top}"><b>Sueltas</b> · ${nf(r.n)} ${r.n===1?'ficha':'fichas'}</div>`;
+  const top = `top:${LX.y[i]}px;--d:${Math.min(r.d, 8)}${r.w ? `;--g:${r.w}px` : ''}`; if (r.k==='-') return `<div class="sepa k-${lxTint(r.g)}" role="presentation" data-i="${i}" style="${top}"><span title="${esc(r.g[1])}. Clic derecho: cambiar el color"><b>${esc(r.g[1])}</b></span></div>`;
+  if (r.k==='~') return `<div class="sue" role="presentation" data-i="${i}" style="${top}">${r.sub ? '<b>Sueltas</b> · ' : ''}${nf(r.n)} ${r.n===1?'ficha':'fichas'}</div>`;
   const key = r.k + ':' + r.id, cls = (key===LX.sel ? ' sel' : '') + (LX.set.has(key) ? ' pick' : ''), at = `id="lr${i}" role="treeitem" aria-level="${r.d+1}" aria-selected="${LX.set.has(key)}" data-i="${i}" draggable="true" style="${top}"`;
   if (r.k==='s'){ const p = S.stacks.get(r.id), n = cardsIn(r.id).length, s = subPiles(r.id).length, x = [s ? `${s} ${s===1?'pila':'pilas'}` : '', n || !s ? `${n} ${n===1?'ficha':'fichas'}` : ''].filter(Boolean).join(' · ');
     return `<div class="lr lp${p.env ? ' sob' : ''}${r.on ? ' on' : ''}${cls}" ${at} aria-expanded="${!!r.on}" data-pile="${esc(r.id)}"><span class="n"></span><span class="t"><button class="car" tabindex="-1" data-lt aria-label="${r.on ? 'Plegar' : 'Desplegar'} ${esc(p.name)}"></button>${p.env ? LX_ENV : ''}<b>${esc(p.name)}</b><em>${x}</em></span><span class="m"></span><span class="f"><button class="lgo" tabindex="-1" data-lgo title="Entrar a la pila">Abrir</button></span></div>`; }
@@ -4146,7 +4148,7 @@ function lxMulti(d, b){ const ks = lxKeys(); if (d==='x'){ LX.many = false; LX.s
 $('desk').addEventListener('click', e=>{
   const l = $('lx'); if (!l?.contains(e.target)) return; const q = s => e.target.closest(s); let b;
   if ((b = q('[data-f]'))) return lxFilter(b.dataset.f, b); if ((b = q('[data-m]'))) return lxMulti(b.dataset.m, b); if ((b = q('[data-so]'))){ const s = b.dataset.so, p = lxP(); lxSet((p.so||'m')!==s ? {so:s, rv:false} : !p.rv ? {rv:true} : {so:'m', rv:false}); render(); $('lxS').scrollTop = 0; return; }
-  if ((b = q('#lxT button'))){ { const i = +b.dataset.j; $('lxS').scrollTop = Math.max(0, LX.y[i] - (LX.rows[i].top ? 0 : LX_TAB - 6)); lxPaint(); } return; }
+  if ((b = q('#lxT button'))){ { const i = +b.dataset.j; $('lxS').scrollTop = Math.max(0, LX.y[i] - (LX_TAB - 6)); lxPaint(); } return; }
   if ((b = q('[data-p]'))){ const id = LX.sel.slice(2); if (b.dataset.p==='go') location.hash = id; else if (b.dataset.p==='new') create(); else openDesc(id, b); return; }
   const r = q('.lr'); if (!r || q('.lren')) return; e.preventDefault(); const i = +r.dataset.i, k = lxKey(i), pile = k[0]==='s'; $('lxS').focus({preventScroll:true});
   if (q('[data-lgo]')){ location.hash = k.slice(2); return; } if ((b = q('[data-ltg]'))){ lxSet({tg:b.dataset.ltg}); render(); $('lxS').scrollTop = 0; return; } if ((b = q('[data-lcn]'))){ lxPick(k); lxLinks(k.slice(2), lxAt(b)); return; }
