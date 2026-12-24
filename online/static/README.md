@@ -12,6 +12,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 
 ## Un vistazo
 
+| La lista es el índice del fichero, con la ficha elegida al costado |
+| --- |
+| ![El índice ordenado por título, con separadores de cartulina, una pila desplegada y una ficha abierta al lado](indice.webp) |
+
 | Escribir una ficha | El dorso, con sus datos y vínculos |
 | --- | --- |
 | ![Una ficha abierta para escribir](ficha.webp) | ![El dorso de la ficha, con número, pila, etiquetas y fichas relacionadas](dorso.webp) |
@@ -44,7 +48,8 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
 - Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
 - Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
-- Cuatro vistas de lo mismo: tarjetas, lista, corcho libre y mapa de vínculos.
+- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Al pasar de una a otra seguís en la misma ficha.
+- El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
 - Buscador de fichas, pilas, notas, carteles y archivos.
 
 **Armar el corcho**
