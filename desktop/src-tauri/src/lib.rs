@@ -255,7 +255,7 @@ fn parse_range(v: &str) -> Option<(usize, Option<usize>)> {
     Some((a.parse().ok()?, if b.is_empty() { None } else { Some(b.parse().ok()?) }))
 }
 
-/// Guarda un archivo armado por la interfaz (PDF de fichas, imagen del corcho) donde elija la persona.
+/// Guarda un archivo armado por la interfaz (PDF de fichas, imagen del corcho, página web) donde elija la persona.
 /// La ruta sale siempre del diálogo nativo, nunca de la interfaz. Devuelve false si se cancela.
 #[tauri::command]
 async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Request<'_>) -> Result<bool, String> {
@@ -277,6 +277,7 @@ async fn save_file(app: tauri::AppHandle, window: tauri::Window, request: Reques
             match ext.as_str() {
                 "pdf" => "Documento PDF",
                 "zip" => "Respaldo de DevilCards",
+                "html" => "Página web",
                 _ => "Imagen",
             },
             &[ext.as_str()],

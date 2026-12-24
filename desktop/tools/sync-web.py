@@ -148,6 +148,9 @@ def main(src):
 
     # Recortar una foto: foto:// es otro origen y bloquearía el lienzo, así que se dibuja una copia local (desktop.js).
     js = sub(js, "async function cutImg(im, r){\n", "async function cutImg(im, r){\n  im = await cleanImg(im);\n", "recortar fotos")
+    # Lo mismo al exportar el corcho como página web: sin esto las fotos no entrarían en el archivo.
+    js = sub(js, "const im = new Image(); im.src = n.img.id ? DC.fileUrl(n.img.id) : n.img.src; await im.decode();",
+             "let im = new Image(); im.src = n.img.id ? DC.fileUrl(n.img.id) : n.img.src; await im.decode(); im = await cleanImg(im);", "fotos de la página web")
 
     # Guardar PDF e imágenes: siempre por el diálogo nativo (DC.saveFile).
     js = sub(js, r"async function saveFile\(name, blob\)\{.*?\n\}\n", "const saveFile = (name, blob) => DC.saveFile(name, blob);\n", "guardar archivos", regex=True)

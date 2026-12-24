@@ -86,6 +86,8 @@ body.focusmode .winctl{display:none}
   html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))) > .mid{flex:1 0 auto;width:auto}
   html:not([data-platform=web]) .bar:not(:has(.mid.pv:not(.folded))) > .search{flex:0 1 220px;width:auto;min-width:44px}
 }
+/* entre 860 y 940 el buscador quedaba de un par de letras: el nombre se esconde antes que en la web */
+@media (min-width:861px) and (max-width:940px){html:not([data-platform=web]) .bar .mark{margin:0 6px 0 0}html:not([data-platform=web]) .mark span{display:none}}
 @media (min-width:701px) and (max-width:800px){
   html:not([data-platform=web]) .bar .seg button{min-width:0;width:31px;padding:0}
   html:not([data-platform=web]) .bar .tabs .tab{font-size:16px;padding-left:9px;padding-right:9px}

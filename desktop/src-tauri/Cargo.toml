@@ -1,6 +1,6 @@
 [package]
 name = "devilcards"
-version = "1.12.0"
+version = "1.16.0"
 description = "DevilCards: notas en fichas analógicas de hasta 666 caracteres"
 authors = ["benabhi"]
 edition = "2021"
