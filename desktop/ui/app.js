@@ -3469,7 +3469,7 @@ function mapReady(){
   if (MV.focus){ const id = MV.focus; MV.focus = null; const el = m.querySelector(`[data-id="${CSS.escape(id)}"]`); if (!el) return;
     if (el.classList.contains('mnode')){ const [x,y] = MV.pos.get(id); MV.z = Math.max(MV.z, 1); MV.x = m.clientWidth*.42 - x*MV.z; MV.y = m.clientHeight*.42 - y*MV.z; mapView(); mapLit(id); }
     else { if (m.querySelector('.mpanel.fold')) mapFold(); el.scrollIntoView({block:'nearest'}); }
-    el.classList.add('found'); setTimeout(()=>el.classList.remove('found'), 1800); el.focus({preventScroll:true}); }
+    el.classList.add('hallada'); setTimeout(()=>el.classList.remove('hallada'), 1800); el.focus({preventScroll:true}); }
 }
 function mapLit(id){
   const m = $('lmap'); if (!m) return; m.classList.toggle('lit', !!id); const near = new Set([id]);
@@ -3909,7 +3909,7 @@ function lxStat(){ const n = LX.cs; let w = 0, l = 0; if (n <= 600) for (const i
 function lxBuild(){
   const {v, f, q, cards} = LX.ctx, p = lxP(), so = p.so || 'm', R = [], op = p.open || {}; LX.adj = null; LX.cs = 0;
   LX.flat = !!(q || p.flat || lxFiltered());
-  const put1 = (l, d, sec, sub, open) => { l = lxSort(l); LX.cs += l.length; let last = null, cut = so!=='m' && l.length >= 6;
+  const put1 = (l, d, sec, sub, open) => { l = lxSort(l); LX.cs += l.length; let last = null, cut = so!=='m';
     const step = cut && so==='n' ? [10,20,50,100,200,500].find(s=>Math.max(...l.map(c=>lxI(c).num))/s <= 16) || 1000 : 0; if (cut){ const g = new Set(); for (const c of l){ g.add(lxGroup(c, so, step)[0]); if (g.size > 1) break; } cut = g.size > 1; }
     const w = cut ? Math.min(168, 44 + 9*Math.max(3, ...l.map(c=>lxGroup(c, so, step)[1].length))) : 0; // lugar para la lengüeta, que sube sobre el renglón de arriba sin taparlo
     /* la primera lengüeta se apoya en el renglón de su pila; si no lo tiene justo arriba, en uno que dice cuántas fichas siguen */
