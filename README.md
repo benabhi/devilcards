@@ -38,6 +38,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Las fichas de una etiqueta abiertas en abanico, colgadas de una argolla](online/static/argolla.webp) | ![El panel para traer fotos, PDF y audios de otros corchos](online/static/traer.webp) |
 
+| Exportar un corcho | La página, en la compu y en el celular |
+| --- | --- |
+| ![La ventana de exportar, con lo que se puede incluir en la página](online/static/exportar.webp) | ![El corcho exportado, abierto en un navegador y en un teléfono con una ficha en grande](online/static/pagina.webp) |
+
 | Ficheros y papelera | En la compu y en el celular |
 | --- | --- |
 | ![Tres cajones de madera con sus rótulos y la papelera](online/static/ficheros.webp) | ![Las mismas fichas en una compu y en un celular](online/static/sincronizar.webp) |
@@ -72,6 +76,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 
 **Llevar y compartir**
 - Fichas en PDF a tamaño real, el corcho como imagen y un respaldo completo en un solo archivo.
+- Un corcho o el tablero entero como página web: un solo archivo que se abre en cualquier navegador, sin internet, para recorrer, buscar y leer sin cambiar nada. Vos elegís si van las fotos, los archivos, los dorsos y lo que guardan los sobres; lo que dejás afuera no queda en el archivo.
 - Sincronización opcional entre equipos con un repo privado tuyo de GitHub. Guarda en segundo plano y funciona sin conexión.
 - App de escritorio que guarda en tu equipo, avisa cuando hay una versión nueva y se actualiza con un clic.
 - Pensada también para el celular: dedo apoyado para ver las opciones, dos dedos para acercar y recorrer.
@@ -99,6 +104,9 @@ node online/test/lista.js                   # el índice: teclado, pilas, orden,
 node online/test/marcas.js                  # clip, sobre y marcas
 node online/test/adhesivos.js               # fechador, stickers, letras, lápiz y señaladores
 node online/test/hilos.js                   # pasar la punta de un hilo a otra chinche
+node online/test/argolla.js                 # argollas de etiquetas
+node online/test/fotos.js                   # la misma foto o documento en varias pizarras
+node online/test/pagina.js                  # exportar como página web: sin red y sin lo que no se incluyó
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
 

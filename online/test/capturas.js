@@ -18,6 +18,8 @@ const data = [
   ['threads', {id: 't1', a: 'f', b: 'g', color: 'roja', slack: .4, labels: [], arrow: 1, updated: now}],
   ['threads', {id: 't2', a: 'g', b: 'n1', color: 'azul', slack: .5, labels: [{id: 'x', v: 'seguir acá', lp: .5}], updated: now}],
 ];
+/* una compu y un celular lado a lado, sobre madera oscura */
+const marco = (l, w, m, top, left) => `<body style="margin:0;height:100vh;background:radial-gradient(#4a2f20,#1a100b);position:relative"><img src="data:image/png;base64,${l[0]}" style="position:absolute;left:${left}px;top:${top}px;width:${w}px;border-radius:9px;box-shadow:0 0 0 7px #0d0907,0 30px 60px #000a"><img src="data:image/png;base64,${l[1]}" style="position:absolute;right:36px;top:${top + 24}px;width:${m}px;border-radius:26px;box-shadow:0 0 0 9px #0d0907,0 0 0 10px #5b4634,0 26px 50px #000c">`;
 (async () => {
   const b = await chromium.launch({args: ['--disable-features=LocalNetworkAccessChecks']}), p = await b.newPage({viewport: {width: 1440, height: 860}, locale: 'es-AR'}), snap = async (n, q = p) => { await q.screenshot({path: `/tmp/${n}.png`}); execFileSync('python3', ['-c', `from PIL import Image; Image.open('/tmp/${n}.png').convert('RGB').save('${OUT}/${n}.webp', quality=86)`]); };
   await p.goto('http://localhost:8133/'); await p.locator('.ghf').waitFor(); await p.keyboard.press('Escape');
@@ -68,7 +70,12 @@ const data = [
       d.push(img('cohete', {id: 'f1', text: 'El despegue', x: 90, y: 280, zt: 4}), img('luna', {id: 'f2', scope: 'v2', text: 'Luna llena', x: 90, y: 90, zt: 1}), img('tierra', {id: 'f3', scope: 'v2', text: 'Amanece la Tierra', x: 390, y: 90, zt: 1}), fl('pdf', {id: 'f4', ws: 'b2', x: 80, y: 80}, {kind: 'pdf', name: 'Guía de la muestra.pdf', size: 90000}), fl('mp3', {id: 'f5', ws: 'b2', x: 380, y: 80}, {kind: 'audio', name: 'Entrevista.mp3', size: 9000}));
       for (const [k, o] of d) await db.doc(`${P}${k === 'cards' ? '' : 'lists/' + k + '/'}${o.id}`).set(o); }, L);
     await q.reload(); await q.waitForTimeout(1200); await q.addStyleTag({content: '#toast,.toast{display:none!important}'}); await q.click('#vFree'); await q.waitForTimeout(1200); await q.evaluate(() => document.getElementById('bwrap').scrollTo(0, 0)); await q.click('.ring .et'); await q.mouse.move(700, 730); await q.waitForTimeout(1200); await snap('argolla', q); await q.click('.ring .et');
-    await q.click('#tAdd'); await q.click('#tBring'); await q.click('[data-bt=m]'); await q.mouse.move(420, 730); await q.waitForTimeout(1300); await snap('traer', q); await c.close(); }
+    await q.click('#tAdd'); await q.click('#tBring'); await q.click('[data-bt=m]'); await q.mouse.move(420, 730); await q.waitForTimeout(1300); await snap('traer', q);
+    /* exportar ese corcho como página web, y la página abierta en una compu y en un celular */
+    await q.keyboard.press('Escape'); await q.keyboard.press('Escape'); await q.waitForTimeout(300); await q.evaluate(() => document.getElementById('goExp').click()); await q.click('[data-xt=web]'); await q.locator('[data-web]:not(:disabled)').waitFor({timeout: 20000}); await q.waitForTimeout(300); await snap('exportar', q);
+    const [d] = await Promise.all([q.waitForEvent('download'), q.click('[data-web]')]); await d.saveAs('/tmp/pagina.html'); await c.close(); const fotos = [];
+    for (const [o, act] of [[{viewport: {width: 1010, height: 640}}, async () => {}], [{viewport: {width: 360, height: 700}, isMobile: true, hasTouch: true}, async g => { await g.locator('#board > [data-i]', {hasText: 'Primeras veces'}).tap(); await g.waitForTimeout(400); }]]) { const e = await b.newContext({deviceScaleFactor: 2, ...o}), g = await e.newPage(); await g.goto('file:///tmp/pagina.html'); await g.waitForTimeout(900); await act(g); fotos.push((await g.screenshot()).toString('base64')); await e.close(); }
+    const e = await b.newPage({viewport: {width: 1240, height: 740}}); await e.setContent(marco(fotos, 860, 270, 60, 40)); await e.waitForTimeout(400); await snap('pagina', e); await e.close(); }
   /* la compu y el celular con el mismo repo (GitHub de mentira) */
   const G = require('./github')(8134), R = 'yo/devilcards-datos', shots = []; G.make(R); const ok = q => q.waitForFunction(() => DCO.state === 'ok' && !DCO.pending(), null, {timeout: 12000});
   const device = async (o, act) => { const c = await b.newContext({locale: 'es-AR', deviceScaleFactor: 2, ...o}), q = await c.newPage();
@@ -78,6 +85,6 @@ const data = [
   await device({}, async q => { await seed(q, data); await ok(q); }); shots.pop();
   await device({viewport: {width: 1000, height: 640}}, async q => { await quiet(q); await q.click('#vFree'); await q.mouse.move(700, 630); await q.waitForTimeout(1800); await seed(q, data.filter(x => 'fgc'.includes(x[1].id)).map(([k, o]) => [k, {...o, updated: Date.now()}])); await q.locator('#sync', {hasText: 'por subir'}).waitFor(); });
   await device({viewport: {width: 360, height: 700}, isMobile: true, hasTouch: true}, async q => { await quiet(q); await q.waitForTimeout(1200); });
-  await p.setViewportSize({width: 1440, height: 860}); await p.setContent(`<body style="margin:0;height:860px;background:radial-gradient(#4a2f20,#1a100b);position:relative"><img src="data:image/png;base64,${shots[0]}" style="position:absolute;left:48px;top:88px;width:1010px;border-radius:9px;box-shadow:0 0 0 7px #0d0907,0 30px 60px #000a"><img src="data:image/png;base64,${shots[1]}" style="position:absolute;right:36px;top:112px;width:318px;border-radius:26px;box-shadow:0 0 0 9px #0d0907,0 0 0 10px #5b4634,0 26px 50px #000c">`);
+  await p.setViewportSize({width: 1440, height: 860}); await p.setContent(marco(shots, 1010, 318, 88, 48));
   await p.waitForTimeout(400); await snap('sincronizar'); await b.close(); s.close(); process.exit(0);
 })();
