@@ -34,6 +34,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](online/static/marcas.webp) | ![Los adhesivos del panel de marcas: banderitas, estrellitas, stickers y letras](online/static/panel.webp) |
 
+| Argolla de etiquetas | Fotos y documentos de otras pizarras |
+| --- | --- |
+| ![Las fichas de una etiqueta abiertas en abanico, colgadas de una argolla](online/static/argolla.webp) | ![El panel para traer fotos, PDF y audios de otros corchos](online/static/traer.webp) |
+
 | Ficheros y papelera | En la compu y en el celular |
 | --- | --- |
 | ![Tres cajones de madera con sus rótulos y la papelera](online/static/ficheros.webp) | ![Las mismas fichas en una compu y en un celular](online/static/sincronizar.webp) |
@@ -60,8 +64,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Hilos de colores entre chinches, que también se eligen de color, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
+- Argollas que juntan las fichas de una o varias etiquetas, estén donde estén. Se abren en abanico, se les suelta una ficha para etiquetarla y llevan al índice o al mapa ya filtrados.
 - Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, stickers, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
 - Fotos, PDF y audios. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
+- La misma foto, PDF o audio en varias pizarras, cada una con sus anotaciones y sin guardar el archivo dos veces. Se copia y se pega, o se trae desde un panel que los muestra todos.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
 **Llevar y compartir**
