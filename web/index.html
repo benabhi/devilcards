@@ -736,7 +736,7 @@ mark.hl{color:inherit;padding:0 .14em;margin:0 -.1em;border-radius:.25em .1em .3
 .ctx button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 10px 7px 8px;border:0;border-radius:4px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .ctx button:hover,.ctx button:focus-visible{outline:0;background:linear-gradient(#00000038,#0000001f);box-shadow:inset 0 1px 2px #0008,0 1px 0 #ffffff14}
 .ctx .ci{width:18px;height:18px;flex:none;opacity:.8}
-.ctx .ci svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ctx .ci svg{translate:0 -1px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .ctx kbd{margin-left:auto;font:11px var(--ui-font);opacity:.5}
 .ctx hr{border:0;height:1px;margin:5px 6px;background:#0000005c;box-shadow:0 1px 0 #ffffff14}
 .ctx .danger{color:#f0937f}
@@ -1439,13 +1439,14 @@ body.focusmode .shtabs,body.focusmode .shplus,body.focusmode .sdrawer{display:no
 #edMks{pointer-events:none}#edMks .mks{z-index:3}.ed .stamp{font-size:5cqi}.ed .dotm{width:4.300cqi;height:4.300cqi;top:1.100cqi;right:calc(1.700cqi + var(--i)*4.200cqi)}.ed .card.hasp .ttl{padding-right:calc(4cqi + var(--pd)*4.200cqi)}.ed .flg{right:0;width:6cqi;height:4cqi;font:700 2.600cqi/4.300cqi var(--type);padding-right:1cqi;background:linear-gradient(90deg,#ffffff80 0 30%,var(--c) 30%)}
 .ed .card.flipped #edMks{display:none}
 body.mkarm #desk .card[data-id],body.mkarm #desk .card[data-id] :is(.wl,.ul){cursor:copy}
-#desk .card[data-id] :is(.mks>i,.flg),#edMks :is(.mks>i,.flg){pointer-events:auto;cursor:grab;transition:scale .14s ease}#edMks :is(.mks>i,.flg){touch-action:none}
-@media (hover:hover){body:not(.mkarm) #desk .card[data-id] :is(.mks>i,.flg):hover,#edMks :is(.mks>i,.flg):hover{scale:1.09}}
-:is(.mks>i,.flg).fuera{visibility:hidden}.mkg{position:fixed!important;z-index:190;margin:0!important;pointer-events:none;translate:none}.mkg.saca{opacity:.72!important}i.mkg.saca:not(:empty){background-color:#f3ead6!important}
+#desk .card[data-id] :is(.mks>i,.flg,.mx-b,.mx-o),#edMks :is(.mks>i,.flg,.mx-b,.mx-o){pointer-events:auto;cursor:grab;transition:scale .14s ease}#edMks :is(.mks>i,.flg,.mx-b,.mx-o){touch-action:none}
+@media (hover:hover){body:not(.mkarm) #desk .card[data-id] :is(.mks>i,.flg,.mx-b,.mx-o):hover,#edMks :is(.mks>i,.flg,.mx-b,.mx-o):hover{scale:1.09}}
+:is(.mks>i,.flg,.mx-b,.mx-o).fuera{visibility:hidden}.mkg{position:fixed!important;z-index:190;margin:0!important;pointer-events:none;translate:none}.mkg.saca{opacity:.72!important}i.mkg.saca:not(:empty){background-color:#f3ead6!important}
 .mktip{position:fixed;z-index:191;pointer-events:none;translate:16px 18px;padding:5px 9px 3px;border-radius:3px;background:#2b1d14;color:#f1e6d6;font:12.5px/1.3 var(--type);box-shadow:0 2px 6px #0009;white-space:nowrap}
 .csw{display:flex;gap:7px;padding:7px 8px 8px 36px}.csw.con{align-items:center;gap:6px}.csw.con>span{margin-right:auto;padding-right:8px;font:inherit;color:#f0e6d8}.ctx .csw button{width:24px;height:24px;padding:0;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px #fff5}.ctx .csw button.est{border-radius:4px;background:var(--e) center/100% no-repeat;box-shadow:none}.ctx .csw button[aria-checked=true]{box-shadow:0 0 0 2px #f3ecdc}.ctx .csw button:focus-visible{outline:2px solid #e8c27a;outline-offset:2px}
 #marks{position:fixed;right:26px;top:112px;z-index:70;width:300px;max-height:calc(100dvh - 172px);display:flex;flex-direction:column;box-sizing:border-box;padding:12px 0 10px;border-radius:9px;color:#eadfce;font:13px var(--type);background:linear-gradient(#0002,#0006),url(img/madera.webp) center/420px;box-shadow:0 16px 36px #000d,0 1.5px 0 #ffffff26 inset,0 -2px 0 #0006 inset,0 0 0 1px #000b;animation:bringin .16s ease-out}
 body:has(.sdrawer) #marks{right:274px}
+@media (min-width:700px){#marks.low{top:auto;bottom:64px}} /* en las tarjetas, abajo: arriba están las fichas */
 .mkh{flex:none;position:relative;min-height:23px;margin:0 12px 11px}
 .mkp{position:relative;margin:0 auto;width:112px;height:23px;display:grid;place-items:center;border-radius:3px;font:700 13px var(--type);letter-spacing:.18em;text-indent:.18em;color:#3b2609;text-shadow:0 1px 0 #ffeebc99;background:linear-gradient(170deg,#e6c983,#b68e45 55%,#d2ac61);box-shadow:0 1px 2px #000b,inset 0 1px 0 #fff6d699}
 .mkp::before,.mkp::after{content:"";position:absolute;top:9px;width:5px;height:5px;border-radius:50%;background:linear-gradient(135deg,#7d5a20 45%,#4d350f 45% 60%,#9c7631 60%)}.mkp::before{left:5px}.mkp::after{right:5px}
@@ -1487,6 +1488,28 @@ body:has(.sdrawer) #marks{right:274px}
 @media (max-width:699px){#marks,body:has(.sdrawer) #marks{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;max-height:min(76dvh,600px);z-index:120}.mkfly #marks{opacity:.1;pointer-events:none}
   .mkarm #marks .mkb,.mkarm .mkp{display:none}.mkarm #marks{padding-block:6px}.mkarm .mkh{display:flex;align-items:center;min-height:36px;margin-bottom:0;padding-right:34px}.mkarm .mkhh{display:block}.mkarm .mkh .bx{top:0}
   .kb #marks{bottom:var(--kbh);max-height:calc(var(--vvh) - 12px)}#stNew,#mkCh{font-size:16px}.stq{--sz:0}.mki{gap:10px}.mki [data-ink]{width:42px;height:36px;padding:4px}.fech{padding:4px}.fech b{font-size:13px;line-height:28px;padding:0 5px}.flq,#mkCh{height:44px}#mkCh{width:42px}.dtq{height:52px}.mkw{min-height:40px}.mkw b{width:24px;height:24px;line-height:24px}.stx{width:24px;height:24px;line-height:24px;right:-5px;top:13px}}
+.mx{position:absolute;font-size:10cqi;translate:-50% -50%;rotate:var(--sr,0deg);background-position:center;background-size:contain;background-repeat:no-repeat;font-style:normal}
+.mx-j{width:1.56em;height:1.56em}.mx-tilde{width:2.500em;height:2.250em}.mx-cruz{width:2.200em;height:2.200em}.mx-c{width:3.800em;height:3.800em}
+.mx-b{z-index:3;top:-.2em;width:.74em;height:1.760em;translate:-50% 0}.slot .mx-b,.tcard .mx-b,.xcard .mx-b{top:0}
+.mx-l,.dy{display:inline-grid;place-items:center;box-sizing:border-box;border-radius:2px;font:700 5.600cqi/1 var(--type);color:#f7f3ea;text-shadow:0 1px 0 #000;background:linear-gradient(#ffffff38,#fff0 22%,#0000 78%,#0006),#23201e;box-shadow:0 1px 2px #0008,0 0 0 .5px #000}.mx-l{min-width:1.500em;height:1.650em;padding:.18em .25em 0}
+.mx-d{font:400 4.400cqi/1 var(--type);padding:.3em .6em .12em;border:.12em solid var(--c);border-radius:.2em;color:var(--c);text-align:center;opacity:.8;white-space:nowrap}.mx-d em{display:block;font-style:normal;font-size:.66em;letter-spacing:.13em;padding-bottom:.18em;border-bottom:.09em solid}.mx-d b{display:block;font-weight:700;padding-top:.28em}
+.rnd{position:relative;display:inline-block;max-width:100%;vertical-align:top}.rnd>span{display:block;overflow:hidden;text-overflow:ellipsis}.mx-o{inset:.02em -.62em -.04em -.55em;translate:none;font-size:inherit;background-size:100% 100%;pointer-events:none}
+.ed .mx{font-size:6.800cqi}.ed .mx-l{font-size:3.900cqi}.ed .mx-d{font-size:3.100cqi}.ed .mx-b{top:-.12em}.ed .mx-o{font-size:inherit}
+.mx.mkg{translate:none}.mx.mkg.saca{background-color:#0000!important}.mx-l.mkg.saca{background-color:#23201e!important}
+.ico :is(.mx-j,.mx-l,.mx-c,.mx-d),.tam1 :is(.mx-j,.mx-l,.mx-c,.mx-d){display:none}
+.ico .mx-h{font-size:12px;left:74%!important;top:66%!important}.ico .mx-b{font-size:14px;top:-3px}.tam1 .mx-h{font-size:14px;left:auto!important;right:-4px;top:69%!important}.tam1 .mx-b{font-size:16px;top:-3px}
+.lr .mxl{width:17px;height:17px;background-position:center;background-size:contain;background-repeat:no-repeat;pointer-events:auto;cursor:grab}.lr .mxl.dy{display:grid;font-size:11px;padding-top:2px;color:#f7f3ea}
+.mkc{flex:none;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 12px 10px}.mkc button{height:33px;padding:2px 0 0;border:0;border-radius:4px;font:13px var(--type);color:#d9c8ad;cursor:pointer;background:linear-gradient(#ffffff17,#0003),url(img/madera.webp) 30% 20%/300px;box-shadow:inset 0 1px 0 #ffffff26,0 0 0 1px #0008,0 3px 5px #0008}.mkc button:hover{color:#fff}.mkc [aria-selected=true]{color:#ffcf8a;background:#0006;box-shadow:inset 0 2px 5px #000d,0 1px 0 #ffffff1c}
+.mxq{border:0;padding:0;background-color:#0000;cursor:grab;touch-action:none;transition:translate .14s ease,scale .14s ease}.mxq i{display:block;background-position:center;background-size:contain;background-repeat:no-repeat;font-style:normal}@media (hover:hover){.mxq:hover{scale:1.08}}
+.mxq[aria-pressed=true]{scale:1.08;outline:2px solid #e8c27a;outline-offset:1px;border-radius:4px}
+.lam{padding:6px;gap:2px;rotate:.3deg}.lam::after{display:none}.lam .mxq{flex:1;min-width:0}.lam .mxq i{height:40px}
+.dys{display:flex;gap:5px;align-items:center}.mxq.dy{flex:1;min-width:0;max-width:30px;height:32px;padding-top:3px;font-size:18px}#mkLt{flex:none;width:32px;height:32px;box-sizing:border-box;border:0;border-radius:4px;padding:2px 0 0;margin-left:auto;text-align:center;text-transform:uppercase;font:700 16px var(--type);color:#1d1713;background:linear-gradient(90deg,#b5a88d,#f6eedb 30% 70%,#b5a88d);box-shadow:0 0 0 2px #b08a45,0 2px 3px #000b;outline:none}#mkLt:focus{box-shadow:0 0 0 2px #f0d38f,0 0 0 4px #e8c27a66}
+.fdq{display:flex;align-items:center;gap:14px;color:#cdbd9d;font:13px/1.25 var(--type)}.pap.mxq{flex:none;padding:7px 9px;border-radius:2px;background:#f7f3e7;box-shadow:0 2px 4px #0009;color:#b3261e}.pap .mx-d{--c:#b3261e;font-size:14.5px;opacity:.85}.taz.mxq{padding:3px}.taz i{width:56px;height:56px}
+.hojl{display:flex;align-items:center;justify-content:space-around;padding:8px 6px 6px;border-radius:2px;background:repeating-linear-gradient(#0000 0 15px,#4a7ac02e 15px 16px),#f7f3e7;box-shadow:0 2px 4px #0009}.hojl i{width:46px;height:42px}.hojl .cc i{width:112px;height:32px}
+.lap{height:15px;margin:9px 2px 0;background:linear-gradient(#ffffff55,#0000 40%,#0005),linear-gradient(90deg,#26201c 0 7px,#e9c793 7px 34px,#b3261e 34px calc(100% - 22px),#cfc7b8 calc(100% - 22px) calc(100% - 12px),#b3261e 0);clip-path:polygon(0 50%,34px 0,100% 0,100% 100%,34px 100%)}
+.cint{display:flex;justify-content:space-around}.cint i{width:28px;height:60px}
+.wx i{width:24px;height:24px;background-position:center;background-size:contain;background-repeat:no-repeat}.wx .dy{font-size:14px;padding-top:3px;color:#f7f3ea;background:#23201e}.wx .fdt{width:auto;height:auto;padding:5px 5px 2px;border:1.5px solid;border-radius:2px;color:var(--c);background:#f3ead6}
+.mkh{cursor:move}@media (max-width:699px){.mkh{cursor:auto}.mkc button{height:44px}.lam .mxq i{height:46px}.mxq.dy{max-width:none;height:44px}#mkLt{width:42px;height:44px}.cint .mxq{min-width:44px;display:grid;place-items:center}.hojl i{height:46px}}
 /* clip */
 .bi.clp{transform:translate(var(--fx,0),var(--fy,0)) rotate(var(--r))}.bi.clp .pin{opacity:0}.bi.clp:not(.atras):hover .pin,.bi.clp .pin.target{opacity:1}
 .clipb{position:absolute;z-index:8;right:36px;top:calc(-14px - 7px*var(--d));width:27px;height:76px;padding:0;border:0;background:none;rotate:-1deg;cursor:pointer;touch-action:none}.clipb svg{display:block;width:100%;height:100%;overflow:visible}.clipb:hover{filter:brightness(1.1)}
@@ -1556,6 +1579,7 @@ body:has(.sdrawer) #marks{right:274px}
   .xpanel{padding:18px 16px}.xb .tb{height:42px}.sheetbox{padding:10px;place-items:start center;padding-top:max(10px,6vh)}
   .toast{width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;white-space:normal;line-height:1.3;padding-block:8px;border-radius:20px}
   body:has(#ed:not([hidden])) .toast{bottom:calc(112px + env(safe-area-inset-bottom))} /* que no tape la barra de la ficha */
+  .contams .toast{bottom:calc(112px + env(safe-area-inset-bottom))}
 }
 @media (max-width:389px){.btools:not(.folded) .tbody{column-gap:4px}.btools .addcarton{flex-basis:28px}}
 /* celular acostado: casi toda la altura para el corcho y la ficha */
@@ -1585,7 +1609,7 @@ body:has(.sdrawer) #marks{right:274px}
 .grid.tam1{grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px 11px}
 .grid.tam3{grid-template-columns:repeat(auto-fill,minmax(min(100%,370px),1fr));gap:20px 18px}
 /* íconos: la ficha es una hojita con su título abajo. Lo que no se ve no se dibuja */
-.ico.ico.ico{--ih:60px;display:block;box-sizing:border-box;height:calc(var(--ih) + 46px);margin:0;padding:8px 2px 0;border:0;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;container-type:normal;content-visibility:auto;color:#eadfce;cursor:pointer;text-align:center;text-decoration:none}
+.ico.ico.ico{--ih:60px;display:block;box-sizing:border-box;height:calc(var(--ih) + 46px);margin:0;padding:8px 2px 0;border:0;aspect-ratio:auto;background:none;box-shadow:none;overflow:visible;container-type:normal;color:#eadfce;cursor:pointer;text-align:center;text-decoration:none}
 .ico.card::after{display:none}.ico.tdrag{box-shadow:none!important}
 .ip{--l:#c8261b9e;position:relative;display:block;width:min(100%,100px);height:var(--ih);margin:0 auto;border-radius:2px;background:var(--paper);box-shadow:0 1px 1px #0003,0 4px 7px -3px #0009;transition:box-shadow .15s ease;pointer-events:none}
 .ico.r-rayada .ip{background:linear-gradient(var(--l),var(--l)) 0 25%/100% 1.5px no-repeat,repeating-linear-gradient(#0000 0 8px,#4a7ac04d 8px 9px) 0 17px no-repeat,var(--paper)}
@@ -1597,7 +1621,7 @@ body:has(.sdrawer) #marks{right:274px}
 .ico .cpin{width:13px;height:13px;margin-left:-6px;top:-6px}.ico .stamp{display:none}
 .ico .dotm{width:16px;height:16px;top:3px;right:calc(3px + var(--i)*13px)}
 .ico .flg{top:max(21px,var(--ft,calc(27% + var(--i)*17.300%)));right:-4px;width:13px;height:9px;padding:0;font-size:0}
-#desk .ico.ico[data-id] :is(.mks>i,.flg){pointer-events:none}
+#desk .ico.ico[data-id] :is(.mks>i,.flg,.mx-b,.mx-o){pointer-events:none}
 /* pilas y sobres en chico */
 .pile.ico .ip{background:linear-gradient(#c8261b9e,#c8261b9e) 0 25%/100% 1.5px no-repeat,var(--paper);transform:rotate(-1deg)}
 .pile.ico .ip::before,.pile.ico .ip::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:2px;background:var(--p1);transform:translate(4px,4px) rotate(4deg);box-shadow:0 1px 2px #0007}.pile.ico .ip::after{background:var(--p2);transform:translate(-3px,3px) rotate(-3.5deg)}.pile.ico .ip{isolation:isolate}
@@ -1610,7 +1634,7 @@ body:has(.sdrawer) #marks{right:274px}
 .pile.ico.drop .ip{outline:3px dashed var(--red);outline-offset:4px}
 /* chicas: título y dos renglones, sin pie. El alto es fijo, así entran renglones enteros */
 .tam1 > .card,.tam1 > .pile .card,.tam1 .env{aspect-ratio:auto;height:71px}
-.tam1 > .card:not(.hasf,.pinned){content-visibility:auto}
+.cv .ico.ico.ico,.cv .tam1 > .card:not(.hasf,.pinned){content-visibility:auto}
 .tam1 .card .face{font-size:13px;padding-bottom:0}.tam1 > .card .foot,.tam1 .stamp,.tam1 .pdesc{display:none}
 .tam1.grid .card .txt{-webkit-mask-image:none;mask-image:none;flex:none;height:calc(var(--lh)*2)}
 .tam1 .dotm{width:16px;height:16px;top:5px;right:calc(6px + var(--i)*15px)}.tam1 .card.hasp .ttl{padding-right:calc(8px + var(--pd)*15px)}
@@ -1636,6 +1660,7 @@ body:has(.sdrawer) #marks{right:274px}
 .tams button::after{content:attr(data-n);position:absolute;left:0;bottom:calc(100% + 12px);translate:0 4px;padding:4px 9px 3px;font:12.5px/1.25 var(--ui-font);color:#33261c;white-space:nowrap;background:#efe3c8;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 6px #000a;opacity:0;pointer-events:none;transition:opacity .12s,translate .12s}
 @media (hover:hover){.tams button:is(:hover,:focus-visible)::after{opacity:1;translate:0 0;transition-delay:.12s}}
 .tams.dice button[aria-pressed=true]::after{opacity:1;translate:0 0}
+.tams u{width:1px;margin:4px 2px;background:#00000059;box-shadow:1px 0 0 #ffffff14}#tamMk svg{stroke-width:1.700;stroke-linejoin:round;stroke-linecap:round}@media (max-width:640px){.tams:not(.abre) u{display:none}}
 body.contams main{padding-bottom:128px}body.focusmode .tams{display:none}body:has(#ed:not([hidden])) .tams{visibility:hidden}
 @media (max-width:640px){
   .tams{left:12px}.tams button{width:48px;height:44px}.tams:not(.abre) button:not([aria-pressed=true]){display:none}
@@ -1651,7 +1676,7 @@ body.contams main{padding-bottom:128px}body.focusmode .tams{display:none}body:ha
 .lxf{container-type:inline-size;display:flex;align-items:center;gap:7px;height:32px;margin-bottom:8px;font:13px var(--type);flex:none}
 .lxf .chs{display:flex;gap:5px;flex:1;overflow-x:auto;scrollbar-width:none;padding:2px 1px}.lxf .chs::-webkit-scrollbar{display:none}
 .lxf small{font:12.5px var(--type);opacity:.8;white-space:nowrap}@container (max-width:690px){.lxf .cnt2{display:none}}
-.fch{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:28px;padding:1px 8px 0;border:0;border-radius:5px;color:#e6d9c5;font:13px var(--type);background:linear-gradient(#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
+.fch{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;height:28px;padding:3px 8px 0;border:0;border-radius:5px;color:#e6d9c5;font:13px var(--type);background:linear-gradient(#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a}
 .fch:hover{background:linear-gradient(#59402f,#3d2c21)}.fch[aria-pressed=true]{background:#0006;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff1c;color:#fff1dc}.fch[aria-pressed=true]:not(.all){color:#ffcf8a}
 .fch i{width:12px;height:12px;border-radius:2px;background:var(--c)}.fch i.dotm{position:static;width:15px;height:15px;margin:0;background-color:transparent}.fch svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6}.fch.warn{color:#ff9d8a}
 .hoja{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:2px;background:#f7f3e7;box-shadow:0 0 0 1px #0006;color:#24211e;color-scheme:light;font:14.5px var(--type)}
@@ -1696,24 +1721,36 @@ body.contams main{padding-bottom:128px}body.focusmode .tams{display:none}body:ha
 #lx .found{margin:0;padding:6px 12px 16px;max-width:none}#lx .found h2{color:#4a3517;margin:8px 0}
 .lxr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;min-height:0}.lxr .pile{width:min(100%,400px);margin:0}.lxr .pile .card{cursor:pointer}
 .wbar{display:flex;gap:7px;padding:7px;border-radius:8px;background:linear-gradient(#0002,#0005),url(img/madera.webp) center/420px;box-shadow:0 8px 18px #000b,inset 0 1px 0 #ffffff22;flex-wrap:wrap;justify-content:center}
-.dkb{display:none}
+.dko{display:none}
 /* la ficha de la derecha es el mismo editor de siempre, apoyado al lado del índice */
 html:not(.kb) .ed.dock{inset:auto;left:var(--dx);top:var(--dy);width:var(--dw);height:var(--dh);z-index:4;padding:0;gap:14px;pointer-events:none}
 html:not(.kb) .ed.dock>*{pointer-events:auto}html:not(.kb) .ed.dock .scrim{display:none}
 html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspect-ratio:5/3;box-shadow:0 2px 3px #0005,0 20px 34px -12px #000d}
 /* la perspectiva va en el giro: en el contenedor obliga a WebKit a componer la ficha en cada cuadro */
 .ed.dock{perspective:none}.ed.dock .card.turn{transform:perspective(1800px) rotateY(90deg) scale(1.02)!important}.ed.dock .card.turn2{transform:perspective(1800px) rotateY(-90deg) scale(1.02)!important}
-.ed.dock :is(#done,#prev,#next){display:none}.ed.dock .dkb{display:flex}.ed.dock #fontName{display:none}.ed.dock .sep{display:none}.ed.dock.typing .dkb{opacity:1}
+.ed.dock :is(#done,#prev,#next){display:none}.ed.dock #fontName{display:none}.ed.dock .sep{display:none}
 /* el dorso entra entero, sin recortar nada */
 .ed.dock .back{zoom:var(--bz,1)}
-.ed.dock .tools{gap:2px;padding:3px 6px}.ed.dock .tb{padding:0 9px;min-height:38px}
-.dkb .fch{height:30px}.dkb kbd{font:11px var(--type);opacity:.65}
-@media (max-width:1180px){.dkb kbd{display:none}.dkb .fch{padding:1px 8px 0}}
+/* una sola bandeja de madera: moverse, escribir otra, la ficha, dónde está y tirarla */
+.wbar,.ed.dock .tools{display:flex;align-items:center;gap:5px;padding:5px 6px;border-radius:7px;color:#efe4d2;background:linear-gradient(#00000026,#00000059),url(img/madera.webp) 0 0/500px;box-shadow:inset 0 1px 0 #ffffff1c,0 5px 14px #000b,0 0 0 1px #140a05;max-width:100%;box-sizing:border-box;flex-wrap:nowrap;justify-content:center}
+.ed.dock .dko{display:grid}.ed.dock.typing .tools{opacity:1!important}
+.ed.dock .tb,.wbar .wb{position:relative;flex:0 1 37px;width:37px;min-width:0;height:36px;min-height:0;padding:0;border:0;border-radius:6px;display:grid;place-items:center;color:#f3e8d6;background:linear-gradient(#4a3527,#33241b);box-shadow:inset 0 1px 0 #ffffff1f,0 1px 2px #000a;font:16px var(--type)}
+.wbar .wb.t{flex:0 1 auto;width:auto;padding:2px 13px 0;font-size:14px;white-space:nowrap}
+:is(.ed.dock .tb,.wbar .wb,.din button):hover{filter:brightness(1.18)}:is(.ed.dock .tb,.wbar .wb):is(:active,[aria-expanded=true]){background:#0000004d;box-shadow:inset 0 2px 4px #000c}
+.ed.dock .tb>svg,.wbar .wb>svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.din{align-items:center;height:36px;border-radius:6px;background:#0000004d;box-shadow:inset 0 2px 4px #000c,0 1px 0 #ffffff12;flex:none}.wbar .din,.ed.dock .din.dko{display:flex}
+.din button{position:relative;border:0;background:none;color:#f3e8d6;width:28px;height:36px;padding:0;display:grid;place-items:center}.din svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.din button:disabled{opacity:.3}
+.din b{font:600 12.5px var(--type);min-width:42px;text-align:center;white-space:nowrap;padding-top:2px}
+.ed.dock u.dko,.wbar u{display:block;flex:none;width:1px;align-self:stretch;margin:4px 1px;background:#00000059;box-shadow:1px 0 0 #ffffff14}
+@media (hover:hover){:is(.ed.dock .tools,.wbar) button[data-n]::after{content:attr(data-n);position:absolute;left:50%;bottom:calc(100% + 11px);translate:-50% 4px;padding:4px 9px 3px;font:12.5px/1.25 var(--ui-font);color:#33261c;white-space:nowrap;background:#efe3c8;border-radius:2px;box-shadow:0 1px 0 #fff8 inset,0 2px 6px #000a;opacity:0;pointer-events:none;transition:opacity .12s,translate .12s;z-index:3}
+:is(.ed.dock .tools,.wbar) button[data-n]:not([aria-expanded=true]):is(:hover,:focus-visible)::after{opacity:1;translate:-50% 0}}
+.ed.dock .chip{width:21px;height:21px}.ed.dock .chip i{width:9px;height:9px;right:-2px;bottom:-2px;box-shadow:0 0 0 1.5px #3a2a1f}
+@media (max-width:1120px){.ed.dock .tools{gap:3px;padding:5px 4px}.din button{width:22px}.din b{min-width:36px;font-size:12px}.ed.dock u.dko{margin-inline:0}}
 @media (max-width:700px){.lxh{display:none}.sue{padding-left:calc(42px + max(var(--d)*14px,var(--g,0px)))}.lr{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:0 10px 0 4px}.lr .f,.lr .ltg,.ltm,.lin{display:none}.lr .m{max-width:42vw}.lr .t{padding-left:max(var(--d,0)*14px,var(--g,0px))}.sepa span{left:36px}.fch{height:36px;padding-inline:12px}.lxf{height:40px}.caj{padding:7px}.lxfoot{padding-left:38px}.alf{top:60px}}
-@media (hover:none){.fch{height:36px}.lxf{height:40px}.lgo{opacity:1;padding:8px 12px 6px}.lcn{padding:9px 6px}.lr.lp .car{position:relative}.lr.lp .car::after{content:"";position:absolute;inset:-14px}.lxfoot button{padding:11px 16px 9px}.dkb .fch{height:40px}}
+@media (hover:none){.fch{height:36px}.lxf{height:40px}.lgo{opacity:1;padding:8px 12px 6px}.lcn{padding:9px 6px}.lr.lp .car{position:relative}.lr.lp .car::after{content:"";position:absolute;inset:-14px}.lxfoot button{padding:11px 16px 9px}.ed.dock .tools,.wbar{flex-wrap:wrap}.ed.dock .tb,.wbar .wb{flex:0 0 44px;height:44px}.wbar .wb.t{flex:none}.din,.din button{height:44px}.din button{width:44px}.ed.dock u.br{width:100%;height:0;margin:0;box-shadow:none}}
 @media (prefers-reduced-motion:reduce){.lr.spot{animation:none;background:#ffe9a8}.car::before{transition:none}}
-@media (min-width:900px){@container (max-width:640px){.lxf .fch{font-size:12px;padding:1px 6px 0;gap:4px}}@container (max-width:560px){.lxf .chs{gap:3px}.lxf .fch{font-size:11px;padding:1px 5px 0}.lxf .fch:not([aria-pressed=true]) i,.lxf .fch svg{display:none}}}
-.dkb .fch{gap:0}.dkb .fch span{white-space:pre}@media (max-width:1120px){.dkb{flex-wrap:nowrap}.dkb .fch span{display:none}:is(#dkCork,#dkMap){text-transform:capitalize}}
+@media (min-width:900px){@container (max-width:640px){.lxf .fch{font-size:12px;padding:3px 6px 0;gap:4px}}@container (max-width:560px){.lxf .chs{gap:3px}.lxf .fch{font-size:11px;padding:3px 5px 0}.lxf .fch:not([aria-pressed=true]) i,.lxf .fch svg{display:none}}}
+.fch>:is(i,svg){translate:0 -2px}#padBtn svg{translate:0 -1.5px}
 </style>
 </head>
 <body class="bg-quemado">
@@ -1778,6 +1815,8 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
     <button class="tb" id="prev" aria-label="Ficha anterior" title="Anterior (Alt+←)">‹</button>
     <button class="tb" id="next" aria-label="Ficha siguiente" title="Siguiente (Alt+→)">›</button>
     <span class="sep"></span>
+    <span class="din dko"><button id="dkUp" aria-label="Ficha anterior" data-n="Anterior (↑)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><b id="dkPos"></b><button id="dkDn" aria-label="Ficha siguiente" data-n="Siguiente (↓)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></span>
+    <button class="tb dko" id="dkNew" aria-label="Ficha nueva" data-n="Ficha nueva (Ctrl+Enter)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="14" height="11" rx="1"/><path d="M3 9.5h14"/><path d="M19 14v7M15.5 17.5h7" stroke-width="2.3"/></svg></button><u class="dko br"></u>
     <button class="tb" id="colBtn" aria-expanded="false" aria-label="Colores" title="Colores"><span class="chip" id="colChip"><i></i></span></button>
     <button class="tb" id="fontBtn" aria-expanded="false" title="Letra">Aa <span id="fontName"></span></button>
     <button class="tb" id="hlBtn" aria-expanded="false" aria-label="Resaltador" title="Resaltador (seleccioná texto)"><svg viewBox="0 0 24 24" class="i hlico" aria-hidden="true"><path d="M14.5 4.5l5 5-8 8H6.5v-5z" fill="var(--hlc,#ffe24a)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M6.5 12.5l5 5M4 20.5h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
@@ -1785,6 +1824,7 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
     <button class="tb" id="flipBtn" aria-label="Dar vuelta la ficha" title="Dar vuelta (Alt+V)">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>
     </button>
+    <u class="dko"></u><button class="tb dko" id="dkCork" aria-label="Ver en el corcho" data-n="Ver en el corcho"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><circle cx="7" cy="7" r="2.2"/><circle cx="17" cy="9" r="2.2"/><circle cx="10" cy="17" r="2.2"/><path d="M8.8 8.2 15.3 8.7M16 11l-4.6 4.6"/></svg></button><button class="tb dko" id="dkMap" aria-label="Ver en el mapa" data-n="Ver en el mapa"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><rect x="9" y="9.5" width="6" height="5" rx=".6"/><rect x="3.5" y="3.5" width="4.5" height="3.6" rx=".6"/><rect x="16.5" y="4.5" width="4" height="3.4" rx=".6"/><rect x="4.5" y="17" width="4.2" height="3.5" rx=".6"/><rect x="16" y="17" width="4.5" height="3.5" rx=".6"/><path d="M8 7l2 2.5M16.6 7.8 14.5 9.5M9.8 14.5 7.8 17M14.4 14.5l2.4 2.5"/></svg></button><u class="dko"></u>
     <button class="tb" id="del" aria-label="Tirar ficha" title="Tirar ficha">
       <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>
     </button>
@@ -1796,7 +1836,6 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
       <small>Tinta</small><div class="sw" id="swInk" role="group" aria-label="Color de la tinta"></div>
     </div>
   </div>
-  <div class="wbar dkb"><button class="fch" id="dkUp" aria-label="Ficha anterior" title="Anterior (↑ en el índice)">↑</button><button class="fch" id="dkDn" aria-label="Ficha siguiente" title="Siguiente (↓ en el índice)">↓</button><button class="fch" id="dkNew" title="Escribir otra ficha a continuación (Ctrl+Enter)">Ficha nueva</button><button class="fch" id="dkCork" title="Ir a la ficha en el corcho" aria-label="Ver en el corcho"><span>Ver en el </span>corcho</button><button class="fch" id="dkMap" title="Ver con qué se conecta" aria-label="Ver en el mapa"><span>Ver en el </span>mapa</button></div>
 </div>
 
 <div class="pop prefs" id="prefs" hidden>
@@ -1821,7 +1860,7 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
 
 <div class="pens" id="pens" hidden><span class="plist" id="penList"></span><button class="ptool" id="penUndo" title="Deshacer el último trazo" aria-label="Deshacer el último trazo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button><button class="ptb" id="penClear" title="Borrar todo el dibujo">Borrar</button><span class="tacts"><span class="psep"></span><button class="ptb" id="txEdit" title="Cambiar el texto (Enter)">Editar</button><button class="ptb" id="txDel" title="Quitar lo elegido (Supr)">Quitar</button></span><button class="ptb main" id="penDone">Listo</button></div>
 <div class="pens selbar" id="selbar" role="toolbar" aria-label="Selección" hidden><span class="plbl" id="selN"></span><span class="psep"></span><button class="ptb" id="selOrd">Ordenar</button><button class="ptb" id="selLock">Trabar</button><button class="ptb" id="selPile">Apilar</button><button class="ptb" id="selClip">Clip</button><button class="ptb" id="selMk">Marcas</button><button class="ptb" id="selExp">Exportar</button><button class="ptb" id="selTrash" title="Tirar (Supr)">Tirar</button><span class="psep"></span><button class="ptb" id="selX" title="Soltar la selección (Esc)" aria-label="Soltar la selección">✕</button></div>
-<div class="tams" id="tams" role="group" aria-label="Tamaño de las fichas" hidden><button data-tam="0" data-n="Íconos" aria-label="Fichas como íconos" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="5" width="4.5" height="4" rx=".5"/><rect x="3" y="13" width="4.5" height="4" rx=".5"/><rect x="10" y="5" width="4.5" height="4" rx=".5"/><rect x="10" y="13" width="4.5" height="4" rx=".5"/><rect x="17" y="5" width="4.5" height="4" rx=".5"/><rect x="17" y="13" width="4.5" height="4" rx=".5"/></svg></button><button data-tam="1" data-n="Chicas" aria-label="Fichas chicas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3" width="9" height="4" rx=".5"/><rect x="2.5" y="9" width="9" height="4" rx=".5"/><rect x="2.5" y="15" width="9" height="4" rx=".5"/><rect x="13.5" y="3" width="9" height="4" rx=".5"/><rect x="13.5" y="9" width="9" height="4" rx=".5"/><rect x="13.5" y="15" width="9" height="4" rx=".5"/></svg></button><button data-tam="2" data-n="Medianas" aria-label="Fichas medianas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="2.5" y="12" width="9" height="6.5" rx=".5"/><rect x="13.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="13.5" y="12" width="9" height="6.5" rx=".5"/></svg></button><button data-tam="3" data-n="Grandes" aria-label="Fichas grandes" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="4" width="19" height="14" rx=".8"/><path d="M3 8h19M6 11.500h12M6 14.500h8"/></svg></button></div>
+<div class="tams" id="tams" role="group" aria-label="Tamaño de las fichas" hidden><button data-tam="0" data-n="Íconos" aria-label="Fichas como íconos" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="5" width="4.5" height="4" rx=".5"/><rect x="3" y="13" width="4.5" height="4" rx=".5"/><rect x="10" y="5" width="4.5" height="4" rx=".5"/><rect x="10" y="13" width="4.5" height="4" rx=".5"/><rect x="17" y="5" width="4.5" height="4" rx=".5"/><rect x="17" y="13" width="4.5" height="4" rx=".5"/></svg></button><button data-tam="1" data-n="Chicas" aria-label="Fichas chicas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3" width="9" height="4" rx=".5"/><rect x="2.5" y="9" width="9" height="4" rx=".5"/><rect x="2.5" y="15" width="9" height="4" rx=".5"/><rect x="13.5" y="3" width="9" height="4" rx=".5"/><rect x="13.5" y="9" width="9" height="4" rx=".5"/><rect x="13.5" y="15" width="9" height="4" rx=".5"/></svg></button><button data-tam="2" data-n="Medianas" aria-label="Fichas medianas" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="2.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="2.5" y="12" width="9" height="6.5" rx=".5"/><rect x="13.5" y="3.5" width="9" height="6.5" rx=".5"/><rect x="13.5" y="12" width="9" height="6.5" rx=".5"/></svg></button><button data-tam="3" data-n="Grandes" aria-label="Fichas grandes" aria-pressed="false"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="3" y="4" width="19" height="14" rx=".8"/><path d="M3 8h19M6 11.500h12M6 14.500h8"/></svg></button><u aria-hidden="true"></u><button id="tamMk" data-n="Marcas" aria-label="Marcas: sellos, adhesivos y lápiz" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.500c.8-2 .7-3.300-.2-5A3.600 3.600 0 1 1 15.200 8.500c-.9 1.700-1 3-.2 5M5 13.500h14v4H5zM5 20.500h14"/></svg></button></div>
 <div class="mini" id="mini" hidden aria-label="Minimapa del corcho"></div>
 <div class="btools" id="btools" hidden>
   <button class="tfold" id="tFold" title="Guardar la bandeja" aria-label="Guardar la bandeja" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -2156,18 +2195,49 @@ function cardStyle(c){
   const f = by(FONTS,c.font), p = by(PAPERS,c.paper), k = by(INKS,c.ink);
   return `--paper:${p.hex};--ink:${k.hex};--ff:${f.fam};--s:${f.s}${c.mk?.p?.length ? ';--pd:' + c.mk.p.length : ''}`;
 }
-const cardClass = c => 'card r-' + by(RULES,c.rule).id + (isDevil(c.text) ? ' devil' : '') + (c.pinned ? ' pinned' : '') + (c.mk?.f?.length ? ' hasf' : '') + (c.mk?.p?.length ? ' hasp' : '') + (c.mk?.s?.length ? ' hass' : '');
-/* marcas: sellos (s), banderitas (f) y estrellitas (p). Campo `mk`, opcional: {s:[{t,c,d,x,y,r}], f:[{c,t,y}], p:[c]}. Sin filtros ni mezclas, para que miles de fichas sigan livianas */
+const cardClass = c => 'card r-' + by(RULES,c.rule).id + (isDevil(c.text) ? ' devil' : '') + (c.pinned ? ' pinned' : '') + (c.mk?.f?.length || hasRib(c) ? ' hasf' : '') + (c.mk?.p?.length ? ' hasp' : '') + (c.mk?.s?.length ? ' hass' : '');
+/* marcas: sellos (s), banderitas (f), estrellitas (p) y el resto en x. Campo `mk`, opcional: {s:[{t,c,d,x,y,r}], f:[{c,t,y}], p:[c], x:[{k,v,x,y,r,c}]}.
+   En x, k dice qué es: j sticker, l letra, h lápiz rojo (tilde, cruz, circulo), b señalador, c mancha de café, d fechador. Lo que no se conoce no se dibuja, pero se conserva. Sin filtros ni mezclas, para que miles de fichas sigan livianas */
 const INKST = [{id:'azul',hex:'#24509a'},{id:'roja',hex:'#b3261e'},{id:'verde',hex:'#2f7d3a'},{id:'negra',hex:'#2a2522'}];
 const FLAGS = [{id:'roja',hex:'#e4483b'},{id:'naranja',hex:'#f0a02c'},{id:'amarilla',hex:'#f2d545'},{id:'verde',hex:'#5fae5a'},{id:'azul',hex:'#4a8fd0'},{id:'violeta',hex:'#a06cc0'}];
 const DOTS = [{id:'rojo',hex:'#d3352a'},{id:'naranja',hex:'#ee8f22'},{id:'amarillo',hex:'#f0cf35'},{id:'verde',hex:'#3f9a50'},{id:'azul',hex:'#3a76bd'},{id:'negro',hex:'#2a2522'}];
 const DOTN = id => ({rojo:'roja',amarillo:'amarilla',negro:'negra'})[id] || id;
 const stDate = d => { const [y,m,x] = String(d).split('-').map(Number); return `${x} ${['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'][m-1] || ''} ${y}`; };
 const stampHTML = (x, i) => `<i class="stamp" data-mk="s${i}" style="--c:${by(INKST,x.c).hex};left:${((+x.x || .6)*100).toFixed(1)}%;top:${((+x.y || .66)*100).toFixed(1)}%;--sr:${+x.r || 0}deg">${esc(x.t)}${x.d ? `<small>${esc(stDate(x.d))}</small>` : ''}</i>`;
+const RIBS = [{id:'rojo',hex:'#b3261e'},{id:'naranja',hex:'#d58a1f'},{id:'amarillo',hex:'#d9b62c'},{id:'verde',hex:'#3b7d46'},{id:'azul',hex:'#2f5fa8'},{id:'negro',hex:'#2a2522'}];
+const XJ = {duda:'Duda', atencion:'Atención', idea:'Idea', favorito:'Favorito', mirar:'Para mirar', calavera:'Calavera'}, XH = {tilde:['Tilde','a'], cruz:['Cruz','a'], circulo:['Círculo','o']};
+/* cada dibujo es una sola imagen guardada en el estilo: mil fichas con tilde usan la misma */
+{ const st = (g, w=8) => `<g transform='translate(1 2.200)' fill='#000' stroke='#000' stroke-width='${w}' stroke-linejoin='round' opacity='.22'>${g.replace(/ fill='[^']*'/g,'')}</g><g stroke='#fff' stroke-width='${w}' stroke-linejoin='round'>${g.replace(/ fill='[^']*'/g," fill='#fff'")}</g>${g}`;
+  const pen = (d, w=4.6) => `<g fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='${d}' stroke='#c3281d' stroke-opacity='.82' stroke-width='${w}'/><path d='${d}' transform='translate(.9 -.7)' stroke='#e0584c' stroke-opacity='.55' stroke-width='${w*.45}' stroke-dasharray='3 1.300 6 1.700'/><path d='${d}' transform='translate(-.8 .9)' stroke='#8f140c' stroke-opacity='.28' stroke-width='${w*.35}' stroke-dasharray='5 2 2 1.500'/></g>`;
+  const D = {
+    'j-duda':[60,60,st("<circle cx='30' cy='30' r='20' fill='#3f78b8'/>") + "<circle cx='30' cy='30' r='16.500' fill='none' stroke='#fff' stroke-opacity='.4' stroke-width='1.200'/><path d='M23.800 25c0-8.500 12.800-8.300 12.800-1 0 5.200-6.300 5-6.500 10' fill='none' stroke='#fff' stroke-width='4.200' stroke-linecap='round'/><circle cx='30' cy='40.300' r='2.700' fill='#fff'/>"],
+    'j-atencion':[60,60,st("<path d='M30 8L53 49H7Z' fill='#f0b92e'/>") + "<path d='M30 15L47 46H13Z' fill='none' stroke='#7a560a' stroke-opacity='.4' stroke-width='1.300'/><path d='M27.600 23h4.800l-1.300 13h-2.200Z' fill='#3a2a0c'/><circle cx='30' cy='40.600' r='2.400' fill='#3a2a0c'/>"],
+    'j-idea':[60,60,st("<path d='M30 7a16.500 16.500 0 0 0-9 30.300c2 1.500 2.800 3 3 5.200h12c.2-2.200 1-3.700 3-5.200A16.500 16.500 0 0 0 30 7Z' fill='#f6d453'/><path d='M24 43h12v5l-3 5h-6l-3-5Z' fill='#8f8779'/>") + "<path d='M25 27l3 4 2-4 2 4 3-4M28 31v11M32 31v11' fill='none' stroke='#a36f0d' stroke-width='1.500'/><path d='M24 46.500h12M25 49.500h10' stroke='#5c564c' stroke-width='1.300'/><path d='M20 19c1.500-3.500 4-5 7-5.700' stroke='#fff' stroke-width='2.200' fill='none' stroke-linecap='round'/>"],
+    'j-favorito':[60,60,st("<path d='M30 51C13 38 8 30 8 21.500 8 14 13.500 9.500 19 9.500c5 0 8.500 2.700 11 7 2.500-4.300 6-7 11-7 5.500 0 11 4.500 11 12C52 30 47 38 30 51Z' fill='#c92d24'/>") + "<path d='M14 21c.5-3.500 2.500-5.500 5.500-6' stroke='#fff' stroke-opacity='.7' stroke-width='2.600' fill='none' stroke-linecap='round'/>"],
+    'j-mirar':[60,60,st("<path d='M5 30C13 18 21 14 30 14s17 4 25 16C47 42 39 46 30 46S13 42 5 30Z' fill='#f4efe2'/>") + "<path d='M5 30C13 18 21 14 30 14s17 4 25 16C47 42 39 46 30 46S13 42 5 30Z' fill='none' stroke='#2a2522' stroke-width='2.200'/><circle cx='30' cy='30' r='11' fill='#3e8a57'/><circle cx='30' cy='30' r='5.200' fill='#1b1512'/><circle cx='34' cy='26' r='2.600' fill='#fff'/>"],
+    'j-calavera':[60,60,st("<path d='M30 7C17 7 9 15.500 9 27c0 7 3 11 8 13.500V49h26v-8.500C48 38 51 34 51 27 51 15.500 43 7 30 7Z' fill='#2a2320'/>", 7) + "<path d='M30 10.500C19 10.500 12.500 17.500 12.500 27c0 6 2.700 9.300 7.500 11.500V46h20v-7.500C44.800 36.300 47.500 33 47.500 27c0-9.500-6.500-16.500-17.500-16.500Z' fill='#efe7d6'/><circle cx='22.500' cy='27.500' r='5' fill='#8f1c14'/><circle cx='37.500' cy='27.500' r='5' fill='#8f1c14'/><path d='M30 32l-2.800 5h5.600Z' fill='#2a2320'/><path d='M25 41v5M30 41v5M35 41v5' stroke='#2a2320' stroke-width='1.600'/>"],
+    'h-tilde':[60,54,pen('M9 33C14 37 18 43 21 50 27 33 38 17 54 7')], 'h-cruz':[60,60,pen('M11 11C24 22 37 36 49 51M50 9C38 23 24 38 10 50')], 'h-circulo':[220,58,pen('M150 9C95 1 22 4 10 24 2 42 60 53 120 51 185 49 217 36 209 21 200 6 130 2 78 10', 3), 1],
+    'c-cafe':[120,120,"<g fill='none' stroke='#7a4a1c'><circle cx='60' cy='60' r='46' stroke-width='5' stroke-opacity='.17'/><circle cx='60.500' cy='59.500' r='48.500' stroke-width='1.700' stroke-opacity='.42' stroke-dasharray='120 14 80 7 60 24'/><circle cx='60' cy='60.500' r='43.500' stroke-width='1.300' stroke-opacity='.3' stroke-dasharray='70 20 110 9 40 50'/><path d='M96 90a47 47 0 0 1-32 17' stroke-width='7' stroke-opacity='.2' stroke-linecap='round'/></g><g fill='#7a4a1c' fill-opacity='.28'><circle cx='112' cy='101' r='3'/><circle cx='104' cy='110' r='1.600'/></g>"]};
+  RIBS.forEach((x,i)=>{ D['b-' + x.id] = [26,62,`<path d='M4 1h22v58l-11-9-11 9Z' fill='#000' opacity='.28' transform='translate(-.6 1.500)'/><path d='M2 0h22v56l-11-9-11 9Z' fill='${x.hex}'/><path d='M2 0h22v7H2Z' fill='#000' opacity='.25'/><path d='M5 0v52M21 0v52' stroke='#fff' stroke-opacity='.32' stroke-dasharray='2.500 2'/><path d='M8 0h5v47l-5 4Z' fill='#fff' fill-opacity='.13'/><path d='M24 0v56l-1.500-1.200V0Z' fill='#000' opacity='.35'/>`]; });
+  const el = document.createElement('style'), url = ([w, h, g, any]) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w*4}' height='${h*4}' viewBox='0 0 ${w} ${h}'${any ? " preserveAspectRatio='none'" : ''}>${g}</svg>`)}")`;
+  el.textContent = ':root{' + Object.entries(D).map(([k, d])=>`--x-${k}:${url(d)}`).join(';') + '}' + Object.keys(D).map(k=>`.x-${k}{background-image:var(--x-${k})}`).join(''); document.head.append(el); }
+const xOf = q => { const i = q.indexOf(':'), k = q.slice(0, i), v = q.slice(i+1); return k==='d' ? {k, v:today(), c:'roja'} : {k, v}; }, xSpr = v => `x-${v.k}-${v.v}`;
+const xKnown = v => v?.k==='j' ? v.v in XJ : v?.k==='h' ? v.v in XH : v?.k==='b' ? RIBS.some(x=>x.id===v.v) : v?.k==='l' || v?.k==='d' || v?.k==='c';
+/* nombre y género, para los avisos y los menús */
+const xNm = v => v.k==='j' ? ['Sticker ' + (v.v==='mirar' ? '' : 'de ') + XJ[v.v].toLowerCase(), 'o'] : v.k==='l' ? ['Letra ' + v.v, 'a'] : v.k==='h' ? XH[v.v] : v.k==='b' ? ['Señalador ' + v.v, 'o'] : v.k==='c' ? ['Mancha de café', 'a'] : ['Fecha', 'a'];
+const ringAt = c => (c.mk?.x || []).findIndex(v=>v.k==='h' && v.v==='circulo'), hasRib = c => !!c.mk?.x?.some(v=>v.k==='b'), pcOf = (v, d) => ((Number.isFinite(+v) ? +v : d)*100).toFixed(1);
+function xHTML(v, i){
+  if (!xKnown(v) || (v.k==='h' && v.v==='circulo')) return ''; const at = `data-mk="x${i}" style="left:${pcOf(v.x, .8)}%;${v.k==='b' ? '' : `top:${pcOf(v.y, .7)}%;`}--sr:${+v.r || 0}deg`;
+  if (v.k==='l') return `<i class="mx mx-l" ${at}">${esc(String(v.v).slice(0,2))}</i>`;
+  if (v.k==='d') return `<i class="mx mx-d" ${at};--c:${by(INKST, v.c || 'roja').hex}"><em>ANOTADO</em><b>${esc(stDate(v.v))}</b></i>`;
+  return `<i class="mx mx-${v.k}${v.k==='h' ? ' mx-' + v.v : ''} ${xSpr(v)}" ${at}"${v.k==='b' ? ' aria-hidden="true"' : ''}></i>`;
+}
+/* el círculo de lápiz abraza el título, tenga el largo que tenga */
+const ttlHTML = (c, t) => { const h = lnText(t) || '&nbsp;', i = ringAt(c); return i < 0 ? h : `<span class="rnd"><span>${h}</span><i class="mx mx-o x-h-circulo" data-mk="x${i}" aria-hidden="true"></i></span>`; };
 function marksHTML(c){
-  const m = c.mk; if (!m) return ''; const s = m.s || [], p = m.p || [];
-  return (s.length || p.length ? `<div class="mks" aria-hidden="true">${s.map(stampHTML).join('')}${p.map((v,i)=>`<i class="dotm e-${by(DOTS,v).id}" data-mk="p${i}" style="--i:${i}"></i>`).join('')}</div>` : '')
-    + (m.f || []).map((v,i)=>`<i class="flg" aria-hidden="true" data-mk="f${i}" style="--c:${by(FLAGS,v.c).hex};--i:${i}${v.y >= 0 ? `;--ft:${(v.y*100).toFixed(1)}%` : ''}">${esc(v.t||'')}</i>`).join('');
+  const m = c.mk; if (!m) return ''; const s = m.s || [], p = m.p || [], x = (m.x || []).map(xHTML), rb = i => m.x[i].k==='b', xi = x.filter((h,i)=>h && !rb(i)).join('');
+  return (s.length || p.length || xi ? `<div class="mks" aria-hidden="true">${xi}${s.map(stampHTML).join('')}${p.map((v,i)=>`<i class="dotm e-${by(DOTS,v).id}" data-mk="p${i}" style="--i:${i}"></i>`).join('')}</div>` : '')
+    + (m.f || []).map((v,i)=>`<i class="flg" aria-hidden="true" data-mk="f${i}" style="--c:${by(FLAGS,v.c).hex};--i:${i}${v.y >= 0 ? `;--ft:${(v.y*100).toFixed(1)}%` : ''}">${esc(v.t||'')}</i>`).join('') + x.filter((h,i)=>rb(i)).join('');
 }
 const WL_RE = /\[\[([^\[\]\n]{1,60})\]\]/g;
 const wikiOf = t => [...String(t||'').matchAll(WL_RE)].map(m=>m[1].trim()).filter(Boolean);
@@ -2220,7 +2290,7 @@ const fmtPlain = t => esc(t).replace(TAG_RE, '$1<b class="tag">$2</b>')
 function cardHTML(c){
   const [t,b] = split(c.text), n = len(c.text);
   return `<article class="${cardClass(c)}" tabindex="0" role="button" draggable="true" data-id="${esc(c.id)}" aria-label="Abrir ficha ${esc(t)}" style="${cardStyle(c)}">${c.pinned ? '<i class="cpin" aria-hidden="true"></i>' : ''}
-    <div class="face"><div class="ttl">${lnText(t)||'&nbsp;'}</div><div class="txt">${fmtMarks(fmtText(withMarks(b, c.marks)), c.marks)}</div>
+    <div class="face"><div class="ttl">${ttlHTML(c, t)}</div><div class="txt">${fmtMarks(fmtText(withMarks(b, c.marks)), c.marks)}</div>
     <div class="foot"><span>${isArch(c) && !fview() ? 'En ' + esc(fileName(c.file)) : archOf(stackOf(c)) ? 'En ' + esc(fileName(archOf(stackOf(c)))) : c.src ? esc(srcName(c.src)) : fmtDate(c.created)}</span><span class="fcode">${esc(codeLabel(c))}</span></div></div>${marksHTML(c)}</article>`;
 }
 /* un sobre es una pila con `env`: guarda lo mismo y se ve distinto. Abierto o cerrado es de cada equipo (P.envo) */
@@ -2423,7 +2493,7 @@ function render(){
 
 /* tamaño de letra que se ajusta a la cantidad de texto */
 function fit(face, hi=2.2, lo=.5){
-  const t = face.querySelector('textarea.txt') || face.querySelector('.txt'); if (!t) return;
+  const t = face.querySelector('textarea.txt') || face.querySelector('.txt'); if (!t) return; if (t.id==='ta' && cur && ringAt(cur) >= 0) requestAnimationFrame(edRing);
   const ok = () => t.scrollHeight <= t.clientHeight + 1;
   face.style.setProperty('--k', hi); if (ok()) return;
   let a = lo, b = hi;
@@ -2432,7 +2502,8 @@ function fit(face, hi=2.2, lo=.5){
 }
 const FITC = new Map();
 /* con miles de fichas, la letra se ajusta cuando la ficha se acerca a la pantalla. Si el navegador no avisa, se ajustan todas de entrada */
-const FITCV = 'ContentVisibilityAutoStateChangeEvent' in window && CSS.supports('content-visibility', 'auto'); if (FITCV) document.documentElement.classList.add('cv');
+/* en WebKit esto mismo hace quince veces más lento desplazarse: ahí se acomodan todas de una */
+const WEBKIT = /AppleWebKit/.test(navigator.userAgent) && !/Chrom(e|ium)\//.test(navigator.userAgent), FITCV = !WEBKIT && 'ContentVisibilityAutoStateChangeEvent' in window && CSS.supports('content-visibility', 'auto'); if (FITCV) document.documentElement.classList.add('cv');
 let fitQ = null;
 document.addEventListener('contentvisibilityautostatechange', e=>{ if (e.skipped || !e.target.matches?.('.grid:is(.tam2,.tam3) > .card')) return; if (!fitQ){ fitQ = []; queueMicrotask(()=>{ const l = fitQ; fitQ = null; fitAll(l.filter(x=>x.isConnected)); }); } fitQ.push(e.target); }, true);
 const fitNear = el => { if (!FITCV || el.matches('.hasf,.pinned')) return true; const r = el.getBoundingClientRect(); return r.bottom > -innerHeight && r.top < innerHeight*2; };
@@ -3835,16 +3906,23 @@ function buildSwatches(el, arr, onPick){
 }
 function mark(el, val){ el.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===val)); }
 
+/* en el editor el título es un campo de texto: el círculo se mide aparte */
+function edRing(){
+  const e = $('edMks'), i = cur ? ringAt(cur) : -1; e.querySelector('.mx-o')?.remove(); if (i < 0) return; const t = $('ti'), cs = getComputedStyle(t), s = document.createElement('span'); s.style.cssText = `position:absolute;visibility:hidden;white-space:pre;font:${cs.font};letter-spacing:${cs.letterSpacing}`; s.textContent = t.value || split(cur.text)[0] || ' '; e.append(s);
+  const w = Math.min(s.offsetWidth, t.clientWidth - parseFloat(cs.paddingLeft)*2), h = parseFloat(cs.lineHeight), f = parseFloat(cs.fontSize), x = t.offsetLeft + parseFloat(cs.paddingLeft); s.remove();
+  e.insertAdjacentHTML('beforeend', `<i class="mx mx-o x-h-circulo" data-mk="x${i}" aria-hidden="true" style="inset:auto;left:${x - f*.55}px;top:${t.offsetTop + h*.02}px;width:${w + f*1.17}px;height:${h}px"></i>`);
+}
+new ResizeObserver(()=>{ if (cur && ringAt(cur) >= 0) edRing(); }).observe($('ti'));
 function paintEditor(){
   const c = cur, card = $('edCard');
   const wasDevil = card.classList.contains('devil');
   card.className = cardClass(c) + (card.classList.contains('flipped') ? ' flipped' : ''); // cambiar algo desde el dorso no la da vuelta
   card.setAttribute('style', cardStyle(c));
   if (!wasDevil && isDevil(c.text)){ void card.offsetWidth; card.classList.add('possess'); }
-  $('edMks').innerHTML = marksHTML(c); mark($('swPaper'), by(PAPERS,c.paper).id); mark($('swInk'), by(INKS,c.ink).id);
+  $('edMks').innerHTML = marksHTML(c); edRing(); mark($('swPaper'), by(PAPERS,c.paper).id); mark($('swInk'), by(INKS,c.ink).id);
   $('fontName').textContent = by(FONTS,c.font).name;
   const rl = by(RULES,c.rule);
-  $('ruleBtn').innerHTML = RULE_ICON[rl.id]; $('ruleBtn').title = 'Hoja ' + rl.name.toLowerCase(); $('ruleBtn').setAttribute('aria-label','Hoja ' + rl.name.toLowerCase());
+  $('ruleBtn').innerHTML = RULE_ICON[rl.id]; $('ruleBtn').title = 'Hoja ' + rl.name.toLowerCase(); $('ruleBtn').setAttribute('aria-label','Hoja ' + rl.name.toLowerCase()); tbTips();
   $('colChip').style.setProperty('--paper', by(PAPERS,c.paper).hex); $('colChip').style.setProperty('--ink', by(INKS,c.ink).hex);
   $('pileSel').innerHTML = [{id:INBOX}, ...pileList()].map(s=>`<option value="${esc(s.id)}">${esc(pathName(s.id))}</option>`).join('');
   $('pileSel').value = stackOf(c);
@@ -3915,7 +3993,7 @@ function create(){
 function commit(){
   if (!cur) return; histTick();
   if (DOCK){ const c = S.cards.get(cur.id); if (!c) return; if (!cur.text.trim()) drop('c', cur.id); else if (c!==cur && (cur.updated||0) > (c.updated||0)) put('c', cur); return; } // apoyada queda abierta: no pisa cambios hechos en otro lado
-  if (cur.text.trim()) { if (S.cards.get(cur.id) !== cur) put('c', cur); }
+  if (cur.text.trim()) { const c = S.cards.get(cur.id); if (!c || (c!==cur && ((cur.updated||0) > (c.updated||0) || c.code!==cur.code))) put('c', cur); } // abrir y cerrar sin tocar nada no guarda ni ocupa un «deshacer»
   else if (isSaved(cur.id)) drop('c', cur.id);
 }
 function change(patch){
@@ -4348,7 +4426,7 @@ document.addEventListener('contextmenu', e=>{ const t = e.target.closest?.('.bta
 function ctxOpen(e, rows){
   ctxClose(); if (!rows.length) return;
   const m = document.createElement('div'); m.id = 'ctx'; m.className = 'ctx'; m.setAttribute('role','menu');
-  m.innerHTML = rows.map((r,i)=> r==='-' ? '<hr>' : r.sw ? `<div class="csw${r.t ? ' con' : ''}" role="group" aria-label="${r.label}">${r.t ? `<span>${r.t}</span>` : ''}${r.sw.map((w,j)=>`<button role="menuitemradio" data-i="${i}" data-j="${j}" class="${w.star ? 'est' : ''}" aria-label="${w.label}" title="${w.label}" aria-checked="${!!w.on}" style="${w.star ? `--e:var(--e-${w.star})` : `--c:${w.hex}`}"></button>`).join('')}</div>` : `<button role="menuitem" data-i="${i}" class="${r.danger ? 'danger' : ''}"${r.pad ? ` style="padding-left:${10 + Math.min(r.pad, 6)*18}px"` : ''}><span class="ci">${r.icon||''}</span>${esc(r.label)}${r.key ? `<kbd>${r.key}</kbd>` : ''}</button>`).join('');
+  m.innerHTML = rows.map((r,i)=> r==='-' ? '<hr>' : r.sw ? `<div class="csw${r.t ? ' con' : ''}" role="group" aria-label="${r.label}">${r.t ? `<span>${r.t}</span>` : ''}${r.sw.map((w,j)=>`<button role="menuitemradio" data-i="${i}" data-j="${j}" class="${w.star || w.spr ? 'est' : ''}" aria-label="${w.label}" title="${w.label}" aria-checked="${!!w.on}" style="${w.star ? `--e:var(--e-${w.star})` : w.spr ? `--e:var(--x-${w.spr})` : `--c:${w.hex}`}"></button>`).join('')}</div>` : `<button role="menuitem" data-i="${i}" class="${r.danger ? 'danger' : ''}"${r.pad ? ` style="padding-left:${10 + Math.min(r.pad, 6)*18}px"` : ''}><span class="ci">${r.icon||''}</span>${esc(r.label)}${r.key ? `<kbd>${r.key}</kbd>` : ''}</button>`).join('');
   document.body.appendChild(m);
   const w = m.offsetWidth, h = m.offsetHeight;
   m.style.left = Math.min(e.clientX, innerWidth - w - 8) + 'px'; m.style.top = Math.min(e.clientY, innerHeight - h - 8) + 'px';
@@ -5100,7 +5178,7 @@ const TAMN = ['Íconos', 'Chicas', 'Medianas', 'Grandes'], tamOn = () => !$('tam
 let tamT = 0;
 function tamPaint(){
   const b = $('tams'), on = !!document.querySelector('#desk > .grid:is(.tam0,.tam1,.tam2,.tam3) > :is(.card,.pile)'); b.hidden = !on; document.body.classList.toggle('contams', on); if (!on) b.classList.remove('abre');
-  const t = tam(); b.querySelectorAll('button').forEach((x,i)=>{ x.setAttribute('aria-pressed', i===t); if (b.classList.contains('abre') || innerWidth > 640) x.removeAttribute('aria-expanded'); else if (i===t) x.setAttribute('aria-expanded', 'false'); });
+  const t = tam(); $('tamMk').setAttribute('aria-pressed', !!MARK); b.querySelectorAll('[data-tam]').forEach((x,i)=>{ x.setAttribute('aria-pressed', i===t); if (b.classList.contains('abre') || innerWidth > 640) x.removeAttribute('aria-expanded'); else if (i===t) x.setAttribute('aria-expanded', 'false'); });
 }
 /* lo que se estaba mirando queda en su lugar: lo que está bajo el mouse o entre los dedos, la ficha con el foco, o la primera entera */
 function setTam(n, x, y){
@@ -5117,6 +5195,7 @@ function setTam(n, x, y){
 function tamStep(d, x, y){ if (!setTam(tam() + d, x, y)) return; const b = $('tams'); b.classList.add('dice'); clearTimeout(tamT); tamT = setTimeout(()=>b.classList.remove('dice'), 1100); }
 $('tams').addEventListener('click', e=>{
   const b = e.target.closest('button'), t = $('tams'); if (!b) return; if (innerWidth <= 640 && !t.classList.contains('abre')){ t.classList.add('abre'); tamPaint(); return; }
+  if (b.id==='tamMk'){ t.classList.remove('abre'); marksOpen(); tamPaint(); return; }
   t.classList.remove('abre'); setTam(+b.dataset.tam); tamPaint(); t.querySelector('[aria-pressed=true]').focus({preventScroll:true});
 });
 document.addEventListener('click', e=>{ const t = $('tams'); if (!t.classList.contains('abre') || t.contains(e.target)) return; e.preventDefault(); e.stopPropagation(); t.classList.remove('abre'); tamPaint(); }, true); // tocar afuera solo la cierra
@@ -5711,25 +5790,27 @@ addEventListener('resize', ()=>{ if (!$('pad').hidden) padPlace(); });
 
 /* ---------- Marcas: sellos, banderitas y estrellitas ---------- */
 let MARK = null; // {k:'s'|'f'|'p'|'x', v, ids}: lo elegido en el panel; con ids se aplica a esas fichas, sin ids se toca la ficha
-const STAMPS = [['REVISADO','azul'],['URGENTE','roja'],['DUDOSO','roja'],['LISTO','verde']], MKMAX = {s:3, f:4, p:4};
+const STAMPS = [['REVISADO','azul'],['URGENTE','roja'],['DUDOSO','roja'],['LISTO','verde']], MKMAX = {s:3, f:4, p:4, x:8};
+const XAT = {j:[.86,.72,8], l:[.93,.11,4], h:[.84,.6,0], b:[.88,0,0], c:[.76,.6,180], d:[.45,.76,5]}; // dónde va cada una si no se dice, y cuánto se tuerce
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 /* los de siempre, los propios y los que ya se usaron en alguna ficha (así aparecen también en otro equipo) */
 function stampList(){ const m = new Map(STAMPS); (P.stamps||[]).forEach(([t,c])=>m.set(t, c)); for (const c of S.cards.values()) for (const x of c.mk?.s || []) if (!m.has(x.t)) m.set(x.t, x.c); return [...m].map(([t,c])=>[t, P.stInk?.[t] || c]); }
 function setMarks(id, f){ // f cambia una copia de las marcas de la ficha
-  const c = S.cards.get(id); if (!c) return false; const m = {s:[...(c.mk?.s||[])], f:[...(c.mk?.f||[])], p:[...(c.mk?.p||[])]}; if (f(m)===false) return false;
-  const l = Object.fromEntries(Object.entries(m).filter(([,l])=>l.length)), mk = Object.keys(l).length ? l : undefined; if (cur?.id===id) change({mk}); else put('c', {...c, mk, updated:Date.now()});
-  const n = S.cards.get(id); document.querySelectorAll(`#desk .card[data-id="${CSS.escape(id)}"]`).forEach(el=>{ el.querySelectorAll('.mks, .flg').forEach(x=>x.remove()); (el.querySelector(':scope > .ip') || el).insertAdjacentHTML('beforeend', marksHTML(n)); el.classList.toggle('hasf', !!n.mk?.f); el.classList.toggle('hasp', !!n.mk?.p); el.classList.toggle('hass', !!n.mk?.s); el.style.setProperty('--pd', n.mk?.p?.length || 0); }); if ($('lxS')) lxFresh(id);
+  const c = S.cards.get(id); if (!c) return false; const m = {...c.mk, s:[...(c.mk?.s||[])], f:[...(c.mk?.f||[])], p:[...(c.mk?.p||[])], x:[...(c.mk?.x||[])]}; if (f(m)===false) return false;
+  const l = Object.fromEntries(Object.entries(m).filter(([,l])=>Array.isArray(l) ? l.length : l != null)), mk = Object.keys(l).length ? l : undefined; if (cur?.id===id) change({mk}); else put('c', {...c, mk, updated:Date.now()});
+  const n = S.cards.get(id); document.querySelectorAll(`#desk .card[data-id="${CSS.escape(id)}"]`).forEach(el=>{ el.querySelectorAll('.mks, .flg, .mx-b').forEach(x=>x.remove()); const ring = el.querySelector('.face > .ttl'); if (ring && (ringAt(n) >= 0 || ring.querySelector('.rnd'))) ring.innerHTML = ttlHTML(n, split(n.text)[0]); (el.querySelector(':scope > .ip') || el).insertAdjacentHTML('beforeend', marksHTML(n)); el.classList.toggle('hasf', !!n.mk?.f || hasRib(n)); el.classList.toggle('hasp', !!n.mk?.p); el.classList.toggle('hass', !!n.mk?.s); el.style.setProperty('--pd', n.mk?.p?.length || 0); }); if ($('lxS')) lxFresh(id);
   return true;
 }
-const sameMk = (k, a, b) => k==='p' ? a===b : k==='f' ? a.c===b.c && (a.t||'')===(b.t||'') : a.t===b.t;
+const sameMk = (k, a, b) => k==='p' ? a===b : k==='f' ? a.c===b.c && (a.t||'')===(b.t||'') : k==='x' ? a.k===b.k && a.v===b.v : a.t===b.t;
 const hasMk = (id, k, v) => (S.cards.get(id)?.mk?.[k] || []).some(x=>sameMk(k, x, v));
 function addMk(id, k, v, at){
   return setMarks(id, m=>{ const l = m[k], i = l.findIndex(x=>sameMk(k, x, v)); if (k==='s'){ const q = {...v, r:Math.round((Math.random()*14-8)*10)/10, x:at?.x ?? .6 - l.length*.06, y:at?.y ?? .68 - l.length*.2}; if (i >= 0) l.splice(i, 1); else if (l.length >= MKMAX.s){ toast('Entran tres sellos por ficha'); return false; } l.push(q); return; }
-    if (i >= 0) return false; if (l.length >= MKMAX[k]){ toast(k==='f' ? 'Entran cuatro banderitas por ficha' : 'Entran cuatro estrellitas por ficha'); return false; } l.push(v); });
+    if (i >= 0) return false; if (k==='x'){ if (l.length >= MKMAX.x){ toast('Entran ocho por ficha'); return false; } const [x, y, rr] = XAT[v.k], n = l.filter(o=>o.k===v.k).length, ring = v.v==='circulo'; l.push(ring ? v : {...v, x:at?.x ?? Math.max(.1, x - n*(v.k==='j' ? .16 : .11) - (v.k==='l' ? m.p.length*.084 : 0)), ...(v.k==='b' ? {} : {y:at?.y ?? y}), ...(rr ? {r:Math.round((Math.random()*2-1)*rr*10)/10} : {})}); return; }
+    if (l.length >= MKMAX[k]){ toast(k==='f' ? 'Entran cuatro banderitas por ficha' : 'Entran cuatro estrellitas por ficha'); return false; } l.push(v); });
 }
 const offMk = (id, k, v) => setMarks(id, m=>{ m[k] = m[k].filter(x=>!sameMk(k, x, v)); });
 function markNow(){ // la marca elegida, con lo que diga el panel en este momento
-  const {k, v} = MARK; if (k==='s') return {t:v, c:(stampList().find(x=>x[0]===v) || [0,'azul'])[1], ...(P.stDate ? {d:today()} : {})}; if (k==='f') return {c:v, ...(MARK.ch ? {t:MARK.ch} : {})}; return v;
+  const {k, v} = MARK; if (k==='s') return {t:v, c:(stampList().find(x=>x[0]===v) || [0,'azul'])[1], ...(P.stDate ? {d:today()} : {})}; if (k==='f') return {c:v, ...(MARK.ch ? {t:MARK.ch} : {})}; return k==='x' ? xOf(v) : v;
 }
 function markPick(k, v){
   if (!MARK) return; const same = MARK.k===k && MARK.v===v; Object.assign(MARK, {k, v}); lastRec = 0;
@@ -5742,22 +5823,23 @@ function markPick(k, v){
 function marksOpen(ids){
   ids ||= [...new Set(selEls().filter(clippable).map(el=>{ const o = keyObj(selKey(el)); return o.ref || o.id; }))]; if (!ids.length) ids = null;
   if ($('marks') && !ids && !MARK?.ids){ marksClose(); return; }
-  marksClose(); if ($('bring')) bringClose(); MARK = {k:null, v:null, ids, ch:''}; const d = document.createElement('div'); d.id = 'marks'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Marcas'); document.body.appendChild(d); document.body.classList.add('marking'); markPaint(); sfx('paper');
+  marksClose(); if ($('bring')) bringClose(); MARK = {k:null, v:null, ids, ch:''}; const d = document.createElement('div'); d.id = 'marks'; d.setAttribute('role','dialog'); d.setAttribute('aria-label','Marcas'); if (P.view!=='free' && !cur && !$('lx')) d.className = 'low'; document.body.appendChild(d); document.body.classList.add('marking'); markPaint(); mkPlace(); sfx('paper');
 }
 /* una marca ya puesta: se arrastra para moverla, se tira fuera de la ficha para sacarla y con clic derecho se cambia */
-const MKN = {s:['Sello','Quitar el sello'], f:['Banderita','Quitar la banderita'], p:['Estrellita','Quitar la estrellita']}; let MKD = false;
+const mkNm = (k, v) => k==='x' ? xNm(v) : {s:['Sello','o'], f:['Banderita','a'], p:['Estrellita','a']}[k], low1 = t => t[0].toLowerCase() + t.slice(1), mkQuit = (k, v) => { const [n, g] = mkNm(k, v); return `Quitar ${g==='o' ? 'el' : 'la'} ${low1(n)}`; }; let MKD = false;
 function mkAt(t){
   const x = t.closest?.('[data-mk]'), card = x?.closest('#desk :is(.card,.lr)[data-id], #edCard'); if (!card || card.closest('.trashed')) return null;
   const ed = card.id==='edCard', id = ed ? cur?.id : card.dataset.id, r = x.getBoundingClientRect(); if (!S.cards.has(id) || Math.min(r.width, r.height) < 9) return null; // muy de lejos gana la ficha
   return {x, card, id, ed, k:x.dataset.mk[0], i:+x.dataset.mk.slice(1)};
 }
-function mkOff({id, k, i}){ lastRec = 0; if (setMarks(id, m=>{ m[k].splice(i, 1); })){ sfx('paper'); toast(k==='s' ? 'Sello afuera' : MKN[k][0] + ' afuera', undo); } }
+function mkOff({id, k, i}){ lastRec = 0; const v = S.cards.get(id)?.mk?.[k]?.[i]; if (v && setMarks(id, m=>{ m[k].splice(i, 1); })){ sfx('paper'); toast(mkNm(k, v)[0] + ' afuera', undo); } }
 function mkMenu(e, q){
   const {id, k, i, x, ed} = q, v = S.cards.get(id).mk?.[k]?.[i]; if (!v) return; const r = x.getBoundingClientRect(), at = {getBoundingClientRect:()=>r};
   const set = f => { lastRec = 0; setMarks(id, m=>{ const n = f(m[k][i]); m[k] = m[k].filter((o,j)=>j===i || !sameMk(k, o, n)).map(o=>o===v ? n : o); }); };
   const askTx = (title, t, max, blank, f) => { askBoardName(title, t, at, w=>f(w.replace(/\s+/g,' ').toUpperCase()), ()=>'', blank); $('bnIn').maxLength = max; $('bnIn').focus(); $('bnIn').select(); };
-  const sw = k==='s' ? INKST.map(o=>({hex:o.hex, label:'Tinta ' + o.id, on:v.c===o.id, run:()=>set(n=>({...n, c:o.id}))})) : k==='f' ? FLAGS.map(o=>({hex:o.hex, label:'Banderita ' + o.id, on:v.c===o.id, run:()=>set(n=>({...n, c:o.id}))})) : DOTS.map(o=>({star:o.id, label:'Estrellita ' + DOTN(o.id), on:v===o.id, run:()=>set(()=>o.id)}));
-  ctxOpen(e, [{icon:IC.trash, label:MKN[k][1], danger:true, run:()=>mkOff(q)}, '-', {sw, label:'Color'},
+  const sw = k==='s' ? INKST.map(o=>({hex:o.hex, label:'Tinta ' + o.id, on:v.c===o.id, run:()=>set(n=>({...n, c:o.id}))})) : k==='f' ? FLAGS.map(o=>({hex:o.hex, label:'Banderita ' + o.id, on:v.c===o.id, run:()=>set(n=>({...n, c:o.id}))})) : k==='x' ? (v.k==='b' ? RIBS.map(o=>({hex:o.hex, label:'Señalador ' + o.id, on:v.v===o.id, run:()=>set(n=>({...n, v:o.id}))})) : v.k==='d' ? INKST.map(o=>({hex:o.hex, label:'Tinta ' + o.id, on:(v.c||'roja')===o.id, run:()=>set(n=>({...n, c:o.id}))})) : v.k==='j' ? Object.keys(XJ).map(o=>({spr:'j-' + o, label:XJ[o], on:v.v===o, run:()=>set(n=>({...n, v:o}))})) : v.k==='h' && v.v!=='circulo' ? ['tilde','cruz'].map(o=>({spr:'h-' + o, label:XH[o][0], on:v.v===o, run:()=>set(n=>({...n, v:o}))})) : null) : DOTS.map(o=>({star:o.id, label:'Estrellita ' + DOTN(o.id), on:v===o.id, run:()=>set(()=>o.id)}));
+  ctxOpen(e, [{icon:IC.trash, label:mkQuit(k, v), danger:true, run:()=>mkOff(q)}, ...(sw ? ['-', {sw, label:k==='x' && 'jh'.includes(v.k) ? 'Cambiar por' : 'Color'}] : []),
+    ...(k==='x' && v.k==='l' ? [{icon:IC.name, label:'Cambiar la letra…', run:()=>askTx('Letra o número', v.v, 2, false, t=>set(n=>({...n, v:t})))}] : []), ...(k==='x' && v.k==='d' && v.v!==today() ? [{icon:IC.back, label:'Poner la fecha de hoy', run:()=>set(n=>({...n, v:today()}))}] : []),
     ...(k==='s' ? [{icon:IC.name, label:'Cambiar el texto…', run:()=>askTx('Texto del sello', v.t, 14, false, t=>set(n=>({...n, t})))}, {icon:IC.back, label:v.d ? 'Sacar la fecha' : 'Poner la fecha de hoy', run:()=>set(({d, ...n})=>d ? n : {...n, d:today()})}] : []),
     ...(k==='f' ? [{icon:IC.name, label:'Letra o número…', run:()=>askTx('Letra o número', v.t, 2, true, t=>set(({t:_, ...n})=>t ? {...n, t} : n))}] : []),
     ...(ed ? [] : ['-', {icon:IC.mark, label:'Más marcas…', run:()=>marksOpen([id])}])]);
@@ -5771,21 +5853,21 @@ function clipPull(e, cb){
   ev=>{ g?.remove(); tip?.remove(); cb.style.visibility = ''; if (ev.stop || ev.type!=='pointerup') return; if (!g){ if (!lpEat) clipTap(e); } else if (out) unclip(els); });
 }
 function mkDrag(e, q){
-  const {x, card, id, k, i, ed} = q, bd = !ed && !!$('board'), sc = bd ? Z() : 1, r = card.getBoundingClientRect(), b = x.getBoundingClientRect(), W = card.offsetWidth*sc, H = card.offsetHeight*sc, list = !ed && !bd && P.view==='list', pad = (k==='f' ? 36 : 12)*sc, cx = b.left + b.width/2, cy = b.top + b.height/2;
+  const {x, card, id, k, i, ed} = q, bd = !ed && !!$('board'), sc = bd ? Z() : 1, r = card.getBoundingClientRect(), b = x.getBoundingClientRect(), W = card.offsetWidth*sc, H = card.offsetHeight*sc, list = !ed && !bd && P.view==='list', rib = k==='x' && x.matches('.mx-b'), pad = (k==='f' ? 36 : 12)*sc, cx = b.left + b.width/2, cy = b.top + b.height/2;
   let g = null, tip = null, out = false; MKD = true;
   dragWith(e, ev=>{ const dx = ev.clientX-e.clientX, dy = ev.clientY-e.clientY;
-    if (!g){ if (Math.hypot(dx, dy) < 5) return; const cs = getComputedStyle(x); g = x.cloneNode(true); g.className = 'mkg'; g.removeAttribute('data-mk');
+    if (!g){ if (Math.hypot(dx, dy) < 5) return; const cs = getComputedStyle(x); g = x.cloneNode(true); g.className = 'mkg' + (k==='x' ? ' ' + x.className : ''); g.removeAttribute('data-mk');
       for (const p of ['font','letterSpacing','color','background','border','borderRadius','padding','boxShadow','textShadow','textAlign','boxSizing','whiteSpace','opacity','rotate']) g.style[p] = cs[p];
       g.querySelectorAll('small').forEach((n,j)=>{ const c = getComputedStyle(x.querySelectorAll('small')[j]); for (const p of ['display','font','letterSpacing','margin']) n.style[p] = c[p]; });
       Object.assign(g.style, {width:x.offsetWidth + 'px', height:x.offsetHeight + 'px', boxSizing:'border-box', right:'auto', left:cx - x.offsetWidth/2 + 'px', top:cy - x.offsetHeight/2 + 'px'});
-      tip = document.createElement('div'); tip.className = 'mktip'; tip.textContent = k==='s' ? 'Soltalo para sacarlo' : 'Soltala para sacarla'; document.body.append(g, tip); x.classList.add('fuera'); sfx('paper'); }
+      tip = document.createElement('div'); tip.className = 'mktip'; tip.textContent = mkNm(k, S.cards.get(id).mk[k][i])[1]==='o' ? 'Soltalo para sacarlo' : 'Soltala para sacarla'; document.body.append(g, tip); x.classList.add('fuera'); sfx('paper'); }
     out = ev.clientX < r.left-pad || ev.clientX > r.right+pad || ev.clientY < r.top-pad || ev.clientY > r.bottom+pad;
     g.classList.toggle('saca', out); tip.hidden = !out; tip.style.left = Math.min(ev.clientX, innerWidth-180) + 'px'; tip.style.top = Math.min(ev.clientY, innerHeight-60) + 'px';
-    g.style.transform = `translate(${k==='f' && !out ? 0 : dx}px,${dy}px) scale(${sc*1.06})`; g.dx = dx; g.dy = dy; },
+    g.style.transform = `translate(${k==='f' && !out ? 0 : dx}px,${rib && !out ? 0 : dy}px) scale(${sc*1.06})`; g.dx = dx; g.dy = dy; },
   ev=>{ MKD = false; g?.remove(); tip?.remove(); x.classList.remove('fuera'); if (ev.stop || ev.type!=='pointerup') return;
     if (!g){ if (lpEat) return; if (MARK?.k && !MARK.ids && !ed) mkPut(card, MARK.k, markNow(), e); else if (ed) mkMenu({clientX:e.clientX, clientY:e.clientY}, q); else if (bd && x.closest('.bi[data-cl]')) clipTap(e); else if (list){ lxPick('c:' + id); if (!lxWide()) open(id); } else open(id, bd ? undefined : shown); return; }
     if (out) return mkOff(q); if (list || k==='p') return; lastRec = 0; const lim = (v, a, z) => Math.round(Math.max(a, Math.min(z, v))*1000)/1000;
-    setMarks(id, m=>{ const o = m[k][i]; m[k][i] = k==='s' ? {...o, x:lim((+o.x || .6) + g.dx/W, .16, .84), y:lim((+o.y || .66) + g.dy/H, .12, .88)} : {...o, y:lim((x.offsetTop*sc + g.dy)/H, .02, .84)}; }); sfx(k==='s' ? 'stamp' : 'paper'); });
+    if (x.matches('.mx-o')) return; setMarks(id, m=>{ const o = m[k][i]; m[k][i] = rib ? {...o, x:lim((+o.x || .88) + g.dx/W, .06, .94)} : k==='x' ? {...o, x:lim((+o.x || .8) + g.dx/W, .06, .94), y:lim((+o.y || .7) + g.dy/H, .07, .93)} : k==='s' ? {...o, x:lim((+o.x || .6) + g.dx/W, .16, .84), y:lim((+o.y || .66) + g.dy/H, .12, .88)} : {...o, y:lim((x.offsetTop*sc + g.dy)/H, .02, .84)}; }); sfx(k==='s' ? 'stamp' : 'paper'); });
 }
 document.addEventListener('pointerdown', e=>{
   if (e.button || BD || DRAW || LASSO || SEL.size || e.shiftKey) return; const cb = e.target.closest?.('#board .clipb'); if (cb && !viewLocked() && !mates(cb.closest('.bi')).some(m=>keyObj(selKey(m))?.lock)){ e.stopPropagation(); e.preventDefault(); closeTMenu(); traceOff(); clipPull(e, cb); return; }
@@ -5794,39 +5876,56 @@ document.addEventListener('pointerdown', e=>{
   e.stopPropagation(); if (e.pointerType==='mouse') e.preventDefault(); closeTMenu(); traceOff(); mkDrag(e, q);
 }, true);
 document.addEventListener('dragstart', e=>{ if (MKD){ e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-function marksClose(){ MARK = null; $('marks')?.remove(); document.body.classList.remove('marking','mkarm'); }
+/* el panel se corre tomándolo de la chapa, para que no tape las fichas */
+let MKPOS = null;
+document.addEventListener('pointerdown', e=>{
+  const h = !e.button && !BD && innerWidth >= 700 && !e.target.closest?.('button') && e.target.closest?.('#marks .mkh'); if (!h) return; e.preventDefault(); const d = $('marks'), r = d.getBoundingClientRect();
+  dragWith(e, ev=>{ MKPOS = [r.left + ev.clientX - e.clientX, r.top + ev.clientY - e.clientY]; mkPlace(); }, ()=>{});
+});
+function mkPlace(){ const d = $('marks'); if (!d) return; if (!MKPOS || innerWidth < 700){ d.style.cssText = ''; return; } const x = Math.max(8, Math.min(innerWidth - d.offsetWidth - 8, MKPOS[0])), y = Math.max(8, Math.min(innerHeight - 120, MKPOS[1])); d.style.cssText = `left:${x}px;top:${y}px;right:auto;bottom:auto;max-height:${innerHeight - y - 12}px`; }
+addEventListener('resize', ()=>mkPlace());
+function marksClose(){ MARK = null; $('marks')?.remove(); document.body.classList.remove('marking','mkarm'); $('tamMk').setAttribute('aria-pressed', false); }
 /* lo que ya tienen las fichas elegidas, cada cosa con su × */
 function mkWorn(ids){
-  const l = MARK.worn = []; ids.forEach(id=>{ const m = S.cards.get(id)?.mk || {}; for (const k of ['s','f','p']) (m[k]||[]).forEach(v=>l.some(o=>o.k===k && sameMk(k, o.v, v)) || l.push({k, v})); }); if (!l.length) return '';
-  return `<div class="hq worn" role="group" aria-label="Marcas puestas"><span>Ya puestas. Tocá una para sacarla:</span>${l.map(({k,v},i)=>{ const n = k==='s' ? 'el sello ' + v.t : k==='f' ? 'la banderita ' + v.c + (v.t ? ' ' + v.t : '') : 'la estrellita ' + DOTN(v); return `<button class="mkw w${k}" data-off="${i}" title="Quitar ${esc(n)}" aria-label="Quitar ${esc(n)}" style="${k==='p' ? `--e:var(--e-${by(DOTS,v).id})` : `--c:${by(k==='s' ? INKST : FLAGS, v.c).hex}`}"><i>${esc(k==='p' ? '' : v.t||'')}</i><b aria-hidden="true">×</b></button>`; }).join('')}</div>`;
+  const l = MARK.worn = []; ids.forEach(id=>{ const m = S.cards.get(id)?.mk || {}; for (const k of ['s','f','p','x']) (m[k]||[]).forEach(v=>(k==='x' && !xKnown(v)) || l.some(o=>o.k===k && sameMk(k, o.v, v)) || l.push({k, v})); }); if (!l.length) return '';
+  return `<div class="hq worn" role="group" aria-label="Marcas puestas"><span>Ya puestas. Tocá una para sacarla:</span>${l.map(({k,v},i)=>{ const n = k==='s' ? 'el sello ' + v.t : k==='f' ? 'la banderita ' + v.c + (v.t ? ' ' + v.t : '') : k==='x' ? (xNm(v)[1]==='o' ? 'el ' : 'la ') + low1(xNm(v)[0]) : 'la estrellita ' + DOTN(v); if (k==='x') return `<button class="mkw wx" data-off="${i}" title="Quitar ${esc(n)}" aria-label="Quitar ${esc(n)}"><i class="${v.k==='l' ? 'dy' : v.k==='d' ? 'fdt' : xSpr(v)}" style="--c:${by(INKST, v.c || 'roja').hex}">${v.k==='l' ? esc(v.v) : v.k==='d' ? esc(stDate(v.v)) : ''}</i><b aria-hidden="true">×</b></button>`; return `<button class="mkw w${k}" data-off="${i}" title="Quitar ${esc(n)}" aria-label="Quitar ${esc(n)}" style="${k==='p' ? `--e:var(--e-${by(DOTS,v).id})` : `--c:${by(k==='s' ? INKST : FLAGS, v.c).hex}`}"><i>${esc(k==='p' ? '' : v.t||'')}</i><b aria-hidden="true">×</b></button>`; }).join('')}</div>`;
 }
 /* pone una marca en una ficha de las que se ven; at = dónde se tocó o se soltó */
 function mkPut(card, k, m, at, dropped){
-  const id = card.dataset.id, r = card.getBoundingClientRect(), mini = !!card.closest('.tam0, .tam1'), list = mini || (P.view==='list' && !$('board')), lim = (v, a) => Math.round(Math.max(a, Math.min(1-a, v))*1000)/1000; lastRec = 0;
+  const id = card.id==='edCard' ? cur?.id : card.dataset.id, r = card.getBoundingClientRect(), mini = !!card.closest('.tam0, .tam1'), list = mini || (P.view==='list' && !$('board') && card.id!=='edCard'), lim = (v, a) => Math.round(Math.max(a, Math.min(1-a, v))*1000)/1000; lastRec = 0;
+  if (!id) return;
   if (k==='s'){ if (addMk(id, 's', m, list ? null : {x:lim((at.clientX-r.left)/r.width, .2), y:lim((at.clientY-r.top)/r.height, .14)})){ sfx('stamp'); if (mini) toast(`Sello ${m.t} puesto. Se ve desde el tamaño mediano`, undo); } return; }
+  if (k==='x'){ const at2 = list ? null : {x:lim((at.clientX-r.left)/r.width, .06), y:lim((at.clientY-r.top)/r.height, .07)}, nm = xNm(m);
+    if (hasMk(id, k, m)){ if (!dropped || list || m.v==='circulo') toast(`Esa ficha ya tiene ${nm[1]==='o' ? 'ese' : 'esa'} ${low1(nm[0])}. Para sacarl${nm[1]}, arrastral${nm[1]} afuera`); else { setMarks(id, q=>{ q.x = q.x.map(o=>sameMk('x', o, m) ? {...o, x:at2.x, ...(o.k==='b' ? {} : {y:at2.y})} : o); }); sfx('paper'); } return; }
+    if (addMk(id, k, m, at2)){ sfx(m.k==='d' ? 'stamp' : 'paper'); if (mini && 'jlcd'.includes(m.k)) toast(`${nm[0]} puest${nm[1]}. Se ve desde el tamaño mediano`, undo); } return; }
   const y = k==='f' && dropped && !list ? Math.round(Math.max(.02, Math.min(.84, (at.clientY-r.top)/r.height - .06))*1000)/1000 : null;
   if (hasMk(id, k, m)){ if (y===null) toast('Esa ficha ya la tiene. Para sacarla, arrastrala afuera'); else { setMarks(id, q=>{ q.f = q.f.map(x=>sameMk('f', x, m) ? {...x, y} : x); }); sfx('paper'); } return; }
   if (addMk(id, k, y===null ? m : {...m, y})) sfx('paper');
 }
 /* del panel a la ficha, arrastrando */
 document.addEventListener('pointerdown', e=>{
-  const b = !e.button && !BD && MARK && e.target.closest?.('#marks :is(.stc,.flq,.dtq)'); if (!b) return; const q = b.dataset, k = q.st ? 's' : q.fl ? 'f' : 'p', v = q.st || q.fl || q.dt, r = b.getBoundingClientRect(); let g = null, on = null;
+  const b = !e.button && !BD && MARK && e.target.closest?.('#marks :is(.stc,.flq,.dtq,.mxq)'); if (!b) return; const q = b.dataset, k = q.st ? 's' : q.fl ? 'f' : q.xq ? 'x' : 'p', v = q.st || q.fl || q.xq || q.dt, r = b.getBoundingClientRect(); let g = null, on = null;
   const mark = c => { if (c===on) return; on?.classList.remove('mkto'); on = c; on?.classList.add('mkto'); };
   dragWith(e, ev=>{ if (!g){ if (Math.hypot(ev.clientX-e.clientX, ev.clientY-e.clientY) < 6) return; g = b.cloneNode(true); g.removeAttribute('aria-pressed'); g.classList.add('mkg','nueva'); Object.assign(g.style, {left:r.left + 'px', top:r.top + 'px', width:r.width + 'px', height:r.height + 'px'}); document.body.appendChild(g); document.body.classList.add('mkfly'); sfx('paper'); }
-    g.style.transform = `translate(${ev.clientX-e.clientX}px,${ev.clientY-e.clientY}px) scale(1.1)`; const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#desk :is(.card,.lr)[data-id]'); mark(c && !c.closest('.trashed') ? c : null); },
+    g.style.transform = `translate(${ev.clientX-e.clientX}px,${ev.clientY-e.clientY}px) scale(1.1)`; const c = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('#desk :is(.card,.lr)[data-id], #edCard:not(.flipped)'); mark(c && !c.closest('.trashed') ? c : null); },
   ev=>{ const c = on; mark(null); g?.remove(); document.body.classList.remove('mkfly'); if (ev.stop || ev.type!=='pointerup' || !MARK || !g || !c) return; // sin arrastrar es un clic, y lo atiende el panel
     const old = MARK; MARK = {...old, k, v}; const m = markNow(); MARK = old; mkPut(c, k, m, ev, true); markPaint(); });
 });
 function markPaint(){
-  const d = $('marks'); if (!d) return; const {k, v, ids} = MARK, on = (a, b) => ids ? ids.every(id=>hasMk(id, a, a==='s' ? {t:b} : a==='f' ? {c:b, t:MARK.ch} : b)) : k===a && v===b, own = new Set((P.stamps||[]).map(x=>x[0]));
+  const d = $('marks'); if (!d) return; const {k, v, ids} = MARK, on = (a, b) => ids ? ids.every(id=>hasMk(id, a, a==='s' ? {t:b} : a==='f' ? {c:b, t:MARK.ch} : a==='x' ? xOf(b) : b)) : k===a && v===b, own = new Set((P.stamps||[]).map(x=>x[0]));
   const cur_ = k==='s' ? v : null, ink = cur_ && stampList().find(x=>x[0]===cur_)?.[1];
   const de = ids && (ids.length===1 ? `«${esc(titleOf(S.cards.get(ids[0]) || {text:''}) || 'esta ficha')}»` : `${ids.length} fichas`), top = d.querySelector('.mkb')?.scrollTop, rk = d.querySelector('.rack')?.scrollTop, dia = stDate(today()).split(' ');
   const pie = ids ? `Para <b>${de}</b>.<br>Tocá una marca para ponerla.` : k ? '<b>Tocá las fichas donde va.</b><br>Para sacarla, tirala afuera.' : `Arrastrala a la ficha.<br>Para sacarla, tirala afuera${matchMedia('(hover:none)').matches ? ' o dejá el dedo apoyado' : ''}.`;
-  d.innerHTML = `<div class="mkh"><span class="mkp">MARCAS</span><span class="mkhh">Tocá las fichas donde va</span><button class="bx" data-mx aria-label="Cerrar">×</button></div><div class="mkb">
-    <div class="hq" role="group" aria-label="Sellos"><div class="rack">${stampList().map(([t,c])=>`<span class="stq"><button class="stc" data-st="${esc(t)}" aria-label="Sello ${esc(t)}" aria-pressed="${on('s',t)}" style="--c:${by(INKST,c).hex};--n:${[...t].length}"><span class="stb"><i>${esc(t)}</i></span></button>${own.has(t) ? `<button class="stx" data-stx="${esc(t)}" title="Sacar de la lista" aria-label="Quitar el sello ${esc(t)} de la lista">×</button>` : ''}</span>`).join('')}<label class="stq"><span class="stc stnv"><span class="stb"><input id="stNew" maxlength="14" placeholder="+ nuevo" autocomplete="off" aria-label="Sello nuevo: escribí el texto y Enter"></span></span></label></div>
+  const T = P.mkTab|0, xq = (v, cls, h='') => { const o = xOf(v); return `<button class="mxq ${cls}" data-xq="${esc(v)}" title="${esc(xNm(o)[0])}" aria-label="${esc(xNm(o)[0])}" aria-pressed="${on('x', v)}">${h}</button>`; }, spr = (v, cls='') => xq(v, cls, `<i class="x-${v.replace(':','-')}"></i>`), LT = P.mkLt || '';
+  d.innerHTML = `<div class="mkh"><span class="mkp">MARCAS</span><span class="mkhh">Tocá las fichas donde va</span><button class="bx" data-mx aria-label="Cerrar">×</button></div><div class="mkc" role="tablist" aria-label="Cajoncitos de marcas">${['Sellos','Adhesivos','A mano'].map((t,i)=>`<button role="tab" data-mkt="${i}" aria-selected="${i===T}"${i===T ? '' : ' tabindex="-1"'}>${t}</button>`).join('')}</div><div class="mkb" role="tabpanel">
+    ${T===0 ? `<div class="hq" role="group" aria-label="Sellos"><div class="rack">${stampList().map(([t,c])=>`<span class="stq"><button class="stc" data-st="${esc(t)}" aria-label="Sello ${esc(t)}" aria-pressed="${on('s',t)}" style="--c:${by(INKST,c).hex};--n:${[...t].length}"><span class="stb"><i>${esc(t)}</i></span></button>${own.has(t) ? `<button class="stx" data-stx="${esc(t)}" title="Sacar de la lista" aria-label="Quitar el sello ${esc(t)} de la lista">×</button>` : ''}</span>`).join('')}<label class="stq"><span class="stc stnv"><span class="stb"><input id="stNew" maxlength="14" placeholder="+ nuevo" autocomplete="off" aria-label="Sello nuevo: escribí el texto y Enter"></span></span></label></div>
     <div class="mki">${INKST.map(x=>`<button data-ink="${x.id}" title="Tinta ${x.id}" aria-label="Tinta ${x.id}" aria-pressed="${!!cur_ && x.id===ink}"${cur_ ? '' : ' disabled'} style="--c:${x.hex}"></button>`).join('')}<button class="fech" data-mdate title="${P.stDate ? 'El sello lleva la fecha de hoy' : 'Agregar la fecha de hoy al sello'}" aria-label="Fecha de hoy en el sello" aria-pressed="${!!P.stDate}">${dia.map(x=>`<b>${x}</b>`).join('')}</button></div></div>
-    <div class="hq tacos" role="group" aria-label="Banderitas">${FLAGS.map(x=>`<button class="flq" data-fl="${x.id}" aria-label="Banderita ${x.id}" aria-pressed="${on('f',x.id)}" style="--c:${x.hex}"><em>${esc(MARK.ch)}</em></button>`).join('')}<input id="mkCh" maxlength="2" autocomplete="off" value="${esc(MARK.ch)}" placeholder="–" title="Letra o número de la banderita" aria-label="Letra o número de la banderita"></div>
+    <div class="hq fdq">${xq('d:hoy', 'pap', `<i class="mx-d"><em>ANOTADO</em><b>${stDate(today())}</b></i>`)}<span>Fechador: pone<br>la fecha del día</span></div>` : T===1 ? `<div class="hq tacos" role="group" aria-label="Banderitas">${FLAGS.map(x=>`<button class="flq" data-fl="${x.id}" aria-label="Banderita ${x.id}" aria-pressed="${on('f',x.id)}" style="--c:${x.hex}"><em>${esc(MARK.ch)}</em></button>`).join('')}<input id="mkCh" maxlength="2" autocomplete="off" value="${esc(MARK.ch)}" placeholder="–" title="Letra o número de la banderita" aria-label="Letra o número de la banderita"></div>
     <div class="hq"><div class="pliego" role="group" aria-label="Estrellitas">${DOTS.map(x=>`<button class="dtq" data-dt="${x.id}" aria-label="Estrellita ${DOTN(x.id)}" aria-pressed="${on('p',x.id)}" style="--e:var(--e-${x.id})"></button>`).join('')}</div></div>
+    <div class="hq"><div class="pliego lam" role="group" aria-label="Stickers">${Object.keys(XJ).map(x=>spr('j:' + x)).join('')}</div></div>
+    <div class="hq dys" role="group" aria-label="Letras y números">${['A','B','C','1','2','3', ...(LT && !'ABC123'.includes(LT) ? [LT] : [])].map(x=>xq('l:' + x, 'dy', esc(x))).join('')}<input id="mkLt" maxlength="2" autocomplete="off" placeholder="–" title="Otra letra o número" aria-label="Otra letra o número"></div>` : `<div class="hq" role="group" aria-label="Lápiz rojo"><div class="hojl">${spr('h:tilde')}${spr('h:cruz')}${spr('h:circulo', 'cc')}</div><div class="lap" aria-hidden="true"></div></div>
+    <div class="hq cint" role="group" aria-label="Señaladores">${RIBS.map(x=>spr('b:' + x.id)).join('')}</div>
+    <div class="hq fdq">${spr('c:cafe', 'pap taz')}<span>Mancha de café,<br>solo de adorno</span></div>`}
     ${ids ? mkWorn(ids) : ''}<p class="mkn" aria-live="polite">${pie}</p></div>`;
   if (top) d.querySelector('.mkb').scrollTop = top; if (rk) d.querySelector('.rack').scrollTop = rk;
   document.body.classList.toggle('mkarm', !ids && !!k);
@@ -5834,7 +5933,7 @@ function markPaint(){
 document.addEventListener('click', e=>{
   if (!MARK) return; const d = $('marks'), b = e.target.closest('button');
   if (d.contains(e.target)){ if (!b){ if (e.target.closest('.mkh') && innerWidth < 700 && document.body.classList.contains('mkarm')) markPick(MARK.k, MARK.v); return; } const q = b.dataset;
-    if ('mx' in q) marksClose(); else if (q.st) markPick('s', q.st); else if (q.fl) markPick('f', q.fl); else if (q.dt) markPick('p', q.dt); else if (q.off){ const o = MARK.worn[+q.off]; lastRec = 0; MARK.ids.forEach(id=>hasMk(id, o.k, o.v) && offMk(id, o.k, o.v)); if (MARK.k===o.k) MARK.k = MARK.v = null; sfx('paper'); markPaint(); toast(o.k==='s' ? 'Sello afuera' : MKN[o.k][0] + ' afuera', undo); }
+    if ('mx' in q) marksClose(); else if (q.st) markPick('s', q.st); else if (q.fl) markPick('f', q.fl); else if (q.dt) markPick('p', q.dt); else if (q.xq) markPick('x', q.xq); else if (q.mkt){ P.mkTab = +q.mkt; savePrefs(); if (!MARK.ids) MARK.k = MARK.v = null; markPaint(); d.querySelector('[aria-selected=true]').focus({preventScroll:true}); } else if (q.off){ const o = MARK.worn[+q.off]; lastRec = 0; MARK.ids.forEach(id=>hasMk(id, o.k, o.v) && offMk(id, o.k, o.v)); if (MARK.k===o.k) MARK.k = MARK.v = null; sfx('paper'); markPaint(); toast(mkNm(o.k, o.v)[0] + ' afuera', undo); }
     else if ('mdate' in q){ P.stDate = !P.stDate; savePrefs(); markPaint(); }
     else if (q.ink){ P.stInk = {...(P.stInk||{}), [MARK.v]:q.ink}; savePrefs(); if (MARK.ids){ lastRec = 0; MARK.ids.forEach(id=>hasMk(id, 's', {t:MARK.v}) && setMarks(id, m=>{ m.s = m.s.map(x=>x.t===MARK.v ? {...x, c:q.ink} : x); })); } markPaint(); }
     else if (q.stx){ P.stamps = (P.stamps||[]).filter(x=>x[0]!==q.stx); savePrefs(); if (MARK.v===q.stx) MARK.k = MARK.v = null; markPaint(); }
@@ -5847,6 +5946,8 @@ document.addEventListener('keydown', e=>{
   if (!MARK || e.isComposing) return;
   if (e.target.id==='stNew' && e.key==='Enter'){ e.preventDefault(); const t = e.target.value.trim().replace(/\s+/g,' ').toUpperCase(); if (!t) return; if (!stampList().some(x=>x[0]===t)){ P.stamps = [...(P.stamps||[]), [t,'azul']]; savePrefs(); } if (!(MARK.k==='s' && MARK.v===t)) markPick('s', t); return; }
   if (e.target.id==='mkCh' && e.key==='Enter'){ e.preventDefault(); e.target.blur(); return; }
+  if (e.target.id==='mkLt' && e.key==='Enter'){ e.preventDefault(); const t = e.target.value.trim().toUpperCase(); if (!t) return; P.mkLt = t; savePrefs(); e.target.blur(); if (!(MARK.k==='x' && MARK.v==='l:' + t)) markPick('x', 'l:' + t); return; }
+  if (e.target.dataset?.mkt && /^Arrow(Left|Right)$/.test(e.key)){ e.preventDefault(); e.stopPropagation(); const d = $('marks'), n = (+e.target.dataset.mkt + (e.key==='ArrowRight' ? 1 : 2)) % 3; d.querySelector(`[data-mkt="${n}"]`).click(); return; }
   if (e.key==='Escape' && !$('ctx') && !edOn()){ e.preventDefault(); e.stopPropagation(); if (!MARK.ids && MARK.k){ MARK.k = MARK.v = null; markPaint(); } else marksClose(); }
 }, true);
 
@@ -5877,7 +5978,7 @@ const lxDeep = () => { const {v, f} = LX.ctx; return f ? [...inFile(f).cards, ..
 const lxFiltered = () => { const p = lxP(); return !!(CF || p.tg || p.mk || p.sv); };
 function lxPass(c){
   const p = lxP(); if (c.id===LX.extra) return true; if (CF && (c.paper||'blanca')!==CF) return false; if (p.tg && !lxI(c).g.includes(p.tg)) return false; if (p.sv && lxAdj().has(c.id)) return false;
-  if (p.mk){ const [k, v] = p.mk, m = c.mk || {}; if (k==='*' ? !(m.s||m.f||m.p) : k==='p' ? !m.p?.includes(v) : k==='f' ? !m.f?.some(x=>x.c===v) : !m.s?.some(x=>x.t===v)) return false; } return true;
+  if (p.mk){ const [k, v] = p.mk, m = c.mk || {}; if (k==='*' ? !(m.s||m.f||m.p||m.x?.some(x=>x.k!=='c')) : k==='-' ? m.x?.some(x=>x.k + ':' + x.v===v) : k==='x' ? !m.x?.some(x=>v.length===1 ? x.k===v : x.k + ':' + x.v===v) : k==='p' ? !m.p?.includes(v) : k==='f' ? !m.f?.some(x=>x.c===v) : !m.s?.some(x=>x.t===v)) return false; } return true;
 }
 function lxSort(l){
   const {so = 'm', rv} = lxP(); if (so==='m') return LX.ctx.q ? l : l.sort(byOrd);
@@ -5923,7 +6024,7 @@ function lxRow(r, i){
   if (r.k==='s'){ const p = S.stacks.get(r.id), n = cardsIn(r.id).length, s = subPiles(r.id).length, x = [s ? `${s} ${s===1?'pila':'pilas'}` : '', n || !s ? `${n} ${n===1?'ficha':'fichas'}` : ''].filter(Boolean).join(' · ');
     return `<div class="lr lp${p.env ? ' sob' : ''}${r.on ? ' on' : ''}${cls}" ${at} aria-expanded="${!!r.on}" data-pile="${esc(r.id)}"><span class="n"></span><span class="t"><button class="car" tabindex="-1" data-lt aria-label="${r.on ? 'Plegar' : 'Desplegar'} ${esc(p.name)}"></button>${p.env ? LX_ENV : ''}<b>${esc(p.name)}</b><em>${x}</em></span><span class="m"></span><span class="f"><button class="lgo" tabindex="-1" data-lgo title="Entrar a la pila">Abrir</button></span></div>`; }
   const c = S.cards.get(r.id), o = lxI(c), m = c.mk || {}, n = lxAdj().get(c.id)?.size || 0, pa = c.paper && c.paper!=='blanca' ? by(PAPERS, c.paper) : null, sw = LX.flat && stackOf(c)!==(LX.ctx.v || INBOX) ? stackName(stackOf(c)) : '';
-  return `<div class="lr lc${o.l >= MAX ? ' devil' : ''}${cls}" ${at} data-id="${esc(c.id)}"><span class="n">${esc(c.code||'')}</span><span class="t">${c.pinned ? '<i class="lpn" title="Fijada arriba"></i>' : ''}${pa ? `<i class="lpp" style="--c:${pa.hex}" title="Ficha ${esc(pa.name.toLowerCase())}"></i>` : ''}<b>${esc(o.t) || 'Sin título'}</b><em>${esc(o.b)}</em>${c.lock ? IC.lock : ''}</span><span class="m">${sw ? `<small class="lin" title="En ${esc(sw)}">en ${esc(sw)}</small>` : ''}${(m.f||[]).map((x,j)=>`<i class="lfl" data-mk="f${j}" style="--c:${by(FLAGS, x.c).hex}">${esc(x.t||'')}</i>`).join('')}${(m.p||[]).map((x,j)=>`<i class="dotm e-${by(DOTS, x).id}" data-mk="p${j}"></i>`).join('')}${(m.s||[]).map((x,j)=>`<i class="lst" data-mk="s${j}" style="--c:${by(INKST, x.c).hex}">${esc(x.t)}</i>`).join('')}${o.g.slice(0,2).map(g=>`<button class="ltg" tabindex="-1" data-ltg="${esc(g)}" title="Ver solo ${esc(g)}">${esc(g)}</button>`).join('')}${o.g.length > 2 ? `<span class="ltm">+${o.g.length-2}</span>` : ''}${n ? `<button class="lcn" tabindex="-1" data-lcn title="${n===1 ? 'Una conexión' : n + ' conexiones'}: ver con cuáles" aria-label="${n===1 ? 'Una conexión' : n + ' conexiones'}">${MAP_IC}${n}</button>` : ''}</span><span class="f">${fmtDate(c.updated || c.created)}</span></div>`;
+  return `<div class="lr lc${o.l >= MAX ? ' devil' : ''}${cls}" ${at} data-id="${esc(c.id)}"><span class="n">${esc(c.code||'')}</span><span class="t">${c.pinned ? '<i class="lpn" title="Fijada arriba"></i>' : ''}${pa ? `<i class="lpp" style="--c:${pa.hex}" title="Ficha ${esc(pa.name.toLowerCase())}"></i>` : ''}<b>${esc(o.t) || 'Sin título'}</b><em>${esc(o.b)}</em>${c.lock ? IC.lock : ''}</span><span class="m">${sw ? `<small class="lin" title="En ${esc(sw)}">en ${esc(sw)}</small>` : ''}${(m.f||[]).map((x,j)=>`<i class="lfl" data-mk="f${j}" style="--c:${by(FLAGS, x.c).hex}">${esc(x.t||'')}</i>`).join('')}${(m.p||[]).map((x,j)=>`<i class="dotm e-${by(DOTS, x).id}" data-mk="p${j}"></i>`).join('')}${(m.s||[]).map((x,j)=>`<i class="lst" data-mk="s${j}" style="--c:${by(INKST, x.c).hex}">${esc(x.t)}</i>`).join('')}${(m.x||[]).map((x,j)=>!xKnown(x) || x.k==='c' ? '' : x.k==='d' ? `<i class="lst" data-mk="x${j}" style="--c:${by(INKST, x.c || 'roja').hex}">${esc(stDate(x.v).split(' ').slice(0,2).join(' '))}</i>` : `<i class="mxl ${x.k==='l' ? 'dy' : xSpr(x)}" data-mk="x${j}" title="${esc(xNm(x)[0])}">${x.k==='l' ? esc(x.v) : ''}</i>`).join('')}${o.g.slice(0,2).map(g=>`<button class="ltg" tabindex="-1" data-ltg="${esc(g)}" title="Ver solo ${esc(g)}">${esc(g)}</button>`).join('')}${o.g.length > 2 ? `<span class="ltm">+${o.g.length-2}</span>` : ''}${n ? `<button class="lcn" tabindex="-1" data-lcn title="${n===1 ? 'Una conexión' : n + ' conexiones'}: ver con cuáles" aria-label="${n===1 ? 'Una conexión' : n + ' conexiones'}">${MAP_IC}${n}</button>` : ''}</span><span class="f">${fmtDate(c.updated || c.created)}</span></div>`;
 }
 /* dibuja solo lo que se ve; lo que se está arrastrando o renombrando no se toca, porque el navegador deja de avisar si desaparece */
 function lxPaint(all){
@@ -5947,7 +6048,7 @@ function lxHead(){
   const p = lxP(), so = p.so || 'm', bar = $('lxF'), n = LX.set.size, multi = n > 1 || LX.many, x = bar.querySelector('.chs')?.scrollLeft || 0, m = p.mk;
   const chip = (d, on, h, t) => `<button class="fch" data-f="${d}" aria-pressed="${!!on}"${t ? ` title="${esc(t)}"` : ''}>${h}</button>`;
   bar.innerHTML = multi ? `<div class="chs" role="toolbar" aria-label="Fichas elegidas"><button class="fch" data-m="mv"${n?'':' disabled'}>Mover…</button><button class="fch" data-m="tg"${n?'':' disabled'}># Etiquetar…</button><button class="fch" data-m="mk"${n?'':' disabled'}><i class="dotm e-amarillo"></i>Marcas…</button><button class="fch" data-m="pr"${n?'':' disabled'}>Imprimir…</button><button class="fch warn" data-m="rm"${n?'':' disabled'}>Tirar</button></div><small aria-live="polite">${n===1 ? '1 elegida' : n + ' elegidas'}</small><button class="fch" data-m="x" aria-label="Soltar la selección">×</button>`
-    : `<div class="chs" role="toolbar" aria-label="Orden y filtros">${LX.ctx.q ? '' : `<button class="fch all" data-f="0" aria-pressed="${!lxFiltered()}">Todas</button>`}${chip('so', so!=='m' || p.rv, IC.row.replace(/<path.*?\/>/,'<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M14 6h7M14 12h5M14 18h3"/>') + esc(LXO[so]), 'Cómo se ordena')}${chip('cf', CF, CF ? `<i style="--c:${by(PAPERS, CF).hex}"></i>${esc(by(PAPERS, CF).name)}` : '<i style="--c:#bcd6ee"></i><i style="--c:#f3e2a6"></i>Color')}${chip('tg', p.tg, p.tg ? esc(p.tg) : '# Etiqueta')}${chip('mk', m, m ? (m[0]==='p' ? `<i class="dotm e-${by(DOTS, m[1]).id}"></i>Estrellita` : m[0]==='f' ? `<i style="--c:${by(FLAGS, m[1]).hex}"></i>Banderita` : m[0]==='s' ? esc(m[1]) : 'Con marcas') : '<i class="dotm e-amarillo"></i>Marcas')}${chip('sv', p.sv, 'Sin vínculos', 'Las que no se conectan con ninguna')}${LX.ctx.q ? '' : chip('fl', p.flat, 'Todo junto', 'Ver también lo que está dentro de las pilas, sin desplegarlas')}</div><small class="cnt2">${nf(LX.cs)} ${LX.cs===1?'ficha':'fichas'}</small>`;
+    : `<div class="chs" role="toolbar" aria-label="Orden y filtros">${LX.ctx.q ? '' : `<button class="fch all" data-f="0" aria-pressed="${!lxFiltered()}">Todas</button>`}${chip('so', so!=='m' || p.rv, IC.row.replace(/<path.*?\/>/,'<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M14 6h7M14 12h5M14 18h3"/>') + esc(LXO[so]), 'Cómo se ordena')}${chip('cf', CF, CF ? `<i style="--c:${by(PAPERS, CF).hex}"></i>${esc(by(PAPERS, CF).name)}` : '<i style="--c:#bcd6ee"></i><i style="--c:#f3e2a6"></i>Color')}${chip('tg', p.tg, p.tg ? esc(p.tg) : '# Etiqueta')}${chip('mk', m, m ? (m[0]==='p' ? `<i class="dotm e-${by(DOTS, m[1]).id}"></i>Estrellita` : m[0]==='f' ? `<i style="--c:${by(FLAGS, m[1]).hex}"></i>Banderita` : m[0]==='s' ? esc(m[1]) : m[0]==='-' ? 'Sin tilde' : m[0]==='x' ? (m[1]==='d' ? 'Con fecha' : m[1]==='b' ? 'Señaladores' : esc(xNm(xOf(m[1]))[0])) : 'Con marcas') : '<i class="dotm e-amarillo"></i>Marcas')}${chip('sv', p.sv, 'Sin vínculos', 'Las que no se conectan con ninguna')}${LX.ctx.q ? '' : chip('fl', p.flat, 'Todo junto', 'Ver también lo que está dentro de las pilas, sin desplegarlas')}</div><small class="cnt2">${nf(LX.cs)} ${LX.cs===1?'ficha':'fichas'}</small>`;
   const c = bar.querySelector('.chs'); if (c) c.scrollLeft = x;
   $('lxH').querySelectorAll('[data-so]').forEach(b=>{ const on = b.dataset.so===so; b.setAttribute('aria-pressed', on); b.textContent = b.dataset.t; b.classList.toggle('rv', on && !!p.rv); b.setAttribute('aria-label', b.dataset.t + (on ? p.rv ? ', de atrás para adelante' : ', en orden' : '')); });
 }
@@ -5992,13 +6093,21 @@ function lxPick(key, how){
   if (lxWide() && !LX.raf) LX.raf = requestAnimationFrame(()=>{ LX.raf = 0; lxDock(); }); // con la flecha apretada, la ficha se dibuja una vez por cuadro
 }
 function lxMove(d, how){ let i = LX.at.get(LX.sel) ?? (d > 0 ? -1 : LX.rows.length), k = null; const n = LX.rows.length, st = Math.sign(d); i = Math.max(0, Math.min(n-1, i + d)); for (; i >= 0 && i < n && !(k = lxKey(i)); i += st); if (!k) for (i -= st; i >= 0 && i < n && !(k = lxKey(i)); i -= st); if (k && (k!==LX.sel || how)){ lxPick(k, how); lxShow(k); } }
+/* salta a la próxima ficha con señalador, y al llegar al final vuelve a empezar */
+function lxRibNext(){ const n = LX.rows.length, i0 = LX.at.get(LX.sel) ?? -1; for (let j = 1; j <= n; j++){ const r = LX.rows[(i0 + j + n) % n]; if (r.k==='c' && hasRib(S.cards.get(r.id))){ const k = 'c:' + r.id; lxPick(k); lxShow(k, true); return; } } toast('Acá no hay ningún señalador'); }
 /* la ficha elegida, apoyada a la derecha */
 function lxUndock(){ if (!DOCK) return; if (cur) commit(); DOCK = false; cur = null; $('ed').classList.remove('dock'); $('ed').hidden = true; closePop(); }
-function lxDock(){
+const DK_UP = $('dkUp').innerHTML, DK_DN = $('dkDn').innerHTML;
+/* "3 / 12": lugar de lo elegido entre lo que se ve en el índice */
+function lxPos(){ let n = 0, at = 0; for (let i = 0; i < LX.rows.length; i++){ const k = lxKey(i); if (k){ n++; if (k===LX.sel) at = n; } } const box = DOCK ? $('tools') : $('lxR'), b = box.querySelector('.din b'); if (!b) return; b.textContent = `${at || '–'} / ${n}`; const [u, d] = box.querySelectorAll('.din button'); u.disabled = at===1; d.disabled = at===n; }
+/* apoyada, los nombres van en cartelitos de papel como en las otras bandejas; suelta, como siempre */
+function tbTips(){ for (const b of $('tools').querySelectorAll('.tb:not(.dko)')){ if (DOCK && b.title){ b.dataset.n = b.title; b.removeAttribute('title'); } else if (!DOCK && b.dataset.n){ b.title = b.dataset.n; delete b.dataset.n; } } }
+function lxDock(){ lxDock1(); if (lxOn()) lxPos(); }
+function lxDock1(){
   if (!lxOn() || !lxWide()) return lxUndock(); if (!DOCK && cur) return; // hay una ficha abierta encima
   const id = LX.sel?.slice(2), r = $('lxR'); if (cur && !S.cards.has(cur.id) && !isSaved(cur.id) && $('ed').contains(document.activeElement)) return; // una nueva, sin escribir todavía
   if (LX.sel?.[0]==='c'){ if (r.firstChild) r.innerHTML = ''; return lxLoad(S.cards.get(id)); }
-  lxUndock(); const st = LX.sel && S.stacks.get(id); r.innerHTML = st ? `${pileHTML(st).replace('draggable="true"','')}<div class="wbar"><button class="fch" data-p="go">Abrir la pila</button><button class="fch" data-p="new">Ficha nueva</button><button class="fch" data-p="desc">Descripción…</button></div>` : '';
+  lxUndock(); const st = LX.sel && S.stacks.get(id); r.innerHTML = st ? `${pileHTML(st).replace('draggable="true"','')}<div class="wbar"><span class="din"><button data-p="up" aria-label="Anterior" data-n="Anterior (↑)">${DK_UP}</button><b></b><button data-p="dn" aria-label="Siguiente" data-n="Siguiente (↓)">${DK_DN}</button></span><button class="wb" data-p="new" aria-label="Ficha nueva" data-n="Ficha nueva">${$('dkNew').innerHTML}</button><u></u><button class="wb t" data-p="go">Abrir la pila</button><button class="wb t" data-p="desc">Descripción…</button></div>` : '';
 }
 function lxLoad(c){
   if (!c) return lxUndock(); const ed = $('ed'), typing = ed.contains(document.activeElement);
@@ -6061,15 +6170,15 @@ function lxFilter(d, b){
   if (d==='so') return ctxOpen(at, [...Object.entries(LXO).map(([k, l])=>({icon:(p.so||'m')===k ? ok : '', label:l, run:()=>go({so:k, rv:false})})), ...((p.so||'m')!=='m' ? ['-', {icon:p.rv ? ok : '', label:'Al revés', run:()=>go({rv:!p.rv})}] : [])]);
   if (d==='cf'){ const u = new Set(all.map(c=>c.paper||'blanca')); return ctxOpen(at, [{label:'Color de la ficha', sw:PAPERS.filter(x=>u.has(x.id) || x.id===CF).map(x=>({hex:x.hex, label:'Ficha ' + x.name.toLowerCase(), on:x.id===CF, run:()=>{ CF = x.id; go({cf:CF}); }}))}, ...(CF ? ['-', {...off({}), run:()=>{ CF = ''; go({cf:''}); }}] : [])]); }
   if (d==='tg'){ const m = new Map(); all.forEach(c=>lxI(c).g.forEach(g=>m.set(g, (m.get(g)||0)+1))); if (!m.size && !p.tg){ toast('Todavía no hay etiquetas. Escribí #algo en una ficha'); return; } return ctxOpen(at, [...(p.tg ? [off({tg:null}), '-'] : []), ...[...m].sort((x,y)=>LXC.compare(x[0], y[0])).map(([g, n])=>({icon:g===p.tg ? ok : '', label:g, key:String(n), run:()=>go({tg:g})}))]); }
-  if (d==='mk'){ const st = new Map(), fl = new Set(), pt = new Set(); all.forEach(c=>{ c.mk?.s?.forEach(x=>st.set(x.t, (st.get(x.t)||0)+1)); c.mk?.f?.forEach(x=>fl.add(x.c)); c.mk?.p?.forEach(x=>pt.add(x)); }); if (!st.size && !fl.size && !pt.size && !p.mk){ toast('Ninguna ficha tiene marcas todavía'); return; }
-    return ctxOpen(at, [...(p.mk ? [off({mk:null}), '-'] : []), {icon:IC.mark, label:'Con alguna marca', run:()=>go({mk:['*']})}, ...(pt.size ? [{label:'Estrellitas', sw:DOTS.filter(x=>pt.has(x.id)).map(x=>({star:x.id, label:'Estrellita ' + DOTN(x.id), on:p.mk?.[0]==='p' && p.mk[1]===x.id, run:()=>go({mk:['p', x.id]})}))}] : []), ...(fl.size ? [{label:'Banderitas', sw:FLAGS.filter(x=>fl.has(x.id)).map(x=>({hex:x.hex, label:'Banderita ' + x.id, on:p.mk?.[0]==='f' && p.mk[1]===x.id, run:()=>go({mk:['f', x.id]})}))}] : []), ...[...st].sort((a,b)=>b[1]-a[1]).map(([t, n])=>({icon:p.mk?.[0]==='s' && p.mk[1]===t ? ok : '', label:t, key:String(n), run:()=>go({mk:['s', t]})}))]); }
+  if (d==='mk'){ const st = new Map(), fl = new Set(), pt = new Set(), xs = new Set(); all.forEach(c=>{ c.mk?.x?.forEach(x=>xKnown(x) && x.k!=='c' && xs.add(x.k==='d' ? 'd' : x.k + ':' + x.v)); c.mk?.s?.forEach(x=>st.set(x.t, (st.get(x.t)||0)+1)); c.mk?.f?.forEach(x=>fl.add(x.c)); c.mk?.p?.forEach(x=>pt.add(x)); }); if (!st.size && !fl.size && !pt.size && !xs.size && !p.mk){ toast('Ninguna ficha tiene marcas todavía'); return; }
+    return ctxOpen(at, [...(p.mk ? [off({mk:null}), '-'] : []), {icon:IC.mark, label:'Con alguna marca', run:()=>go({mk:['*']})}, ...(pt.size ? [{label:'Estrellitas', sw:DOTS.filter(x=>pt.has(x.id)).map(x=>({star:x.id, label:'Estrellita ' + DOTN(x.id), on:p.mk?.[0]==='p' && p.mk[1]===x.id, run:()=>go({mk:['p', x.id]})}))}] : []), ...(fl.size ? [{label:'Banderitas', sw:FLAGS.filter(x=>fl.has(x.id)).map(x=>({hex:x.hex, label:'Banderita ' + x.id, on:p.mk?.[0]==='f' && p.mk[1]===x.id, run:()=>go({mk:['f', x.id]})}))}] : []), ...(()=>{ const is = v => p.mk?.[0]==='x' && p.mk[1]===v, L = [...xs], sp = L.filter(v=>'jh'.includes(v[0])), rb = RIBS.filter(x=>xs.has('b:' + x.id)); return [...(sp.length ? [{label:'Stickers y lápiz', sw:sp.map(v=>({spr:v.replace(':','-'), label:xNm(xOf(v))[0], on:is(v), run:()=>go({mk:['x', v]})}))}] : []), ...(rb.length ? [{t:'Señaladores', label:'Señaladores', sw:rb.map(x=>({hex:x.hex, label:'Señalador ' + x.id, on:is('b:' + x.id), run:()=>go({mk:['x', 'b:' + x.id]})}))}, {icon:IC.open, label:'Ir al próximo señalador', run:lxRibNext}] : []), ...(xs.has('h:tilde') ? [{icon:p.mk?.[0]==='-' ? ok : '', label:'Sin tilde: lo que falta', run:()=>go({mk:['-', 'h:tilde']})}] : []), ...(xs.has('d') ? [{icon:is('d') ? ok : '', label:'Con fecha puesta', run:()=>go({mk:['x', 'd']})}] : []), ...L.filter(v=>v[0]==='l').sort().map(v=>({icon:is(v) ? ok : '', label:xNm(xOf(v))[0], run:()=>go({mk:['x', v]})}))]; })(), ...[...st].sort((a,b)=>b[1]-a[1]).map(([t, n])=>({icon:p.mk?.[0]==='s' && p.mk[1]===t ? ok : '', label:t, key:String(n), run:()=>go({mk:['s', t]})}))]); }
 }
 function lxMulti(d, b){ const ks = lxKeys(); if (d==='x'){ LX.many = false; LX.set = new Set(LX.sel ? [LX.sel] : []); lxMark(); lxHead(); } else if (d==='mv') pickPile(ks, lxAt(b)); else if (d==='tg') lxTagAll(b); else if (d==='rm') lxTrash(); else { const ids = lxCards(); if (!ids.length) toast('Elegí alguna ficha'); else if (d==='mk') marksOpen(ids); else exportDlg(ids); } }
 $('desk').addEventListener('click', e=>{
   const l = $('lx'); if (!l?.contains(e.target)) return; const q = s => e.target.closest(s); let b;
   if ((b = q('[data-f]'))) return lxFilter(b.dataset.f, b); if ((b = q('[data-m]'))) return lxMulti(b.dataset.m, b); if ((b = q('[data-so]'))){ const s = b.dataset.so, p = lxP(); lxSet((p.so||'m')!==s ? {so:s, rv:false} : !p.rv ? {rv:true} : {so:'m', rv:false}); render(); $('lxS').scrollTop = 0; return; }
   if ((b = q('#lxT button'))){ { const i = +b.dataset.j; $('lxS').scrollTop = Math.max(0, LX.y[i] - (LX_TAB - 6)); lxPaint(); } return; }
-  if ((b = q('[data-p]'))){ const id = LX.sel.slice(2); if (b.dataset.p==='go') location.hash = id; else if (b.dataset.p==='new') create(); else openDesc(id, b); return; }
+  if ((b = q('[data-p]'))){ const id = LX.sel.slice(2); if (b.dataset.p==='up' || b.dataset.p==='dn') lxMove(b.dataset.p==='up' ? -1 : 1); else if (b.dataset.p==='go') location.hash = id; else if (b.dataset.p==='new') create(); else openDesc(id, b); return; }
   const r = q('.lr'); if (!r || q('.lren')) return; e.preventDefault(); const i = +r.dataset.i, k = lxKey(i), pile = k[0]==='s'; $('lxS').focus({preventScroll:true});
   if (q('[data-lgo]')){ location.hash = k.slice(2); return; } if ((b = q('[data-ltg]'))){ lxSet({tg:b.dataset.ltg}); render(); $('lxS').scrollTop = 0; return; } if ((b = q('[data-lcn]'))){ lxPick(k); lxLinks(k.slice(2), lxAt(b)); return; }
   if (e.shiftKey) return lxPick(k, 'to'); if (e.ctrlKey || e.metaKey || LX.many) return lxPick(k, 'add');

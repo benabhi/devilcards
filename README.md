@@ -22,13 +22,17 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Fichas de colores y pilas en la vista de tarjetas](online/static/tarjetas.webp) | ![Una pila abierta, con otras pilas adentro](online/static/pilas.webp) |
 
+| Muchas a la vista, como íconos | Pocas y grandes, para leer |
+| --- | --- |
+| ![Las fichas y las pilas en miniatura, con el título abajo](online/static/iconos.webp) | ![Fichas grandes, con casi todo el texto a la vista](online/static/grandes.webp) |
+
 | Línea de tiempo en un cordel | Mapa de vínculos |
 | --- | --- |
 | ![Fichas colgadas con broches de un cordel, con sus fechas](online/static/cordel.webp) | ![Las fichas unidas por sus vínculos](online/static/mapa.webp) |
 
-| Clip, sobre y marcas | Sellos, banderitas y estrellitas |
+| Clip, sobre y marcas | El panel de marcas |
 | --- | --- |
-| ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](online/static/marcas.webp) | ![El panel de marcas, con sellos de madera, banderitas y estrellitas](online/static/panel.webp) |
+| ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](online/static/marcas.webp) | ![Los adhesivos del panel de marcas: banderitas, estrellitas, stickers y letras](online/static/panel.webp) |
 
 | Ficheros y papelera | En la compu y en el celular |
 | --- | --- |
@@ -47,14 +51,15 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
 - Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
 - Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Al pasar de una a otra seguís en la misma ficha.
+- Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
 - Buscador de fichas, pilas, notas, carteles y archivos.
 
 **Armar el corcho**
-- Hilos de colores entre chinches, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
+- Hilos de colores entre chinches, que también se eligen de color, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
-- Sellos con tu propio texto y fecha, banderitas y estrellitas de color para marcar prioridad o tema. Todo se pone arrastrándolo y se saca tirándolo afuera.
+- Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, stickers, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
 - Fotos, PDF y audios. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
@@ -85,6 +90,7 @@ node online/test/enlaces.js                 # direcciones web y reordenar, con m
 node online/test/pilas.js                   # pilas dentro de pilas, en todas las vistas
 node online/test/lista.js                   # el índice: teclado, pilas, orden, filtros y varias a la vez
 node online/test/marcas.js                  # clip, sobre y marcas
+node online/test/adhesivos.js               # fechador, stickers, letras, lápiz y señaladores
 node online/test/hilos.js                   # pasar la punta de un hilo a otra chinche
 online/publicar.sh                          # arma y sube la rama gh-pages
 ```
