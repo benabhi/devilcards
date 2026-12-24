@@ -256,7 +256,7 @@ textarea.ttl{resize:none;white-space:pre;border-radius:0;scrollbar-width:none}te
 .bsizer{position:relative}
 .board{position:absolute;left:0;top:0;transform:scale(var(--z,1));transform-origin:0 0}
 .board .tmenu{scale:var(--iz,1);transform-origin:0 0}
-body.freeview main{padding-bottom:0;overflow:hidden}
+body.freeview main{padding-bottom:0;overflow:hidden}body.lxview main{padding-bottom:0}
 body.freeview{overflow:hidden}
 .zoom{display:flex;align-items:center;border-radius:4px;background:#00000059;box-shadow:inset 0 1px 2px #000a,0 1px 0 #ffffff14;padding:2px}
 .zoom button{min-width:26px;height:26px;border:0;background:none;color:#d9cbb8;font:600 15px/1 var(--ui-font);border-radius:3px;cursor:pointer;padding:0 6px}
@@ -1617,6 +1617,7 @@ body:has(.sdrawer) #marks{right:274px}
 /* separador de cartulina: la pestaña y la tira son un solo trazo; los colores (--k…) los arma lxTints() */
 .sepa{position:absolute;left:0;right:0;height:9px;z-index:1;pointer-events:none;border-top:1px solid var(--k3);background:linear-gradient(var(--k),var(--k2));box-shadow:0 2px 3px -1px #0006}
 .sepa.top{margin-top:24px}
+.sue{position:absolute;left:0;right:0;height:24px;box-sizing:border-box;padding:7px 12px 0 calc(62px + var(--d)*22px);border-top:1px solid #c8b78f;border-bottom:1px solid #5b86b53d;background:#e9e0ca;color:#7d6a45;font:12px/1.2 var(--type);white-space:nowrap}.sue b{color:#4a3517;font-weight:400}
 .sepa span{position:absolute;left:57px;bottom:8px;height:24px;min-width:62px;max-width:172px;display:flex;justify-content:center;pointer-events:auto;cursor:context-menu;border:0 solid transparent;border-width:0 18px;border-image:var(--t) 0 18 fill stretch;font:700 14px/29px var(--type);color:#3d2c14;white-space:nowrap}.sepa span b{overflow:hidden;text-overflow:ellipsis;margin:0 -7px}
 .alf{position:absolute;right:-28px;top:78px;bottom:14px;display:flex;flex-direction:column;gap:2px;z-index:-1}
 .alf button{flex:0 1 27px;min-height:0;width:36px;border:0;padding:2px 3px 0 8px;border-radius:0 6px 6px 0;font:12px/1 var(--type);color:#4a3517;background:linear-gradient(90deg,var(--k2),var(--k) 40%);box-shadow:1px 1px 3px #0009;overflow:hidden;white-space:nowrap}.alf button:hover{width:39px}.alf button[aria-current=true]{width:42px;background:linear-gradient(90deg,#8f1c14,#c8342a);color:#fff}
@@ -1632,16 +1633,19 @@ body:has(.sdrawer) #marks{right:274px}
 html:not(.kb) .ed.dock{inset:auto;left:var(--dx);top:var(--dy);width:var(--dw);height:var(--dh);z-index:4;padding:0;gap:14px;pointer-events:none}
 html:not(.kb) .ed.dock>*{pointer-events:auto}html:not(.kb) .ed.dock .scrim{display:none}
 html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspect-ratio:5/3;box-shadow:0 2px 3px #0005,0 20px 34px -12px #000d}
+/* la perspectiva va en el giro: en el contenedor obliga a WebKit a componer la ficha en cada cuadro */
+.ed.dock{perspective:none}.ed.dock .card.turn{transform:perspective(1800px) rotateY(90deg) scale(1.02)!important}.ed.dock .card.turn2{transform:perspective(1800px) rotateY(-90deg) scale(1.02)!important}
 .ed.dock :is(#done,#prev,#next){display:none}.ed.dock .dkb{display:flex}.ed.dock #fontName{display:none}.ed.dock .sep{display:none}.ed.dock.typing .dkb{opacity:1}
 /* el dorso entra entero, sin recortar nada */
 .ed.dock .back{zoom:var(--bz,1)}
 .ed.dock .tools{gap:2px;padding:3px 6px}.ed.dock .tb{padding:0 9px;min-height:38px}
 .dkb .fch{height:30px}.dkb kbd{font:11px var(--type);opacity:.65}
 @media (max-width:1180px){.dkb kbd{display:none}.dkb .fch{padding:1px 8px 0}}
-@media (max-width:700px){.lxh{display:none}.lr{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:0 10px 0 4px}.lr .f,.lr .ltg,.ltm,.lin{display:none}.lr .m{max-width:42vw}.lr .t{padding-left:max(var(--d,0)*14px,var(--g,0px))}.sepa span{left:36px}.fch{height:36px;padding-inline:12px}.lxf{height:40px}.caj{padding:7px}.lxfoot{padding-left:38px}.alf{top:60px}}
+@media (max-width:700px){.lxh{display:none}.sue{padding-left:calc(42px + var(--d)*14px)}.lr{grid-template-columns:30px minmax(0,1fr) auto;gap:8px;padding:0 10px 0 4px}.lr .f,.lr .ltg,.ltm,.lin{display:none}.lr .m{max-width:42vw}.lr .t{padding-left:max(var(--d,0)*14px,var(--g,0px))}.sepa span{left:36px}.fch{height:36px;padding-inline:12px}.lxf{height:40px}.caj{padding:7px}.lxfoot{padding-left:38px}.alf{top:60px}}
 @media (hover:none){.fch{height:36px}.lxf{height:40px}.lgo{opacity:1;padding:8px 12px 6px}.lcn{padding:9px 6px}.lr.lp .car{position:relative}.lr.lp .car::after{content:"";position:absolute;inset:-14px}.lxfoot button{padding:11px 16px 9px}.dkb .fch{height:40px}}
 @media (prefers-reduced-motion:reduce){.lr.spot{animation:none;background:#ffe9a8}.car::before{transition:none}}
-@media (min-width:900px){@container (max-width:640px){.lxf .fch{font-size:12px;padding:1px 6px 0;gap:4px}}}
+@media (min-width:900px){@container (max-width:640px){.lxf .fch{font-size:12px;padding:1px 6px 0;gap:4px}}@container (max-width:560px){.lxf .chs{gap:3px}.lxf .fch{font-size:11px;padding:1px 5px 0}.lxf .fch:not([aria-pressed=true]) i,.lxf .fch svg{display:none}}}
+.dkb .fch{gap:0}.dkb .fch span{white-space:pre}@media (max-width:1120px){.dkb{flex-wrap:nowrap}.dkb .fch span{display:none}:is(#dkCork,#dkMap){text-transform:capitalize}}
 </style>
 </head>
 <body class="bg-quemado">
@@ -1724,7 +1728,7 @@ html:not(.kb) .ed.dock .card{width:min(100%,calc((var(--dh) - 150px)*5/3));aspec
       <small>Tinta</small><div class="sw" id="swInk" role="group" aria-label="Color de la tinta"></div>
     </div>
   </div>
-  <div class="wbar dkb"><button class="fch" id="dkUp" aria-label="Ficha anterior" title="Anterior (↑ en el índice)">↑</button><button class="fch" id="dkDn" aria-label="Ficha siguiente" title="Siguiente (↓ en el índice)">↓</button><button class="fch" id="dkNew" title="Escribir otra ficha a continuación (Ctrl+Enter)">Ficha nueva</button><button class="fch" id="dkCork" title="Ir a la ficha en el corcho">Ver en el corcho</button><button class="fch" id="dkMap" title="Ver con qué se conecta">Ver en el mapa</button></div>
+  <div class="wbar dkb"><button class="fch" id="dkUp" aria-label="Ficha anterior" title="Anterior (↑ en el índice)">↑</button><button class="fch" id="dkDn" aria-label="Ficha siguiente" title="Siguiente (↓ en el índice)">↓</button><button class="fch" id="dkNew" title="Escribir otra ficha a continuación (Ctrl+Enter)">Ficha nueva</button><button class="fch" id="dkCork" title="Ir a la ficha en el corcho" aria-label="Ver en el corcho"><span>Ver en el </span>corcho</button><button class="fch" id="dkMap" title="Ver con qué se conecta" aria-label="Ver en el mapa"><span>Ver en el </span>mapa</button></div>
 </div>
 
 <div class="pop prefs" id="prefs" hidden>
@@ -2327,7 +2331,7 @@ function render(){
   const lx = !!$('lx'), w = lx ? 0 : cs.reduce((a,c)=>a+words(c.text),0), ch = lx ? 0 : cs.reduce((a,c)=>a+len(c.text),0);
   paintFilter();
   if (!$('lx')) $('stat').innerHTML = `${nf(cs.length)} ${cs.length===1?'ficha':'fichas'}<span class="stx"> · ${nf(w)} palabras · ${nf(ch)} caracteres</span>`;
-  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); mapReady();
+  document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); document.body.classList.toggle('lxview', !!$('lx')); mapReady();
   if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); });
   $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
@@ -3809,7 +3813,7 @@ function change(patch){
   if (cur.text.trim()) put('c', cur);
   paintEditor(); lxTyped();
 }
-function close(){ if (!cur) return; if (DOCK){ commit(); $('ed').contains(document.activeElement) && $('lxS')?.focus({preventScroll:true}); lxUndock(); render(); return; } const nid = cur.id; commit(); if (NEWSH && NEWSH===bscope() && $('board') && S.cards.has(nid) && !placedIn(NEWSH).has(nid)){ const q = freeSpot(); placeCard(nid, q.x, q.y); } NEWSH = null; cur = null; $('ed').hidden = true; closePop(); render(); }
+function close(){ if (!cur) return; if (DOCK){ commit(); $('ed').contains(document.activeElement) && $('lxS')?.focus({preventScroll:true}); lxUndock(); render(); if (LX.sel) lxShow(LX.sel); return; } const nid = cur.id; commit(); if (NEWSH && NEWSH===bscope() && $('board') && S.cards.has(nid) && !placedIn(NEWSH).has(nid)){ const q = freeSpot(); placeCard(nid, q.x, q.y); } NEWSH = null; cur = null; $('ed').hidden = true; closePop(); render(); }
 function go(d){ if (DOCK) return lxMove(d); const i = list.indexOf(cur?.id), id = list[i+d]; if (!id) return; commit(); open(id, list); }
 
 /* ---------- Dorso ---------- */
@@ -3986,6 +3990,7 @@ function acPick(i){
 }
 function acKey(e){
   if ($('ac').hidden || AC.el !== e.target) return;
+  if (e.key==='Enter' && (e.ctrlKey || e.metaKey)) return acClose(); // pide la ficha siguiente, no la sugerencia
   const n = AC.items.length;
   if (e.key==='ArrowDown' || e.key==='ArrowUp'){ AC.i = (AC.i + (e.key==='ArrowDown'?1:-1) + n) % n;
     $('ac').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected', j===AC.i)); }
@@ -5227,7 +5232,7 @@ const MV = {key:null, x:0, y:0, z:1, pos:new Map(), focus:null};
 let MG = null;
 function setMap(id){
   if (P.view!=='map') P.mapBack = P.view;
-  P.view = 'map'; savePrefs(); MV.focus = id || null; MV.key = null; $('q').value = '';
+  P.view = 'map'; savePrefs(); MV.focus = id || null; MV.key = null; if (id && S.cards.has(id)) HERE = {id, v:'map'}; $('q').value = '';
   const h = id || fview() ? '' : location.hash.slice(1);
   if (location.hash.slice(1) !== h) location.hash = h; else render();
 }
@@ -5755,19 +5760,20 @@ function lxBuild(){
     const w = cut ? Math.min(168, 44 + 9*Math.max(3, ...l.map(c=>lxGroup(c, so, step)[1].length))) : 0; // lugar para la lengüeta, que sube sobre el renglón de arriba sin taparlo
     for (const c of l){ if (cut){ const g = lxGroup(c, so, step); if (g[0]!==last){ const pv = R.at(-1), up = !last && pv?.on; if (up) pv.w = w; last = g[0]; R.push({k:'-', d, sec, g, top:!up && pv?.k!=='c'}); } } R.push({k:'c', id:c.id, d, sec, w}); } };
   if (LX.flat) put1((q ? cards() : lxDeep()).filter(lxPass), 0, '');
-  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); put1(l, d, sec); };
+  else { const lvl = (ps, l, d, sec) => { ps.forEach(s=>{ const on = !!op[s.id]; R.push({k:'s', id:s.id, d, sec, on}); if (on) lvl(subPiles(s.id), cardsIn(s.id).filter(c=>!isArch(c)), d+1, s.id); }); if (l.length && ps.some(s=>op[s.id])) R.push({k:'~', d, sec, n:l.length}); put1(l, d, sec); };
     lvl(f ? inFile(f).piles : subPiles(v || INBOX), cards(), 0, ''); }
   LX.rows = R; LX.at = new Map(); R.forEach((r,i)=>{ if (r.id) LX.at.set(r.k + ':' + r.id, i); }); LX.seps = R.flatMap((r,i)=>r.k==='-' ? [i] : []);
   shown = R.filter(r=>r.k==='c').map(r=>r.id); lxStat(); LX.set.forEach(k=>{ if (!LX.at.has(k)) LX.set.delete(k); });
 }
 /* alto de cada renglón: las fichas y pilas van parejas; el separador es una tira fina */
 const LX_SEP = 9, LX_TAB = 24;
-function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k!=='-' ? LX.h : r.top ? LX_SEP + LX_TAB : LX_SEP); }); }
+function lxMeasure(){ const y = LX.y = new Array(LX.rows.length + 1); y[0] = 0; LX.rows.forEach((r,i)=>{ y[i+1] = y[i] + (r.k==='~' ? 24 : r.k!=='-' ? LX.h : r.top ? LX_SEP + LX_TAB : LX_SEP); }); }
 const lxAtY = y => { let a = 0, b = LX.rows.length; while (a < b){ const m = (a+b) >> 1; if (LX.y[m+1] <= y) a = m+1; else b = m; } return a; };
 const lxKey = i => { const r = LX.rows[i]; return r?.id ? r.k + ':' + r.id : null; };
 const LX_ENV = '<svg viewBox="0 0 22 18"><path d="M1.500 2.500h19v13h-19zM1.500 2.500l9.500 7.500 9.500-7.500"/></svg>';
 function lxRow(r, i){
   const top = `top:${LX.y[i]}px;--d:${Math.min(r.d, 8)}${r.w ? `;--g:${r.w}px` : ''}`; if (r.k==='-') return `<div class="sepa k-${lxTint(r.g)}${r.top ? ' top' : ''}" role="presentation" data-i="${i}" style="${top}"><span title="${esc(r.g[1])}. Clic derecho: cambiar el color"><b>${esc(r.g[1])}</b></span></div>`;
+  if (r.k==='~') return `<div class="sue" role="presentation" data-i="${i}" style="${top}"><b>Sueltas</b> · ${nf(r.n)} ${r.n===1?'ficha':'fichas'}</div>`;
   const key = r.k + ':' + r.id, cls = (key===LX.sel ? ' sel' : '') + (LX.set.has(key) ? ' pick' : ''), at = `id="lr${i}" role="treeitem" aria-level="${r.d+1}" aria-selected="${LX.set.has(key)}" data-i="${i}" draggable="true" style="${top}"`;
   if (r.k==='s'){ const p = S.stacks.get(r.id), n = cardsIn(r.id).length, s = subPiles(r.id).length, x = [s ? `${s} ${s===1?'pila':'pilas'}` : '', n || !s ? `${n} ${n===1?'ficha':'fichas'}` : ''].filter(Boolean).join(' · ');
     return `<div class="lr lp${p.env ? ' sob' : ''}${r.on ? ' on' : ''}${cls}" ${at} aria-expanded="${!!r.on}" data-pile="${esc(r.id)}"><span class="n"></span><span class="t"><button class="car" tabindex="-1" data-lt aria-label="${r.on ? 'Plegar' : 'Desplegar'} ${esc(p.name)}"></button>${p.env ? LX_ENV : ''}<b>${esc(p.name)}</b><em>${x}</em></span><span class="m"></span><span class="f"><button class="lgo" tabindex="-1" data-lgo title="Entrar a la pila">Abrir</button></span></div>`; }
@@ -5880,7 +5886,7 @@ function lxRename(key){
   const i = LX.at.get(key); if (i==null) return; lxShow(key); const el = LX.node.get(i), b = el?.querySelector('.t b'); if (!b) return; const card = key[0]==='c', id = key.slice(2), o = keyObj(key), [t, body] = card ? split(o.text) : [o.name, ''], inp = document.createElement('input');
   inp.className = 'lren'; inp.value = t; inp.maxLength = card ? Math.min(80, MAX - body.length) : 40; inp.setAttribute('aria-label', card ? 'Título de la ficha' : 'Nombre de la pila'); b.hidden = true; b.after(inp); const em = el.querySelector('em'); if (em) em.hidden = true; el.draggable = false; inp.focus(); inp.select(); let fin = false;
   const done = ok => { if (fin) return; const v = inp.value.replace(/\s+/g,' ').trim(), now = keyObj(key); if (ok && now && v!==t){ if (!card && (!v || nameTaken('s', v, id))){ if (v){ toast('Ya hay una pila con ese nombre'); if (ok==='enter'){ inp.select(); return; } } } else if (!card || v || body.trim()){ lastRec = 0; put(key[0], card ? {...now, text:join(v, split(now.text)[1]), updated:Date.now()} : {...now, name:v, updated:Date.now()}); } }
-    fin = true; const kb = ok==='enter' || !ok; inp.remove(); LX.node.get(i)===el && LX.node.delete(i); el.remove(); if (kb) $('lxS')?.focus({preventScroll:true}); render(); };
+    fin = true; const kb = ok==='enter' || !ok; inp.remove(); LX.node.get(i)===el && LX.node.delete(i); el.remove(); if (kb) $('lxS')?.focus({preventScroll:true}); render(); if (kb) lxShow(key); };
   inp.addEventListener('keydown', e=>{ e.stopPropagation(); if (e.key==='Enter'){ e.preventDefault(); done('enter'); } else if (e.key==='Escape'){ e.preventDefault(); done(false); } }); inp.addEventListener('blur', ()=>done('blur'));
 }
 /* lo elegido, en el orden en que se ve */
@@ -5925,6 +5931,12 @@ $('desk').addEventListener('click', e=>{
   lxPick(k); if (pile){ lxToggle(k.slice(2)); if (e.detail===2 && lxWide()) lxRename(k); } else if (!lxWide()) open(k.slice(2));
 });
 $('desk').addEventListener('dblclick', e=>{ const r = e.target.closest('.lr'); if (!r || r.dataset.pile || !lxWide() || e.shiftKey || e.ctrlKey || e.metaKey || e.target.closest('button, .lren, [data-mk]')) return; e.preventDefault(); lxRename(lxKey(+r.dataset.i)); });
+/* desde un encabezado, un filtro o el botón de la vista, las flechas siguen siendo del índice */
+document.addEventListener('keydown', e=>{
+  if (!e.isTrusted || !lxOn() || e.altKey || !/^(Arrow(Up|Down)|Page(Up|Down)|Home|End|F2)$/.test(e.key) || $('ctx') || !$('prefs').hidden || document.querySelector('.lightbox, .descpop, .sheetbox')) return;
+  const t = e.target; if (t.id==='lxS' || !(t===document.body || t.closest?.('#lx, header.bar, #mid')) || t.matches('input, textarea, select') || t.isContentEditable) return;
+  e.preventDefault(); e.stopPropagation(); $('lxS').focus({preventScroll:true}); $('lxS').dispatchEvent(new KeyboardEvent('keydown', {key:e.key, shiftKey:e.shiftKey, bubbles:true, cancelable:true}));
+}, true);
 $('desk').addEventListener('keydown', e=>{
   if (e.target.id!=='lxS') return; const mod = e.ctrlKey || e.metaKey, how = e.shiftKey ? 'to' : '', pg = Math.max(1, Math.floor($('lxS').clientHeight/LX.h) - 2), k = LX.sel, id = k?.slice(2), r = LX.rows[LX.at.get(k)]; let hit = true;
   if (e.altKey) return;
@@ -5951,6 +5963,7 @@ function lxDropAt(it){
 /* si uno se fue a otra pila o fichero, la ficha de antes ya no lo sigue */
 function hereOk(c){ if (!c) return false; const f = fview(), at = view(), st = stackOf(c); if (f) return c.file===f; if (isArch(c)) return false; if (at) return inside(at).has(st); return st===INBOX || HERE.v==='map' || (HERE.v==='list' && (LX.flat || !!lxP().open?.[st])); }
 function goView(v){
+  if (P.view==='map' && S.cards.has(MV.focus)) HERE = {id:MV.focus, v:'map'};
   const h = HERE && HERE.v===P.view && P.view!==v && hereOk(S.cards.get(HERE.id)) ? HERE.id : null; if (P.view==='list' && v!=='list') CF = '';
   if (h && v==='free'){ const c = S.cards.get(h); if (!isArch(c) && !archOf(stackOf(c))){ HERE = {id:h, v}; return jumpTo('c', h); } }
   if (v==='map'){ if (h) HERE = {id:h, v}; return setMap(h); } if (h) HERE = {id:h, v};
