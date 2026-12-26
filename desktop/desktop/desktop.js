@@ -89,7 +89,7 @@ DC.onClose(async ()=>{ placeKeep(); await upTo(flushNow(), 3000); await ghClose(
 
 async function desktopBoot(){
   setStatus('sync'); histSweep();
-  if (P.hash && !P.last && P.start!=='desk' && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
+  if (P.hash && !P.last && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
   paintMax();
   /* primero se muestra y después se espera el dibujo: mientras la ventana está oculta el sistema no dibuja nada */
   DC.show().catch(e=>console.warn('ventana', e)).finally(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
