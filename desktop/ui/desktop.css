@@ -111,6 +111,7 @@ body.focusmode .winctl{display:none}
 /* WebKit no multiplica colores sobre un lienzo: el resaltado va más transparente para no tapar el texto */
 :is([data-platform=linux],[data-platform=mac]) .pdfmark:not(.zone){opacity:.4}
 /* Listas desplegables en Linux: sin la caja oscura de GTK, que tapaba el texto sobre el papel */
+[data-platform=linux] .bar .mid.pv .acts .lnksel{padding-right:20px}
 [data-platform=linux] :is(.bpile select,.lnksel,.tools select){-webkit-appearance:none;appearance:none;padding-right:18px;
   background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(-45deg,#0000 50%,currentColor 50%);
   background-size:5px 5px;background-position:calc(100% - 8px) 55%,calc(100% - 3px) 55%;background-repeat:no-repeat}
