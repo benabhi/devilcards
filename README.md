@@ -14,9 +14,9 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- |
 | ![Un cajón de madera abierto con fichas y separadores de cartulina, y la ficha elegida al lado](online/static/cajon.webp) |
 
-| El escritorio de inicio | El índice, con la ficha elegida al costado |
-| --- | --- |
-| ![Una mesa con lo último que se miró, una ficha en blanco, las fichas recientes y una nota con lo que falta ordenar](online/static/inicio.webp) | ![El índice ordenado por título, con separadores de cartulina, una pila desplegada y una ficha abierta al lado](online/static/indice.webp) |
+| El índice, con la ficha elegida al costado |
+| --- |
+| ![El índice ordenado por título, con separadores de cartulina, una pila desplegada y una ficha abierta al lado](online/static/indice.webp) |
 
 | Escribir una ficha | El dorso, con sus datos y vínculos |
 | --- | --- |
@@ -67,8 +67,7 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
 - Tableros separados, varios corchos en cada uno y una papelera de 30 días para todo: fichas, notas, fotos, cartones y pilas, que vuelven con sus hilos y lo que tenían adentro.
 - Ficheros con cajones que se abren: adentro hay fichas, índice, corcho y mapa propios. El botón "Ficheros" de la barra los muestra en un estante desde cualquier vista: se toca uno para abrirlo, o se le suelta una ficha para guardarla. Si sacás una ficha queda una testigo que dice dónde está y la devuelve. Una pizarra terminada se guarda enrollada, con todo lo que tiene, y se desenrolla igual.
-- Un escritorio de inicio para seguir donde estabas, anotar una idea y ver qué falta ordenar, con tus pizarras en miniatura, tus cajones y un almanaque que marca los días en que escribiste.
-- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Comparten filtros (color, etiqueta, marca, fecha), búsqueda, menú y bandeja, se cambian con las teclas 1 a 4, y al pasar de una a otra seguís en la misma ficha. Cada ficha dice en qué lugares está, y un botón vuelve a donde estabas.
+- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Comparten filtros (color, etiqueta, marca, fecha), búsqueda, menú y bandeja, se cambian con las teclas 1 a 4, y al pasar de una a otra seguís en el mismo lugar y en la misma ficha: si entrás a una pila, las cuatro muestran esa pila. "Todo junto" muestra también lo que hay adentro de las pilas; en el corcho cuelga de cada una y se pliega. Cada ficha dice en qué lugares está.
 - Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
 - El mapa muestra qué ficha nombra a cuál. Tocás una y la escribís al costado, con sus vecinas colgando; tocás una línea y ves la frase que las une. Avisa cuáles se nombran sin estar unidas, encuentra el camino más corto entre dos y las agrupa por pila o etiqueta, en cartones que se pueden llevar al corcho.
@@ -116,10 +115,10 @@ node online/test/marcas.js                  # clip, sobre y marcas
 node online/test/adhesivos.js               # fechador, stickers, letras, lápiz y señaladores
 node online/test/album.js                   # álbum de adhesivos y taller
 node online/test/documentos.js              # la forma de los PDF según sus páginas
-node online/test/unidas.js                  # las cuatro vistas dentro de un fichero, filtros, búsqueda y volver
+node online/test/unidas.js                  # las cuatro vistas dentro de un fichero, filtros, búsqueda y atrás
 node online/test/ficheros.js                # cajones, fichas testigo y pizarras enrolladas
 node online/test/parejo.js                  # papelera para todo, notas a ficha, otros tableros, estante y bandeja
-node online/test/inicio.js                  # escritorio de inicio y avisos
+node online/test/lugar.js                   # el mismo lugar en las cuatro vistas, hileras y avisos
 node online/test/hilos.js                   # pasar la punta de un hilo a otra chinche
 node online/test/argolla.js                 # argollas de etiquetas
 node online/test/fotos.js                   # la misma foto o documento en varias pizarras
