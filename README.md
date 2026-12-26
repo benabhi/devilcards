@@ -12,9 +12,13 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 
 ## Un vistazo
 
-| La lista es el índice del fichero, con la ficha elegida al costado |
+| Un cajón abierto: las fichas de canto, separadas por letra, y una testigo donde falta la que está en el corcho |
 | --- |
-| ![El índice ordenado por título, con separadores de cartulina, una pila desplegada y una ficha abierta al lado](indice.webp) |
+| ![Un cajón de madera abierto con fichas y separadores de cartulina, y la ficha elegida al lado](cajon.webp) |
+
+| El escritorio de inicio | El índice, con la ficha elegida al costado |
+| --- | --- |
+| ![Una mesa con lo último que se miró, una ficha en blanco, las fichas recientes y una nota con lo que falta ordenar](inicio.webp) | ![El índice ordenado por título, con separadores de cartulina, una pila desplegada y una ficha abierta al lado](indice.webp) |
 
 | Escribir una ficha | El dorso, con sus datos y vínculos |
 | --- | --- |
@@ -32,9 +36,13 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 | --- | --- |
 | ![Fichas colgadas con broches de un cordel, con sus fechas](cordel.webp) | ![Las fichas unidas por sus vínculos](mapa.webp) |
 
-| Clip, sobre y marcas | El panel de marcas |
+| Clip, sobre y marcas | El álbum de adhesivos |
 | --- | --- |
-| ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](marcas.webp) | ![Los adhesivos del panel de marcas: banderitas, estrellitas, stickers y letras](panel.webp) |
+| ![Un corcho con fichas marcadas, un clip que junta tres y un sobre abierto](marcas.webp) | ![El panel de marcas, con banderitas, un buscador y planchas de adhesivos por tema](panel.webp) |
+
+| Crear un adhesivo propio | Los PDF, según sus páginas |
+| --- | --- |
+| ![El taller de adhesivos, con un escudo a medio hacer y cómo queda en una ficha](taller.webp) | ![Una hoja suelta, unas hojas abrochadas, un fajo colgado de su broche y un libro](documentos.webp) |
 
 | Argolla de etiquetas | Fotos y documentos de otras pizarras |
 | --- | --- |
@@ -59,8 +67,10 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 **Ordenar**
 - Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
 - Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
-- Tableros separados, varios corchos en cada uno, ficheros para archivar y una papelera de 30 días.
-- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Al pasar de una a otra seguís en la misma ficha.
+- Tableros separados, varios corchos en cada uno y una papelera de 30 días.
+- Ficheros con cajones que se abren: adentro hay fichas, índice, corcho y mapa propios. Se guarda arrastrando hasta "Ficheros", y si sacás una ficha queda una testigo que dice dónde está y la devuelve. Una pizarra terminada se guarda enrollada, con todo lo que tiene, y se desenrolla igual.
+- Un escritorio de inicio para seguir donde estabas, anotar una idea y ver qué falta ordenar.
+- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Comparten filtros, búsqueda y menú, y al pasar de una a otra seguís en la misma ficha. Cada ficha dice en qué lugares está, y un botón vuelve a donde estabas.
 - Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
 - El mapa muestra qué ficha nombra a cuál. Tocás una y la escribís al costado, con sus vecinas colgando; tocás una línea y ves la frase que las une. Avisa cuáles se nombran sin estar unidas, encuentra el camino más corto entre dos y las agrupa por pila o etiqueta, en cartones que se pueden llevar al corcho.
@@ -71,8 +81,9 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 - Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
 - Argollas que juntan las fichas de una o varias etiquetas, estén donde estén. Se abren en abanico, se les suelta una ficha para etiquetarla y llevan al índice o al mapa ya filtrados.
-- Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, stickers, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
-- Fotos, PDF y audios. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
+- Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
+- Un álbum de 330 adhesivos en doce temas, con buscador. Podés armar tus planchas y crear los tuyos: recortando una foto, dibujando, con una forma y una letra, o con cinta de rotuladora.
+- Fotos, PDF y audios. Un PDF se ve como lo que es: hoja suelta, hojas abrochadas, fajo o libro, según sus páginas. Se puede dibujar, escribir, poner flechas y figuras, y clavar chinches sobre una foto, elegir qué parte se ve en el corcho, o recortar una zona de una foto o un PDF.
 - La misma foto, PDF o audio en varias pizarras, cada una con sus anotaciones y sin guardar el archivo dos veces. Se copia y se pega, o se trae desde un panel que los muestra todos.
 - Lazo para mover varias cosas juntas, y candado para que nada se corra.
 
@@ -128,4 +139,4 @@ En tu fork, pasate a la rama `gh-pages` y tocá **Sync fork**. Tus fichas están
 
 ## Créditos
 
-[pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [html-to-image](https://github.com/bubkoo/html-to-image) (MIT) y tipografías de Google Fonts (SIL OFL y Apache 2.0).
+[pdf.js](https://github.com/mozilla/pdf.js) (Apache 2.0), [html-to-image](https://github.com/bubkoo/html-to-image) (MIT), tipografías de Google Fonts (SIL OFL y Apache 2.0) y adhesivos de [Twemoji](https://github.com/jdecked/twemoji), con borde y sombra agregados ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es)).
