@@ -4898,17 +4898,17 @@ $('padBtn').onclick = () => padToggle(); $('padX').onclick = () => padToggle(fal
 /* lo elegido en el anotador se hace ficha con el botón, o llevándolo al corcho; en la hoja queda igual */
 const padSel = () => { const t = $('padTa'); return t.value.slice(t.selectionStart, t.selectionEnd).trim(); };
 function padSelPaint(){ if ($('pad').hidden) return; const t = document.activeElement===$('padTa') ? padSel() : '', k = t.length > 1 ? textParts(t).length : 0, b = $('padCard'); b.hidden = !k; b.disabled = k > 8; $('padDel').classList.toggle('tapado', !!k); if (k) b.textContent = k===1 ? 'Hacer ficha' : k > 8 ? 'Es muy largo' : `Hacer ${k} fichas`; }
-function padMake(at){
-  const t = padSel(); if (t.length < 2 || textParts(t).length > 8) return; if (cur) commit(); lastRec = 0; const desk = !!fview() && !fileV(); if (desk && at) return;
+function padMake(at, t = padSel()){
+  if (t.length < 2 || textParts(t).length > 8) return; if (cur) commit(); lastRec = 0; const desk = !!fview() && !fileV(); if (desk && at) return;
   const {made} = textCards(t, at); $('padTa').setSelectionRange($('padTa').selectionEnd, $('padTa').selectionEnd); padSelPaint(); sfx('paper'); render();
   toast(made.length===1 ? `Ficha ${made[0].code} creada con lo del anotador` : `${made.length} fichas creadas con lo del anotador`, undo);
   requestAnimationFrame(()=>{ const el = document.querySelector(`#desk [data-id="${made[0].id}"]`); if (el){ el.classList.add('spot'); setTimeout(()=>el.classList.remove('spot'), 2200); } });
 }
 document.addEventListener('selectionchange', padSelPaint); $('padTa').addEventListener('select', padSelPaint); $('padTa').addEventListener('blur', ()=>setTimeout(padSelPaint, 0));
 $('padCard').addEventListener('pointerdown', e=>e.preventDefault()); $('padCard').onclick = () => padMake();
-let PADD = false; $('padTa').addEventListener('dragstart', e=>{ PADD = padSel().length > 1; if (PADD) e.dataTransfer.effectAllowed = 'copy'; }); document.addEventListener('dragend', ()=>PADD = false, true);
+let PADD = false; $('padTa').addEventListener('dragstart', e=>{ const t = padSel(); PADD = t.length > 1 && t; if (PADD) e.dataTransfer.effectAllowed = 'copy'; }); document.addEventListener('dragend', ()=>PADD = false, true);
 document.addEventListener('dragover', e=>{ if (PADD && e.target.closest?.('#desk')){ e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } }, true);
-document.addEventListener('drop', e=>{ if (!PADD || !e.target.closest?.('#desk')) return; e.preventDefault(); e.stopPropagation(); PADD = false; const b = $('board'); if (!b) return padMake(); const r = b.getBoundingClientRect(); padMake({x:Math.max(0, (e.clientX - r.left)/Z() - BW/2), y:Math.max(8, (e.clientY - r.top)/Z() - 20)}); }, true);
+document.addEventListener('drop', e=>{ if (!PADD || !e.target.closest?.('#desk')) return; e.preventDefault(); e.stopPropagation(); const t = PADD; PADD = false; const b = $('board'); if (!b) return padMake(undefined, t); const r = b.getBoundingClientRect(); padMake({x:Math.max(0, (e.clientX - r.left)/Z() - BW/2), y:Math.max(8, (e.clientY - r.top)/Z() - 20)}, t); }, true);
 /* abre el anotador en una hoja, con lo buscado elegido */
 function padOpen(id, q){ const p = padDoc(), i = p.pages.findIndex(x=>x.id===id); if (i < 0) return; padWs = BOARD; padI = i; if ($('pad').hidden) padToggle(true, false); padPaint(); const ta = $('padTa'), w = (q || '').trim().split(/\s+/)[0] || '', at = w ? norm(ta.value).indexOf(norm(w)) : -1; ta.focus({preventScroll:true}); if (at >= 0 && norm(ta.value).length===ta.value.length){ ta.setSelectionRange(at, at + w.length); ta.scrollTop = Math.max(0, ta.scrollHeight*at/ta.value.length - ta.clientHeight/2); } }
 $('padFloat').onclick = () => { padPref({float:!P.pad?.float}); padPlace(); };
