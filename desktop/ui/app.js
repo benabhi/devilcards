@@ -930,13 +930,25 @@ async function addMedia(files, at){
   }
   render();
 }
+/* la forma de un PDF sale de sus páginas; mientras no se sepan, es una hoja suelta */
+const pdfPages = f => +f.pages || THUMBS.get(f.id + ':pages') || 0, pdfTapa = f => [f.tapa, THUMBS.get(f.id + ':tapa')].find(t=>/^#[0-9a-f]{6}$/i.test(t)) || '#4a3d30';
+const pdfForm = f => { const p = pdfPages(f); return p > 120 ? 'd4' : p > 30 ? 'd3' : p > 1 ? 'd2' : 'd1'; };
+const pdfVars = f => { const p = pdfPages(f); return p > 120 ? `--gr:${Math.min(20, 7 + (p-120)/37).toFixed(1)}px;--tp:${pdfTapa(f)}` : ''; };
+const pagesTxt = p => `${nf(p)} ${p===1 ? 'página' : 'páginas'}`;
+const pdfLabel = f => { const p = pdfPages(f); return `<b>PDF</b>${p ? `<span>${pagesTxt(p)}</span>` : ''}`; };
+const pdfTip = f => [f.name || 'Documento', pdfPages(f) ? pagesTxt(pdfPages(f)) : '', f.size ? fmtSize(f.size) : ''].filter(Boolean).join(' · ') + '. Tocá para leerlo';
+/* las páginas y el color de la tapa quedan guardados con el archivo, así la forma no cambia al abrir. No es una edición: ni fecha ni deshacer */
+function keepPages(fid){
+  const pages = THUMBS.get(fid + ':pages'), tapa = THUMBS.get(fid + ':tapa'); if (!pages) return;
+  for (const n of S.notes.values()) if (n.file?.id===fid && n.file.kind==='pdf' && n.file.pages!==pages){ S.notes.set(n.id, {...n, file:{...n.file, pages, ...(pages > 120 && tapa ? {tapa} : {})}}); touch('n', n.id); }
+}
 function mediaHTML(n){
   const f = n.file, nm = esc((f.name||'').replace(/\.[a-z0-9]{2,4}$/i,'') || (f.kind==='pdf' ? 'Documento' : 'Audio'));
   const st = `left:${n.x}px;top:${n.y}px;--r:${(n.r ?? tilt(n.id)*1.6)}deg`;
   const pinH = holdOf(n)==='pin', pe = pinH ? ' pinend' : '';
   const hold = (pinH ? ppin(n) : `<i class="tape" style="--tr:${tilt(n.id+'t')*2.5}deg"></i>`) + '<button class="ndel" aria-label="Despegar" title="Despegar">×</button>';
-  if (f.kind==='pdf') return `<div class="sticky media pdf${pe}" data-n="${esc(n.id)}" style="${st}" title="Tocá para leerlo">${hold}
-    <div class="msheet"><span class="mstamp">PDF</span><b class="mname">${nm}</b><span class="mlines"></span><span class="msize">${fmtSize(f.size||0)}</span></div></div>`;
+  if (f.kind==='pdf') return `<div class="sticky media pdf${pe} ${pdfForm(f)}" data-n="${esc(n.id)}" style="${st};${pdfVars(f)}" title="${esc(pdfTip(f))}">${hold}
+    <div class="dw"><i class="de"></i><div class="msheet"><b class="mname">${nm}</b><span class="mlines"></span></div><span class="dl">${pdfLabel(f)}</span></div></div>`;
   return `<div class="sticky media audio${pe}" data-n="${esc(n.id)}" style="${st}">${hold}
     <div class="radio"><div class="grille"><span class="cone"></span></div>
       <div class="rpanel"><button class="mplay" aria-label="Reproducir" title="Reproducir"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="pl" d="M3.5 2.2v7.6l6-3.8z"/><path class="pa" d="M3 2.2h2.2v7.6H3zM6.8 2.2H9v7.6H6.8z"/></svg></button>
@@ -976,15 +988,22 @@ const THUMBS = new Map();
 async function pdfThumb(n){
   if (THUMBS.has(n.file.id)) return;
   THUMBS.set(n.file.id, '');
-  try{ const doc = await getPdf(n.file.id); const c = await drawPdfPage(doc, 1, 150); THUMBS.set(n.file.id, c.toDataURL('image/jpeg', .82)); THUMBS.set(n.file.id + ':pages', doc.numPages);
+  try{ const doc = await getPdf(n.file.id); THUMBS.set(n.file.id + ':pages', doc.numPages); const c = await drawPdfPage(doc, 1, 150);
+    if (c.width > c.height) THUMBS.set(n.file.id + ':ap', 1); THUMBS.set(n.file.id + ':tapa', coverHex(c)); THUMBS.set(n.file.id, c.toDataURL('image/jpeg', .82)); keepPages(n.file.id);
     document.querySelectorAll(`.sticky.pdf[data-n]`).forEach(el=>{ const o = S.notes.get(el.dataset.n); if (o?.file?.id === n.file.id) paintPdfThumb(el, o); });
   }catch(e){ console.warn(e); }
 }
+/* el color de la contratapa: el del borde de la tapa, un poco más oscuro */
+function coverHex(c){
+  const k = document.createElement('canvas'); k.width = k.height = 1; const x = k.getContext('2d', {willReadFrequently:true}); x.drawImage(c, 0, 0, Math.max(1, c.width*.08), c.height, 0, 0, 1, 1);
+  return '#' + [...x.getImageData(0, 0, 1, 1).data].slice(0, 3).map(v=>Math.round(v*.62).toString(16).padStart(2, '0')).join('');
+}
 function paintPdfThumb(el, n){
-  const u = THUMBS.get(n.file.id); if (!u) return;
+  const f = n.file, u = THUMBS.get(f.id); if (!u) return;
   const sh = el.querySelector('.msheet'); if (!sh || sh.querySelector('.mthumb')) return;
-  const im = new Image(); im.className = 'mthumb'; im.alt = ''; im.src = u; sh.prepend(im); sh.classList.add('hasthumb');
-  const pgs = THUMBS.get(n.file.id + ':pages'); if (pgs){ const z = sh.querySelector('.msize'); if (z) z.textContent = `${pgs} ${pgs===1?'página':'páginas'} · ${fmtSize(n.file.size||0)}`; }
+  const im = new Image(); im.className = 'mthumb'; im.alt = ''; im.src = u; sh.prepend(im); sh.classList.add('hasthumb'); if (THUMBS.get(f.id + ':ap')) sh.classList.add('ap');
+  const d = pdfForm(f); if (!el.classList.contains(d)){ el.classList.remove('d1', 'd2', 'd3', 'd4'); el.classList.add(d); }
+  if (d==='d4') pdfVars(f).split(';').forEach(v=>el.style.setProperty(...v.split(':'))); el.querySelector('.dl').innerHTML = pdfLabel(f); el.title = pdfTip(f);
 }
 /* ---------- Volver a la fuente ---------- */
 const fileRef = f => ({id:f.id, name:String(f.name||'').slice(0,80), size:+f.size||0});
@@ -1078,7 +1097,7 @@ function showPdf(id, go){
     <div class="lbacts"><span class="pdfname"></span>
       <span class="zoom pdfz"><button data-z="-1" aria-label="Alejar" title="Alejar">−</button><button data-z="0" class="pzl" title="Ajustar al ancho">100%</button><button data-z="1" aria-label="Acercar" title="Acercar">+</button></span>
       <button class="tb" data-cut aria-pressed="false" title="Recortar una zona y pegarla en el corcho como imagen">${CUT_IC}Recortar</button><a class="tb" href="${url}" target="_blank" rel="noopener" title="Abrir el PDF con el visor del sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>Abrir afuera</a><button class="tb lbx" data-x aria-label="Cerrar" title="Cerrar (Esc)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`;
-  d.querySelector('.pdfname').textContent = n.file.name || ''; d.querySelector('.pdfname').title = n.file.name || '';
+  const nameIt = () => { const e = d.querySelector('.pdfname'); e.textContent = [n.file.name, pdfPages(n.file) ? pagesTxt(pdfPages(n.file)) : '', n.file.size ? fmtSize(n.file.size) : ''].filter(Boolean).join(' · '); e.title = e.textContent; }; nameIt();
   const box = d.querySelector('.pdfstack'), ZS = [.5,.67,.8,1,1.25,1.5,2,2.5,3];
   let zi = 3, doc = null, gen = 0, went = false;
   const close = () => { gen++; quote.end(); d.remove(); document.removeEventListener('keydown', k); };
@@ -1107,7 +1126,7 @@ function showPdf(id, go){
   const cut = makeCutter(d, id, '.pdfpage', (i, r)=>cutPdf(doc, i, r)); d.cut = cut; if (gone) d.querySelector('[data-cut]').hidden = true;
   const quote = pdfQuote(d, box, id, n.file);
   document.addEventListener('keydown', k); document.body.appendChild(d); box.focus({preventScroll:true});
-  (async()=>{ try{ doc = await getPdf(n.file.id); if (d.isConnected) paint(); }catch(e){ console.warn(e); box.innerHTML = '<p class="pdfwait">No pude abrir este PDF acá.</p>'; } })();
+  (async()=>{ try{ doc = await getPdf(n.file.id); THUMBS.set(n.file.id + ':pages', doc.numPages); nameIt(); if (d.isConnected) paint(); }catch(e){ console.warn(e); box.innerHTML = '<p class="pdfwait">No pude abrir este PDF acá.</p>'; } })();
   return d;
 }
 function showPhoto(id, zone){
@@ -3595,7 +3614,7 @@ function xDraw(sc, pl, o){
           else { it.k = 's'; it.p = pl.piles.get(rf); it.t = stackName(rf); } }
         else if (n.ring){ it.k = 'r'; it.t = n.ring.t.join(' '); it.l = ringCards(n).map(c=>pl.cards.get(c.id)); }
         else if (n.img){ it.k = 'f'; it.t = n.text?.trim() || 'Foto'; xPhoto(e, n, pl, o, bb); }
-        else if (n.file){ it.k = 'm'; it.t = mediaName(n); if (o.media) it.m = pl.media.indexOf(n); }
+        else if (n.file){ if (n.file.kind==='pdf') grow(it.x, it.y, it.w + 24, it.h + 40); it.k = 'm'; it.t = mediaName(n); if (o.media) it.m = pl.media.indexOf(n); }
         else { it.k = 'n'; it.t = (n.text||'').trim().split('\n')[0].slice(0, 80) || 'Nota'; }
         const c = xClean(e.cloneNode(true), pl, o); it.o = c.className; it.s = c.getAttribute('style') || ''; it.i = c.innerHTML; } }
     /* a qué se llega por los hilos, pasando por cartelitos y cartones */
@@ -4025,7 +4044,7 @@ function bringMedia(){
   for (const n of allOf(S.notes).filter(isMedia).sort((a, b)=>(b.updated||0)-(a.updated||0))){ const k = fileKey(n), was = seen.get(k); if (!was || (isAt(n, h) && !isAt(was, h))) seen.set(k, n); }
   let hit = [...seen.values()]; if (ws.length) hit = hit.filter(n=>{ const t = norm([n.text, n.file?.name, ...(n.ink||[]).map(x=>x.k==='t' && x.v), ...(n.pins||[]).map(p=>p.v)].filter(Boolean).join(' ')); return ws.every(w=>t.includes(w)); });
   const more = hit.length - LIM; hit.slice(0, LIM).forEach(n=>{ const k = isAt(n, h) ? '' : corkName(wsOf(n), n.scope || INBOX); (g.get(k) || g.set(k, []).get(k)).push(n); });
-  const th = n => { const on = isAt(n, h), nm = mediaName(n), u = n.img ? TH.get(fileKey(n)) : THUMBS.get(n.file.id); return `<div class="th${n.file ? n.file.kind==='pdf' ? ' pdf' : ' au' : ''}${on ? ' used' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" title="${esc(on ? 'Ya está acá: tocá para verla' : nm)}" style="--r:${(tilt(n.id)*.5).toFixed(2)}deg">${n.file?.kind==='pdf' && !u ? '<em>PDF</em>' : ''}<i${n.img && !u ? ` data-th="${esc(fileKey(n))}"` : ''}${u ? ` style="background:url('${u}') center ${n.file ? 'top' : ''}/cover"` : ''}>${n.file && n.file.kind!=='pdf' ? AUD : ''}</i><b>${esc(nm)}</b>${on ? '<s>Ya está acá</s>' : ''}</div>`; };
+  const th = n => { const on = isAt(n, h), nm = mediaName(n), u = n.img ? TH.get(fileKey(n)) : THUMBS.get(n.file.id); return `<div class="th${n.file ? n.file.kind==='pdf' ? ' pdf ' + pdfForm(n.file) : ' au' : ''}${on ? ' used' : ''}" role="button" tabindex="0" data-id="${esc(n.id)}" title="${esc(on ? 'Ya está acá: tocá para verla' : nm)}" style="--r:${(tilt(n.id)*.5).toFixed(2)}deg;${n.file?.kind==='pdf' ? pdfVars(n.file) : ''}">${n.file?.kind==='pdf' && !u ? '<em>PDF</em>' : ''}<i${n.img && !u ? ` data-th="${esc(fileKey(n))}"` : ''}${u ? ` style="background:url('${u}') center ${n.file ? 'top' : ''}/cover"` : ''}>${n.file && n.file.kind!=='pdf' ? AUD : ''}</i><b>${esc(nm)}</b>${on ? '<s>Ya está acá</s>' : ''}</div>`; };
   const grp = (k, l) => `<h5>${esc(k || 'En este corcho')}</h5><div class="gr">${l.map(th).join('')}</div>`, own = g.get(''); g.delete('');
   return [...g].sort((a, b)=>LXC.compare(a[0], b[0])).map(x=>grp(...x)).join('') + (own ? grp('', own) : '') + (more > 0 ? `<p class="dnone">Hay ${more} más. Buscalas por nombre o epígrafe.</p>` : '') || `<p class="dnone">${ws.length ? 'Ninguna foto ni documento se llama así.' : 'Todavía no hay fotos, PDF ni audios en ningún corcho.'}</p>`;
 }
