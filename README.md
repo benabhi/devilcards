@@ -59,24 +59,24 @@ Sirve para estudiar, planear una historia, ordenar una investigación o juntar n
 **Escribir**
 - Letra de máquina o manuscrita que se achica sola a medida que la ficha se llena. Hojas rayadas, lisas o cuadriculadas, en varios colores.
 - Resaltador con notas al margen, etiquetas con `#` y direcciones web que se abren con un toque.
-- Vínculos con `[[nombre de la ficha]]`, con vista previa. Una ficha puede tener alias y responder a todos sus nombres. El dorso muestra qué otras fichas la nombran.
-- Versiones anteriores de cada ficha, y un anotador con renglones para lo que no es una ficha.
+- Vínculos con `[[nombre]]` a fichas, pilas y documentos, con vista previa. Una ficha puede tener alias y responder a todos sus nombres. El dorso muestra qué otras fichas la nombran.
+- Versiones anteriores de cada ficha, y un anotador con renglones para lo que no es una ficha. Lo que elegís ahí se hace ficha con un botón o llevándolo al corcho.
 
 **Ordenar**
 - Pilas dentro de pilas, sin límite. Llevás una ficha o una pila encima de otra y queda guardada.
 - Traer una ficha o una pila de cualquier lugar sin salir de donde estás, como duplicado o mudándola.
-- Tableros separados, varios corchos en cada uno y una papelera de 30 días.
-- Ficheros con cajones que se abren: adentro hay fichas, índice, corcho y mapa propios. Se guarda arrastrando hasta "Ficheros", y si sacás una ficha queda una testigo que dice dónde está y la devuelve. Una pizarra terminada se guarda enrollada, con todo lo que tiene, y se desenrolla igual.
-- Un escritorio de inicio para seguir donde estabas, anotar una idea y ver qué falta ordenar.
-- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Comparten filtros, búsqueda y menú, y al pasar de una a otra seguís en la misma ficha. Cada ficha dice en qué lugares está, y un botón vuelve a donde estabas.
+- Tableros separados, varios corchos en cada uno y una papelera de 30 días para todo: fichas, notas, fotos, cartones y pilas, que vuelven con sus hilos y lo que tenían adentro.
+- Ficheros con cajones que se abren: adentro hay fichas, índice, corcho y mapa propios. El botón "Ficheros" de la barra los muestra en un estante desde cualquier vista: se toca uno para abrirlo, o se le suelta una ficha para guardarla. Si sacás una ficha queda una testigo que dice dónde está y la devuelve. Una pizarra terminada se guarda enrollada, con todo lo que tiene, y se desenrolla igual.
+- Un escritorio de inicio para seguir donde estabas, anotar una idea y ver qué falta ordenar, con tus pizarras en miniatura, tus cajones y un almanaque que marca los días en que escribiste.
+- Cuatro vistas de lo mismo: tarjetas, índice, corcho libre y mapa de vínculos. Comparten filtros (color, etiqueta, marca, fecha), búsqueda, menú y bandeja, se cambian con las teclas 1 a 4, y al pasar de una a otra seguís en la misma ficha. Cada ficha dice en qué lugares está, y un botón vuelve a donde estabas.
 - Las tarjetas se ven en cuatro tamaños, de íconos a fichas grandes con casi todo el texto.
 - El índice se recorre con las flechas y se escribe ahí mismo. Ordena por número, título, fecha o largo, filtra por color, etiqueta o marca, despliega las pilas en su lugar y tiene separadores con pestaña para saltar. Se pueden elegir varias fichas a la vez y cargar una detrás de otra.
 - El mapa muestra qué ficha nombra a cuál. Tocás una y la escribís al costado, con sus vecinas colgando; tocás una línea y ves la frase que las une. Avisa cuáles se nombran sin estar unidas, encuentra el camino más corto entre dos y las agrupa por pila o etiqueta, en cartones que se pueden llevar al corcho.
-- Buscador de fichas, pilas, notas, carteles y archivos.
+- Buscador de fichas, pilas, notas, carteles, archivos y anotador, que también dice cuánto hay en tus otros tableros.
 
 **Armar el corcho**
 - Hilos de colores entre chinches, que también se eligen de color, con cartelitos y flechas. La punta de un hilo se puede pasar a otra chinche sin perder nada. Al pasar el mouse se ilumina todo lo que está unido.
-- Cartones para agrupar, notas adhesivas y cordeles con broches para líneas de tiempo.
+- Cartones para agrupar, notas adhesivas que se pasan a ficha sin perder sus hilos, y cordeles con broches para líneas de tiempo.
 - Clips para juntar fichas sin apilarlas y sobres que se abren y dejan asomar lo que guardan.
 - Argollas que juntan las fichas de una o varias etiquetas, estén donde estén. Se abren en abanico, se les suelta una ficha para etiquetarla y llevan al índice o al mapa ya filtrados.
 - Marcas para ver de un vistazo qué es cada ficha: sellos con tu texto, fechador, banderitas, estrellitas, letras, tildes y círculos en lápiz rojo, señaladores y hasta manchas de café. Se ponen arrastrándolas, se sacan tirándolas afuera, y el índice filtra por ellas.
@@ -118,6 +118,7 @@ node online/test/album.js                   # álbum de adhesivos y taller
 node online/test/documentos.js              # la forma de los PDF según sus páginas
 node online/test/unidas.js                  # las cuatro vistas dentro de un fichero, filtros, búsqueda y volver
 node online/test/ficheros.js                # cajones, fichas testigo y pizarras enrolladas
+node online/test/parejo.js                  # papelera para todo, notas a ficha, otros tableros, estante y bandeja
 node online/test/inicio.js                  # escritorio de inicio y avisos
 node online/test/hilos.js                   # pasar la punta de un hilo a otra chinche
 node online/test/argolla.js                 # argollas de etiquetas
