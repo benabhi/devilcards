@@ -3,6 +3,8 @@
 Fichas analógicas de hasta 666 caracteres, ahora como app nativa para Windows, macOS y Linux.
 Hecha con **Rust + Tauri 2**; todo se guarda en una base **SQLite** local.
 
+**[Descargar la última versión](https://github.com/benabhi/devilcards/releases/latest)**: el `.exe` para Windows o el `.deb` para Linux. Para macOS hay que compilarla.
+
 ## Qué trae
 
 - Todo lo de la versión web: la lista completa está en el [README principal](../README.md#características).
@@ -10,7 +12,7 @@ Hecha con **Rust + Tauri 2**; todo se guarda en una base **SQLite** local.
   Solo acepta versiones firmadas.
 - Base de datos propia, con exportar, importar y respaldos diarios.
 - Sincronización opcional con un repo privado de GitHub, el mismo de la versión online.
-- Ctrl+P guarda fichas en PDF a tamaño real, o el corcho como imagen, donde elijas.
+- Ctrl+P guarda, donde elijas, fichas en PDF a tamaño real, el corcho como imagen, o una pizarra como página web que se abre sin internet.
 - Ventana propia: la barra de madera es la barra de título (se arrastra, doble clic maximiza) con controles
   grabados en la madera. En macOS quedan los semáforos nativos.
 - Las fuentes vienen adentro: funciona sin internet.

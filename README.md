@@ -2,7 +2,7 @@
 
 ![Un corcho con fichas, hilos, notas y un cartón](online/static/captura.webp)
 
-**[Abrir la versión online](https://benabhi.github.io/devilcards/)** · [Cómo montar la tuya en GitHub Pages](https://github.com/benabhi/devilcards/tree/gh-pages#usar-la-tuya)
+**[Abrir la versión online](https://benabhi.github.io/devilcards/)** · **[Descargar para Windows o Linux](https://github.com/benabhi/devilcards/releases/latest)** · [Cómo montar la tuya en GitHub Pages](https://github.com/benabhi/devilcards/tree/gh-pages#usar-la-tuya)
 
 DevilCards es un fichero de cartulina para pensar: cada idea va en una ficha, y las fichas se clavan en un corcho, se unen con hilos, se cuelgan de un cordel o se guardan en pilas y cajones. Todo se ve y se maneja como si estuviera sobre la mesa. En cada ficha entran 666 caracteres, ni uno más, así que cada una dice una sola cosa.
 
