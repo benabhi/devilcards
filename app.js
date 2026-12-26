@@ -564,7 +564,7 @@ function render(){
       const xs = [...S.trash.values()].sort((a,b)=>b.trashed-a.trashed);
       $('mid').innerHTML = `<a class="crumb" href="#ficheros">Ficheros</a><span class="crumb">›</span><span class="here">Papelera</span><span class="acts">${xs.length?'<button class="lnk" id="emptyBin">Vaciar papelera</button>':''}</span>`;
       desk.innerHTML = xs.length ? `<p class="binnote">Las fichas se borran solas a los ${TRASH_DAYS} días.</p><div class="grid trashed">${xs.map(x=>{ const left = Math.max(1, Math.ceil(TRASH_DAYS - (Date.now()-x.trashed)/864e5));
-          return `<div class="tcard">${cardHTML(x).replace(' draggable="true"','').replace('role="button"','').replace('tabindex="0"','tabindex="-1"')}<div class="tacts"><span class="tgroove"><button class="tb" data-restore="${esc(x.id)}" title="Devolver la ficha a su lugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Recuperar</button><button class="tb kill" data-kill="${esc(x.id)}" title="Borrar para siempre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Borrar</button></span><small class="tleft" title="Se borra sola en ${left} ${left===1?'día':'días'}">quedan ${left} ${left===1?'día':'días'}</small></div></div>`; }).join('')}</div>`
+          return `<div class="tcard">${cardHTML(x).replace(' draggable="true"','').replace('role="button"','').replace('tabindex="0"','tabindex="-1"')}<div class="tacts"><span class="tgroove"><button class="tb" data-restore="${esc(x.id)}" title="Devolver la ficha a su lugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Recuperar</button><button class="tb kill" data-kill="${esc(x.id)}" title="Borrar para siempre" aria-label="Borrar para siempre"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.500 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>Borrar</button></span><small class="tleft${left<2?' ya':''}" title="Se borra sola ${left<2?'en menos de un día':`en ${left} días`}">${left<2?'último día':`quedan ${left} días`}</small></div></div>`; }).join('')}</div>`
         : `<div class="grid bare">${emptyHTML('bin')}</div>`;
     } else {
       const f = S.files.get(fv), inn = inFile(fv); cs = inn.cards;
@@ -4424,7 +4424,7 @@ function mapSel(id){ if (!mapOn()) return; mapPopX(); if (MV.sel!==id) MV.nb = 0
 function mapTap(id){ if (!S.cards.has(id)) return; if (MV.path) return mapPick(id); if (mapWide()){ if (MV.sel===id && DOCK && document.activeElement?.dataset?.id===id && MV.kb) return mapWrite(); return mapSel(id); } MV.sel = id; HERE = {id, v:'map'}; mapDim(); mapMark(); open(id, shown, true); }
 function mapWrite(){ if (!DOCK) return; setFlip(false, true); const ta = $('ta'); ta.focus({preventScroll:true}); ta.setSelectionRange(ta.value.length, ta.value.length); }
 function mapSide(){
-  const m = $('lmap'); if (!m) return; const on = mapDocks(), c = on && S.cards.get(MV.sel); m.classList.toggle('con', on); m.classList.toggle('busca', !!MV.path); $('ed').classList.toggle('enmapa', on);
+  const m = $('lmap'); if (!m) return; const on = mapDocks(), c = on && S.cards.get(MV.sel); m.classList.toggle('con', on); m.classList.toggle('busca', !!MV.path); $('ed').classList.toggle('enmapa', on); if (on){ $('ed').classList.remove('engav'); $('edSep').innerHTML = ''; } // «Separar por» es del cajón: acá le quitaba el alto a la ficha
   if (!on){ $('mside')?.remove(); lxUndock(); return; }
   const r = m.getBoundingClientRect(), HG = 196, w = Math.round(Math.min(430, r.width*.36, (r.height - 26 - HG - 104)*5/3)), h = w*.6, id = c.id, e = $('ed').style, X = r.right - 26 - w, Y = r.top + 24;
   for (const [k, v] of [['--dx', X + 'px'], ['--dy', Y + 'px'], ['--dw', w + 'px'], ['--dh', (h + HG + 104) + 'px'], ['--bz', Math.min(1, w/600).toFixed(3)], ['--hg', HG + 'px']]) e.setProperty(k, v);
@@ -5058,7 +5058,7 @@ function lxHead(){
 }
 /* «Separar por» va arriba de la ficha y mide lo mismo que su barra; sin ficha al lado, arriba del cajón */
 function lxSep(){
-  const on = LX.gv, h = on ? sepHTML() : '', f = $('ed').classList, up = on && !lxWide(), c = $('lxQ'); f.toggle('engav', on && lxWide());
+  const on = LX.gv, h = on ? sepHTML() : '', f = $('ed').classList, up = on && !lxWide(), c = $('lxQ'); f.toggle('engav', on && lxWide()); f.remove('enmapa');
   c.hidden = !up; c.innerHTML = up ? h.replace('</div>', `<button class="fch" id="lxFun" aria-label="Filtros" aria-pressed="${!!LX.fun || lxFiltered()}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></svg></button></div>`) : ''; $('lx').classList.toggle('nofil', up && !LX.fun && !lxFiltered()); $('edSep').innerHTML = on && !up ? h : '';
 }
 function lxFoot(){

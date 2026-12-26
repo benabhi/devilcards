@@ -556,8 +556,6 @@ body.thmoving,body.thmoving *{cursor:grabbing!important}
 .trashed .tcard:nth-child(even) .card{transform:rotate(1.2deg)}
 .tacts{display:flex;align-items:center;gap:6px;margin-top:10px}
 .tacts small{margin-left:auto;color:#b9ab98;font:13px var(--ui-font)}
-.tacts .tb{color:#efe4d4;background:linear-gradient(#4a3324,#35241a);border-radius:4px;padding:5px 10px;box-shadow:0 1px 0 #ffffff1a inset,0 1px 2px #0008}
-.tacts .tb.ghost{background:none;box-shadow:none;color:#e8806f}
 .etitle{font:20px var(--ui-font);color:#efe4d4;margin:8px 0 4px}
 #emptyBin.warn{color:#ff9b88}
 .card.pinned:not(.ed .card){overflow:visible}
@@ -812,16 +810,17 @@ mark.hl.noted::after{content:"*";position:absolute;/* sin left ni top: queda don
 
 /* botones de la papelera */
 .trashed .tacts{margin-top:12px}
-.tacts .tgroove{display:inline-flex;gap:3px;padding:3px;border-radius:7px;background:linear-gradient(#00000059,#00000033);box-shadow:inset 0 2px 4px #000a,0 1px 0 #ffffff14}
-.tacts .tb,.tacts .tb.ghost{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:5px;padding:6px 11px 6px 9px;cursor:pointer;font:600 13px var(--ui-font);color:#f3e8d6;
- background:radial-gradient(120% 70% at 30% 0,#ffffff1c,#0000 60%),repeating-linear-gradient(92deg,#0000 0 6px,#00000012 6px 7px,#0000 7px 15px),linear-gradient(#6a4630,#4a3020);
- box-shadow:inset 0 1px 0 #ffffff2e,inset 0 -1px 0 #0006,0 1px 2px #0009;transition:transform .1s,filter .15s}
+.trashed .tcard .tacts{position:relative;display:block;margin-top:0;padding-top:34px}
+.tacts .tgroove{display:grid;grid-template-columns:1.35fr 1fr;gap:4px;padding:4px;border-radius:9px;background:linear-gradient(#00000059,#00000033);box-shadow:inset 0 2px 4px #000a,0 1px 0 #ffffff14}
+.tacts .tb{display:flex;align-items:center;justify-content:center;gap:8px;min-width:0;height:36px;border:0;border-radius:6px;padding:2px 8px 0;cursor:pointer;font:14px/1 var(--type);white-space:nowrap;color:#f3e8d6;background:linear-gradient(180deg,#6d4c37,#4a3022);box-shadow:inset 0 1px 0 #ffffff26,0 1px 2px #000a}
 .tacts .tb:hover{filter:brightness(1.12)}
 .tacts .tb:active{transform:translateY(1px);box-shadow:inset 0 2px 3px #0008}
-.tacts .tb svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tacts .tb.kill{color:#ffb3a3;background:none;box-shadow:none}
-.tacts .tb.kill:hover{background:#00000040;filter:none;color:#ffc8bb}
-.tacts .tleft{margin-left:auto;white-space:nowrap;padding:2px 9px 3px;font:18px/1 'Caveat',cursive;color:#2c2a5a;background:#efe6cf;border-radius:2px;transform:rotate(-2deg);box-shadow:0 1px 2px #0007}
+.tacts .tb:focus-visible{outline:2px solid #ffd98a;outline-offset:1px}
+.tacts .tb svg{flex:none;width:17px;height:17px;translate:0 -2px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tacts .tb.kill{color:#ffc2b5;background:linear-gradient(#4a231c,#33150f);box-shadow:inset 0 1px 0 #ffffff1a,0 1px 2px #000a}
+.tacts .tleft{position:absolute;z-index:4;left:50%;top:-3px;margin:0;white-space:nowrap;padding:5px 13px 6px;font:20px/1 'Caveat',cursive;color:#2c2a5a;background:#efe6cf;border-radius:2px;transform:translateX(-50%) rotate(-1.5deg);box-shadow:0 2px 5px #0009}
+.tacts .tleft.ya{color:#fff;background:#c22a1e}
+@media (max-width:700px){.tacts .tgroove{grid-template-columns:minmax(0,1fr) 44px}.tacts .tb{height:44px}.tacts .tb.kill{font-size:0;gap:0;padding:0}.tacts .tb.kill svg{width:20px;height:20px;translate:none}}
 
 /* bandeja plegable */
 .btools .tbody{display:contents}
