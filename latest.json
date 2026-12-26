@@ -1,0 +1,15 @@
+{
+  "version": "1.17.0",
+  "notes": "- Escritorio de inicio: tocá el logo y seguís donde estabas, anotás una idea o ves qué quedó por ordenar. La app también abre en el último lugar.\n- Los ficheros se abren de verdad: fichas paradas en su cajón, con separadores por letra, etiqueta, fecha o color.\n- Guardar arrastrando: llevás una ficha o una pila hasta \"Ficheros\" y la soltás en un cajón. Si la sacás, queda una ficha testigo que dice dónde está.\n- Enrollar una pizarra entera y guardarla en un cajón, con hilos, fotos y notas. Al sacarla queda igual.\n- Las cuatro vistas también adentro de los ficheros, con los mismos filtros, el mismo menú de clic derecho y un botón para volver.\n- Buscar ya no te saca del corcho ni del mapa, y cada ficha dice dónde está.\n- Álbum con 330 adhesivos y buscador, y un taller para crear los tuyos con una foto, un dibujo, una letra o la rotuladora.\n- Los PDF toman la forma de sus páginas: hoja suelta, abrochados, fajo con broche o libro.",
+  "pub_date": "2026-12-26T03:28:43Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSV0dVZG9BTGdmQXVNY0IzWWFTN1lqZk4vdXBxYU0vd1BVbk1RdnJWczJuYjJ2YnRTeU5wZmJtWGUzYkpHSVF2dU1DQXpFQ25ZenNzQVQvaUNERmFyRmYwVEk5ZFBpblFnPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjU1NTU0CWZpbGU6RGV2aWxDYXJkc18xLjE3LjBfeDY0LXNldHVwLmV4ZQl2ZXJzaW9uOjEuMTcuMAoxVlJ6K0IvL0ZuV2NBMVBQWWlPdkgxY3lFR1UrcDZOQlhEejdBN2hKQWFqNFo0c0xPSHhTQ1lxcmFVdWZ0OUJSNWNYQjZwU0psWjBRazV5dG9CRkhEdz09Cg==",
+      "url": "https://github.com/benabhi/devilcards/releases/download/v1.17.0/DevilCards_1.17.0_x64-setup.exe"
+    },
+    "linux-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVSV0dVZG9BTGdmQXZ1emJqRkxaQzQrSkNXK0plVW1YRFRCaVR6Vm1VbnlPdDhOcnN5RTJhY21iTmRBUzFUbTkyMFhYZmdhaWdveFN1MHNaT2czSXI1bHVQeUdRWTg2S1E4PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk4MjU1NzA5CWZpbGU6RGV2aWxDYXJkc18xLjE3LjBfYW1kNjQuZGViCXZlcnNpb246MS4xNy4wCmlmLy9QeFVCdlpIWkplb2F2dk9BVlUzeW1WOUx0eERWVWF5QUVhZEsrNHhkc1R3bFRON25OZXRSMkd3aDdUcEdhaitrNnpjaUdzNUVnUm5YZWdCZ0FRPT0K",
+      "url": "https://github.com/benabhi/devilcards/releases/download/v1.17.0/DevilCards_1.17.0_amd64.deb"
+    }
+  }
+}

@@ -1,0 +1,2 @@
+af3de312f3b0ecb73f8db1d0de5f379a79f88f2383dde5789bf53fe059d08b92  DevilCards_1.17.0_x64-setup.exe
+2fd0c90b8d1f44c1fe8cc65c2dddf81b4682933daefab5e31a922041792017f2  DevilCards_1.17.0_amd64.deb
