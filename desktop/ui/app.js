@@ -236,7 +236,7 @@ function search(q){
 
 /* ---------- 3. Vistas ---------- */
 const view = () => { const h = decodeURIComponent(location.hash.slice(1)); return S.stacks.has(h) ? h : ''; };
-const fview = () => { const h = decodeURIComponent(location.hash.slice(1)); return h==='ficheros' ? 'ALL' : h==='papelera' ? 'TRASH' : h==='etiquetas' ? 'TAGS' : S.files.has(h) ? h : ''; };
+const fview = () => { const h = decodeURIComponent(location.hash.slice(1)); return h==='ficheros' ? 'ALL' : h==='papelera' ? 'TRASH' : h==='etiquetas' ? 'TAGS' : h==='inicio' ? 'HOME' : S.files.has(h) ? h : ''; };
 const MATS = [{id:'roble',name:'Roble'},{id:'verde',name:'Verde metal'},{id:'gris',name:'Gris oficina'},{id:'bordo',name:'Bordó'}];
 const isArch = o => !!(o && o.file && S.files.has(o.file));
 const files = () => [...S.files.values()].sort((a,b)=>a.created-b.created);
@@ -462,25 +462,27 @@ function emptyHTML(kind){
 }
 function render(){
   if (BD || TMV || DRAW || MD || document.activeElement?.isContentEditable || document.activeElement?.closest?.('.tmenu') || ['pname','npName','fname'].includes(document.activeElement?.id)){ pendingRender = true; return; }
-  pendingRender = false; navStep();
+  pendingRender = false; if ($('idea') && !iniOn()) idSave(); navStep(); const idea = $('idea'), idf = idea?.contains(document.activeElement) ? document.activeElement : null, ids = idf && [idf.selectionStart, idf.selectionEnd];
   const dqOn = document.activeElement?.id==='drawQ', dqTop = $('drawL')?.scrollTop || 0;
-  const sq = qIn(), q = sq ? '' : $('q').value.trim(), v = view(), desk = $('desk'), fl = lxFiltered(); if (P.view!=='list') LX.adj = null;
+  const sq = qIn(), q = sq ? '' : $('q').value.trim(), v = view(), desk = $('desk'), fl = lxFiltered(); if (P.view!=='list') LX.adj = LX.cl = null;
   const all = new Set(); for (const c of S.cards.values()) tagsOf(c.text).forEach(t=>all.add(t));
   $('tags').innerHTML = [...all].sort().map(t=>`<option value="${esc(t)}">`).join('');
-  $('vGrid').setAttribute('aria-pressed', P.view==='grid'); $('vList').setAttribute('aria-pressed', P.view==='list'); $('vFree').setAttribute('aria-pressed', P.view==='free'); $('vMap').setAttribute('aria-pressed', P.view==='map');
+  $('vGrid').setAttribute('aria-pressed', P.view==='grid' && !iniOn()); $('vList').setAttribute('aria-pressed', P.view==='list' && !iniOn()); $('vFree').setAttribute('aria-pressed', P.view==='free' && !iniOn()); $('vMap').setAttribute('aria-pressed', P.view==='map' && !iniOn());
   const T = tam(), gcls = 'grid tam' + T, gcard = T===0 ? icoCard : cardHTML, gpile = T===0 ? icoPile : pileHTML, LV = P.view==='list';
   let cs;
   /* tarjetas: con un filtro puesto se ve todo junto, también lo de las pilas, igual que en el índice */
   const grid = (ps, sc, em) => { if (fl){ cs = (sc ? cardsDeep(sc) : cs).filter(lxPass); ps = []; } cs = lxSort([...cs], !!q); const n = cs.length + ps.length;
-    return (n || fl ? fbar(true) : '') + `<div class="${gcls}">${n ? ps.map(p=>gpile(p)).join('') + cs.map(c=>gcard(c)).join('') + (fl || q ? '' : slotHTML(T)) : fl ? '' : em}</div>` + (fl && !n ? `<div class="fnone">Ninguna ficha con ${[CF, lxP().tg, lxP().mk, lxP().sv].filter(Boolean).length > 1 ? 'esos filtros' : 'ese filtro'}.<br><button class="fch" data-f="0">Ver todas</button></div>` : ''); };
+    return (n || fl ? fbar(true) : '') + `<div class="${gcls}">${n ? ps.map(p=>gpile(p)).join('') + cs.map(c=>gcard(c)).join('') + (fl || q ? '' : slotHTML(T)) : fl ? '' : em}</div>` + (fl && !n ? `<div class="fnone">Ninguna ficha con ${[CF, lxP().tg, lxP().mk, lxP().sv, lxP().nc].filter(Boolean).length > 1 ? 'esos filtros' : 'ese filtro'}.<br><button class="fch" data-f="0">Ver todas</button></div>` : ''); };
   const fv = fview();
-  $('mid').classList.toggle('pv', !q && (!!v || (!!fv && fv!=='ALL')));
-  document.body.classList.toggle('binview', fv==='TRASH');
+  $('mid').classList.toggle('pv', !q && (!!v || (!!fv && fv!=='ALL' && fv!=='HOME')));
+  document.body.classList.toggle('binview', fv==='TRASH'); document.body.classList.toggle('inicio', !q && fv==='HOME');
   if (!q && fv){
     if (fv==='ALL'){
       cs = [];
       $('mid').innerHTML = navHTML('files');
       desk.innerHTML = `<div class="drawers">${files().map(drawerHTML).join('')}<button class="drawer real newdrawer" id="newDrawer" aria-label="Nuevo fichero"><span class="box"><img class="dimg" src="img/fichero.webp" alt="" draggable="false"><span class="dlabel" style="--n:8"><b>Nuevo…</b></span></span><span class="dcount">Tocá para crearlo</span></button>${binHTML()}</div>`;
+    } else if (fv==='HOME'){
+      cs = []; $('mid').innerHTML = navHTML(''); desk.innerHTML = iniHTML(); if (idea){ $('idea').replaceWith(idea); if (idf){ idf.focus({preventScroll:true}); idf.setSelectionRange(...ids); } }
     } else if (fv==='TAGS'){
       cs = [];
       const m = new Map(); [...S.cards.values()].forEach(c=>new Set(tagsOf(c.text)).forEach(t=>m.set(t,(m.get(t)||0)+1)));
@@ -547,7 +549,7 @@ function render(){
   document.body.classList.toggle('freeview', !!$('board') || !!$('lmap')); document.body.classList.toggle('lxview', !!$('lx')); tamPaint(); gPaint(); mapReady();
   qFind(); boardDim(); if ($('board')){ sizeBoard(); const pk = bscope(), pp = PAN[pk]; if (pp){ $('bwrap').scrollLeft = pp.l; $('bwrap').scrollTop = pp.t; } }
   markLocks(); drawLines(); requestAnimationFrame(()=>{ fitAll(); drawThreads(); drawMini(); qPaint(); });
-  navPaint(); DO.rv = null; if (cur) whereSoon(); $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
+  navPaint(); DO.rv = null; if (cur) whereSoon(); iniReady(); faltSoon(); $('btools').hidden = !$('board'); if (!$('board')){ setLasso(false); trayPop(null); } TRACE = null; paintPick();
 }
 
 /* tamaño de letra que se ajusta a la cantidad de texto */
@@ -2060,7 +2062,7 @@ let NEWSH = null;
 function create(){
   const now = Date.now(), dk = lxOn() && lxWide(), at = lxOn() ? lxNewAt() : {}; if (cur) commit(); if (at.stack && !('file' in at)) at.file = undefined;
   NEWSH = $('board') && onSheet() ? bscope() : null;
-  cur = {id:newId('c'), code:nextCode(), links:[], text:'', ...(fview() && fview()!=='ALL' ? {file:fview()} : {}), stack: view() || INBOX, font:P.font, paper:P.paper, ink:P.ink, rule:P.rule, ...at, created:now, updated:now}; if (!cur.file) delete cur.file;
+  cur = {id:newId('c'), code:nextCode(), links:[], text:'', ...(fileV() ? {file:fileV()} : {}), stack: view() || INBOX, font:P.font, paper:P.paper, ink:P.ink, rule:P.rule, ...at, created:now, updated:now}; if (!cur.file) delete cur.file;
   list = []; DOCK = dk; $('ed').classList.toggle('dock', dk); $('ed').classList.remove('enmapa');
   setFlip(false, true);
   $('edCard').classList.remove('possess','devil');
@@ -2650,7 +2652,7 @@ $('desk').addEventListener('click', e=>{
     const inp = $('npName'); inp.focus();
     const done = (ok, ev2) => { const n = inp.value.trim(); inp.onblur = null;
       if (ok && n && nameTaken('s', n)){ toast('Ya hay una pila con ese nombre'); if (ev2) { inp.onblur = () => done(true); inp.select(); return; } }
-      else if (ok && n){ const fv = fview(), up = view(), s = {id:newId('p'), name:n, ...(up ? {up} : {}), created:Date.now(), updated:Date.now(), ...(fv && fv!=='ALL' ? {file:fv} : {})}; put('s', s); }
+      else if (ok && n){ const fv = fview(), up = view(), s = {id:newId('p'), name:n, ...(up ? {up} : {}), created:Date.now(), updated:Date.now(), ...(S.files.has(fv) ? {file:fv} : {})}; put('s', s); }
       pendingRender = false; inp.blur(); setTimeout(render,0); };
     inp.onkeydown = ev => { if (ev.key==='Enter') done(true, true); if (ev.key==='Escape') done(false); };
     inp.onblur = () => done(true);
@@ -2773,7 +2775,7 @@ window.addEventListener('hashchange', ()=>{ if (NAV.skip){ NAV.skip = false; ret
 
 /* ---------- Ajustes ---------- */
 function paintPrefs(){
-  paintToggles();
+  paintToggles(); paintStart();
   $('pfFont').innerHTML = FONTS.map(f=>`<button class="fbtn" data-v="${f.id}" aria-pressed="${f.id===P.font}" style="font-family:${f.fam},cursive;font-size:${Math.round(19*f.s)}px">${f.name}</button>`).join('');
   buildSwatches($('pfPaper'), PAPERS, v=>{ P.paper=v; savePrefs(); paintPrefs(); });
   buildSwatches($('pfInk'), INKS, v=>{ P.ink=v; savePrefs(); paintPrefs(); });
@@ -3004,7 +3006,7 @@ const moveObj = (key, x, y, extra) => { const o = keyObj(key); if (!o) return; c
 function hostAt(cx, cy){ const scope = bscope(); return [...S.cartons.values()].filter(g=>(g.scope||INBOX)===scope && cx >= g.x && cx <= g.x + g.w && cy >= g.y && cy <= g.y + g.h).sort((a,c)=>(a.w*a.h)-(c.w*c.h))[0]; }
 function setLasso(on){ LASSO = on; document.body.classList.toggle('lassoing', on); $('tLasso').setAttribute('aria-pressed', on); }
 function clearSel(){ if (!SEL.size) return; SEL.clear(); paintPick(); }
-function paintPick(){
+function paintPick(){ faltSoon();
   const els = boardEls(), have = new Set(els.map(selKey)); [...SEL].forEach(k=>{ if (!have.has(k)) SEL.delete(k); });
   els.forEach(el=>el.classList.toggle('picked', SEL.has(selKey(el))));
   const bar = $('selbar'), n = SEL.size; bar.hidden = !n || !!DRAW; if (!n) return;
@@ -3295,17 +3297,18 @@ const navHash = () => decodeURIComponent(location.hash.slice(1)), navSheet = () 
 const navKey = () => [P.view, BOARD, navHash(), P.view==='free' ? navSheet() : ''].join('|');
 function navSnap(){
   const w = $('bwrap'), l = $('lxS'), p = lxP(), [v, b, h, sh] = NAV.key.split('|'); // el lugar dibujado: la dirección ya puede ser otra
-  return {key:NAV.key, v, b, h, sh, z:P.zoom, l:w?.scrollLeft, t:w ? w.scrollTop : l ? l.scrollTop : scrollY, f:{cf:CF, tg:p.tg, mk:p.mk, sv:p.sv}, q:$('q').value, sel:l ? LX.sel : null, here:HERE,
+  return {key:NAV.key, v, b, h, sh, z:P.zoom, l:w?.scrollLeft, t:w ? w.scrollTop : l ? l.scrollTop : scrollY, f:{cf:CF, tg:p.tg, mk:p.mk, sv:p.sv, nc:p.nc}, q:$('q').value, sel:l ? LX.sel : null, here:HERE,
     m:$('lmap') ? {x:MV.x, y:MV.y, z:MV.z, hand:MV.hand, sel:MV.sel} : null, ed:cur && !DOCK && S.cards.has(cur.id) ? cur.id : null, ls:cur && !DOCK ? list : null};
 }
 /* antes de cada toque o tecla: lo que haga después ya puede haber cambiado los filtros o la ficha */
 function navPre(e){ if (NAV.key!==null && !(e.type==='keydown' && /INPUT|TEXTAREA/.test(e.target.tagName) && !e.ctrlKey && !e.altKey && e.key!=='Enter')) NAV.pre = navSnap(); }
 addEventListener('pointerdown', navPre, true); addEventListener('keydown', navPre, true);
-const navOk = s => s && boards().some(b=>b.id===s.b) && (!s.h || S.stacks.has(s.h) || S.files.has(s.h) || ['ficheros','papelera','etiquetas'].includes(s.h)) && (!s.sh || s.v!=='free' || S.sheets.has(s.sh));
+const navOk = s => s && boards().some(b=>b.id===s.b) && (!s.h || S.stacks.has(s.h) || S.files.has(s.h) || ['ficheros','papelera','etiquetas','inicio'].includes(s.h)) && (!s.sh || s.v!=='free' || S.sheets.has(s.sh));
 const navTo = () => { for (let i = NAV.n - 1; i >= 0; i--) if (navOk(NAV.s[i])) return i; return -1; };
 /* al empezar cada dibujo: ¿cambió el lugar? */
 function navStep(){
   const k = navKey(); if (k===NAV.key) return; const was = NAV.key;
+  if (was!==null) placeKeep();
   if (was!==null && !NAV.going){
     const s = NAV.pre?.key===was ? NAV.pre : navSnap();
     NAV.s.length = NAV.n; NAV.s[NAV.n++] = s; if (NAV.s.length > 60 && NAV.s[NAV.n - 61]) NAV.s[NAV.n - 61] = null;
@@ -3314,7 +3317,7 @@ function navStep(){
   NAV.key = k; NAV.pre = null;
 }
 function navName(s){
-  const V = {grid:'Tablero', list:'Índice', free:'Corcho', map:'Mapa'}[s.v], at = s.h==='ficheros' ? 'Ficheros' : s.h==='papelera' ? 'Papelera' : s.h==='etiquetas' ? 'Etiquetas' : s.h ? S.files.get(s.h)?.name || S.stacks.get(s.h)?.name : '';
+  const V = {grid:'Tablero', list:'Índice', free:'Corcho', map:'Mapa'}[s.v], at = s.h==='ficheros' ? 'Ficheros' : s.h==='papelera' ? 'Papelera' : s.h==='etiquetas' ? 'Etiquetas' : s.h==='inicio' ? 'Inicio' : s.h ? S.files.get(s.h)?.name || S.stacks.get(s.h)?.name : '';
   if (s.b!==BOARD) return boardName(s.b); if (s.h!==navHash() && at) return at; if (s.v===P.view && s.sh!==navSheet()) return s.sh ? S.sheets.get(s.sh)?.name || V : at || 'Principal'; return V;
 }
 function navPaint(){ const b = $('volver'), i = navTo(); b.hidden = i < 0; if (i < 0) return; b.classList.toggle('corto', innerWidth < 1500 && $('mid').matches('.pv')); const n = navName(NAV.s[i]); if (b.dataset.n===n) return; b.dataset.n = n; b.lastElementChild.textContent = n; b.setAttribute('aria-label', `Volver a ${n}`); b.title = `Volver a ${n} (Alt+←)`; }
@@ -3327,7 +3330,7 @@ function navMove(i){
   if (cur && !DOCK) close(); if (DOCK) lxUndock(); ctxClose(); SEL.clear(); GS.clear(); if (typeof traceOff==='function') traceOff();
   if (s.b!==BOARD){ BOARD = P.board = s.b; UNDO.length = REDO.length = 0; }
   NAV.going = true; if (navHash()!==s.h){ NAV.skip = true; try{ history.pushState({id:NAV.id, n:i}, '', '#' + encodeURIComponent(s.h)); NAV.skip = false; }catch(_){ location.hash = s.h; } }
-  P.view = s.v; P.zoom = s.z; const base = baseScope(); setSheet(base, s.sh || null); CF = s.f.cf || ''; lxSet({cf:CF, tg:s.f.tg || null, mk:s.f.mk || null, sv:!!s.f.sv}); LX.extra = null; $('q').value = s.q || ''; HERE = s.here;
+  P.view = s.v; P.zoom = s.z; const base = baseScope(); setSheet(base, s.sh || null); CF = s.f.cf || ''; lxSet({cf:CF, tg:s.f.tg || null, mk:s.f.mk || null, sv:!!s.f.sv, nc:!!s.f.nc}); LX.extra = null; $('q').value = s.q || ''; HERE = s.here;
   if (s.v==='free' && s.l!=null) PAN[bscope()] = {l:s.l, t:s.t};
   if (s.m){ Object.assign(MV, s.m, {focus:null, path:null, key:BOARD + '|' + location.hash + '|' + innerWidth + 'x' + innerHeight}); if (MV.sel && !S.cards.has(MV.sel)) MV.sel = null; }
   render.vk = location.hash + '|' + P.view + '|' + bscope(); LX.want = null; render(); NAV.going = false;
@@ -4062,7 +4065,7 @@ function ringToggle(id, on = !ringOpen(id)){ const m = {...(P.ringo||{})}; if (o
 function ringTurn(id, d){ const n = S.notes.get(id), top = ringCards(n).length - RING_N, at = Math.max(0, Math.min(top, (P.ringo?.[id]||0) + d)); if (top <= 0 || at===P.ringo[id]) return; P.ringo = {...P.ringo, [id]:at}; savePrefs(); ringPaint(id); ringEl(id)?.classList.remove('abre'); }
 /* un clic: cerrada, se abre; abierta, una ficha se abre y la etiqueta la cierra */
 function ringTap(id, t){ const c = ringOpen(id) && t?.closest?.('[data-rc]'); if (c) open(c.dataset.rc, ringCards(S.notes.get(id)).map(x=>x.id)); else ringToggle(id); }
-function ringGo(id, v){ const n = S.notes.get(id); LX.extra = null; HERE = null; CF = ''; lxSet({cf:'', mk:null, sv:false, tg:tagKey(n.ring)}); if (v==='map') setMap(); else { P.view = 'list'; savePrefs(); if (location.hash.slice(1)) location.hash = ''; else render(); } }
+function ringGo(id, v){ const n = S.notes.get(id); LX.extra = null; HERE = null; CF = ''; lxSet({cf:'', mk:null, sv:false, nc:false, tg:tagKey(n.ring)}); if (v==='map') setMap(); else { P.view = 'list'; savePrefs(); if (location.hash.slice(1)) location.hash = ''; else render(); } }
 /* menú de etiquetas; done recibe la elegida */
 function pickTag(at, had, done, extra = []){
   const l = tagCount(), ok = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>', other = {icon:IC.plus, label:'Otra etiqueta…', run:()=>askBoardName('Etiqueta', '#', {getBoundingClientRect:()=>({left:at.clientX, bottom:at.clientY, width:0})}, v=>done(tagFix(v)), v=>tagFix(v) ? '' : 'Usá letras o números')};
@@ -4193,7 +4196,7 @@ function mapHTML(cs){
 const mapPass = c => !lxFiltered() || cardPass(c);
 function mapBar(){ const b = $('mbar'); if (b) b.innerHTML = fbarIn(); }
 /* la misma barra de filtros en tarjetas, corcho y mapa */
-const fbarIn = so => { const c = fChips(); return `<button class="fch all" data-f="0" aria-pressed="${!lxFiltered()}">Todas</button>${so ? c.so : ''}${c.cf}${c.tg}${c.mk}${c.sv}`; };
+const fbarIn = so => { const c = fChips(); return `<button class="fch all" data-f="0" aria-pressed="${!lxFiltered()}">Todas</button>${so ? c.so : ''}${c.cf}${c.tg}${c.mk}${c.sv}${c.nc}`; };
 const fbar = so => `<div class="mbar mw mui fbar${so ? ' enfila' : ''}" id="fbar" role="toolbar" aria-label="${so ? 'Orden y filtros' : 'Filtros'}">${fbarIn(so)}</div>`;
 function mapPanel(keep){
   const pn = $('mpanel'); if (!pn) return; const top = keep && pn.querySelector('.mpl')?.scrollTop || 0, fold = pn.classList.contains('fold'), miss = missList(), s = MV.tab==='s', nl = MG.loose.length, f = lxFiltered();
@@ -4315,7 +4318,7 @@ function mapReady(){
   const m = $('lmap'), tr = $('mtools'); tr.hidden = !m; if (!m){ $('mgrp').hidden = true; tr.querySelector('.zoom').classList.remove('open'); MV.el = new Map(); return; }
   m.style.height = Math.max(240, innerHeight - m.getBoundingClientRect().top - (document.querySelector('.status')?.offsetHeight || 0)) + 'px';
   if (MV.next && !cur){ if (S.cards.has(MV.next)) MV.sel = MV.next; MV.next = null; } if (MV.sel && !MG.ids.has(MV.sel)) MV.sel = null; if (MV.path && [MV.path.a, MV.path.b].some(x=>x && !MG.adj.has(x))) MV.path = null; else if (MV.path?.b) MV.path.ids = mapRoute(MV.path.a, MV.path.b);
-  MV.lit = MV.line = null; MV.el = new Map([...m.querySelectorAll('.mnode')].map(el=>[el.dataset.id, el])); mapEdges(); mapBar(); mapPanel(); mapSide(); mapWay();
+  MV.lit = MV.line = null; MV.el = new Map([...m.querySelectorAll('.mnode')].map(el=>[el.dataset.id, el])); mapEdges(); mapNail(); mapBar(); mapPanel(); mapSide(); mapWay();
   const key = BOARD + '|' + location.hash + '|' + innerWidth + 'x' + innerHeight;
   if (MV.key !== key){ MV.key = key; MV.hand = false; } if (MV.hand) mapView(); else mapFit();
   mapDim(); mapMark(); missRun();
@@ -4859,13 +4862,13 @@ function lxAdj(){
   S.threads.forEach(t=>add(own(t.a), own(t.b), 'hilo')); S.cards.forEach(c=>{ (c.links||[]).forEach(o=>add(c.id, o, 'vínculo')); if (c.text.includes('[[')) citesOf(c).forEach(o=>add(c.id, o, 'enlace')); }); return A;
 }
 const lxDeep = () => { const {v, f} = LX.ctx; return f ? [...inFile(f).cards, ...inFile(f).piles.flatMap(p=>[...inside(p.id)].flatMap(cardsIn))] : cardsDeep(v || INBOX); };
-const lxFiltered = () => { const p = lxP(); return !!(CF || p.tg || p.mk || p.sv); };
+const lxFiltered = () => { const p = lxP(); return !!(CF || p.tg || p.mk || p.sv || p.nc); };
 function lxPass(c){
   return c.id===LX.extra || cardPass(c);
 }
 /* color, etiqueta y marcas: los filtros que comparten el índice y el mapa */
 function cardPass(c){
-  const p = lxP(); if (CF && (c.paper||'blanca')!==CF) return false; if (p.sv && lxAdj().has(c.id)) return false; if (p.tg && !tagPass(c, p.tg)) return false;
+  const p = lxP(); if (CF && (c.paper||'blanca')!==CF) return false; if (p.sv && lxAdj().has(c.id)) return false; if (p.nc && nailed().has(c.id)) return false; if (p.tg && !tagPass(c, p.tg)) return false;
   if (p.mk){ const [k, v] = p.mk, m = c.mk || {}; if (k==='*' ? !(m.s||m.f||m.p||m.x?.some(x=>x.k!=='c')) : k==='-' ? m.x?.some(x=>x.k + ':' + x.v===v) : k==='x' ? !m.x?.some(x=>v.length===1 ? x.k===v : x.k + ':' + x.v===v) : k==='p' ? !m.p?.includes(v) : k==='f' ? !m.f?.some(x=>x.c===v) : !m.s?.some(x=>x.t===v)) return false; } return true;
 }
 const papN = c => Math.max(0, PAPERS.findIndex(p=>p.id===(c.paper||'blanca')));
@@ -4887,7 +4890,7 @@ function lxGroup(c, so, step){
 /* la barra de estado cuenta lo que hay en el índice */
 function lxStat(){ const n = LX.cs; let w = 0, l = 0; if (n <= 600) for (const id of shown){ const c = S.cards.get(id); w += words(c.text); l += len(c.text); } $('stat').innerHTML = `${nf(n)} ${n===1?'ficha':'fichas'}${n <= 600 ? `<span class="stx"> · ${nf(w)} palabras · ${nf(l)} caracteres</span>` : ''}`; }
 function lxBuild(){
-  const {v, f, q, cards} = LX.ctx, p = lxP(), so = p.so || 'm', R = [], op = p.open || {}, wm = q || lxFiltered() || p.flat ? new Map() : outOf(); LX.adj = null; LX.cs = 0;
+  const {v, f, q, cards} = LX.ctx, p = lxP(), so = p.so || 'm', R = [], op = p.open || {}, wm = q || lxFiltered() || p.flat ? new Map() : outOf(); LX.adj = LX.cl = null; LX.cs = 0;
   LX.flat = !!(q || p.flat || lxFiltered());
   const put1 = (l, d, sec, sub, open) => { const w0 = (wm.get(sec || f || v) || []), ws = new Set(w0.filter(([k])=>k==='c').map(([, o])=>o.id)); LX.cs += l.length; w0.forEach(([k, o])=>{ if (k==='s') R.push({k:'w', wk:'s', wid:o.id, d, sec}); }); l = lxSort(ws.size ? [...l, ...w0.filter(([k])=>k==='c').map(([, o])=>o)] : l); let last = null, cut = so!=='m';
     const step = cut && so==='n' ? [10,20,50,100,200,500].find(s=>Math.max(...l.map(c=>lxI(c).num))/s <= 16) || 1000 : 0; if (cut){ const g = new Set(); for (const c of l){ g.add(lxGroup(c, so, step)[0]); if (g.size > 1) break; } cut = g.size > 1; }
@@ -4919,11 +4922,12 @@ const sepHTML = () => { const p = lxP(), so = p.so || 'm'; return `<div class="s
 document.addEventListener('click', e=>{ if (e.target.closest?.('#lxFun')){ LX.fun = !LX.fun; lxRebuild(true); $('lxFun')?.focus({preventScroll:true}); return; } const b = e.target.closest?.('[data-sep]'); if (!b) return; const s = b.dataset.sep, p = lxP(); lxSet({so:s, rv:s!=='m' && (p.so||'m')===s ? !p.rv : false}); const q = b.closest('.ed') ? '#ed' : '#lx'; render(); $('lxS').scrollTop = 0; lxPaint(); document.querySelector(`${q} [data-sep="${s}"]`)?.focus({preventScroll:true}); });
 const LX_ENV = '<svg viewBox="0 0 22 18"><path d="M1.500 2.500h19v13h-19zM1.500 2.500l9.500 7.500 9.500-7.500"/></svg>';
 function lxRow(r, i){
+  const nx = LX.rows[i + 1], fin = LX.gv && (!nx || nx.k==='-') ? ' fin' : ''; // los renglones solo se dibujan en las que muestran el cuerpo
   const top = `top:${lxTop(i)}px;--d:${Math.min(r.d, 8)}${r.w ? `;--g:${r.w}px` : ''}${LX.gv ? `;z-index:${i + 1};${lxSide(i)}${r.k==='-' ? `;--p:${lxSlot(i)}` : r.k==='c' ? ';--c:' + by(PAPERS, S.cards.get(r.id).paper).hex : ''}` : ''}`; if (r.k==='-') return `<div class="sepa k-${lxTint(r.g)}" role="presentation" data-i="${i}" style="${top}"><span title="${esc(r.g[1])}. Clic derecho: cambiar el color"><b>${esc(r.g[1])}</b></span></div>`;
   if (r.k==='r') return `<div class="lroll" data-i="${i}" style="${top}">${(o=>o ? rollHTML(o) : '')(S.sheets.get(r.rid) || S.stacks.get(r.rid))}</div>`;
-  if (r.k==='w'){ const o = keyObj(r.wk + ':' + r.wid); return `<div class="lr lw" data-i="${i}" data-wit="${r.wk}:${esc(r.wid)}" style="${top}"><span class="n"></span><span class="t"><b>${esc(r.wk==='c' ? titleOf(o) : o.name)}</b><em>está ${esc(wfPlace(o))}</em></span><span class="m">${wfBtns(r.wk, o)}</span></div>`; }
+  if (r.k==='w'){ const o = keyObj(r.wk + ':' + r.wid); return `<div class="lr lw${fin}" data-i="${i}" data-wit="${r.wk}:${esc(r.wid)}" style="${top}"><span class="n"></span><span class="t"><b>${esc(r.wk==='c' ? titleOf(o) : o.name)}</b><em>está ${esc(wfPlace(o))}</em></span><span class="m">${wfBtns(r.wk, o)}</span></div>`; }
   if (r.k==='~') return `<div class="sue" role="presentation" data-i="${i}" style="${top}">${r.sub ? '<b>Sueltas</b> · ' : ''}${nf(r.n)} ${r.n===1?'ficha':'fichas'}</div>`;
-  const key = r.k + ':' + r.id, cls = (key===LX.sel ? ' sel' : '') + (LX.set.has(key) ? ' pick' : ''), at = `id="lr${i}" role="treeitem" aria-level="${r.d+1}" aria-selected="${LX.set.has(key)}" data-i="${i}" draggable="true" style="${top}"`;
+  const key = r.k + ':' + r.id, cls = (key===LX.sel ? ' sel' : '') + (LX.set.has(key) ? ' pick' : '') + fin, at = `id="lr${i}" role="treeitem" aria-level="${r.d+1}" aria-selected="${LX.set.has(key)}" data-i="${i}" draggable="true" style="${top}"`;
   if (r.k==='s'){ const p = S.stacks.get(r.id), n = cardsIn(r.id).length, s = subPiles(r.id).length, x = [s ? `${s} ${s===1?'pila':'pilas'}` : '', n || !s ? `${n} ${n===1?'ficha':'fichas'}` : ''].filter(Boolean).join(' · ');
     return `<div class="lr lp${p.env ? ' sob' : ''}${r.on ? ' on' : ''}${cls}" ${at} aria-expanded="${!!r.on}" data-pile="${esc(r.id)}"><span class="n"></span><span class="t"><button class="car" tabindex="-1" data-lt aria-label="${r.on ? 'Plegar' : 'Desplegar'} ${esc(p.name)}"></button>${p.env ? LX_ENV : ''}<b>${esc(p.name)}</b><em>${x}</em></span><span class="m"></span><span class="f"><button class="lgo" tabindex="-1" data-lgo title="Entrar a la pila">Abrir</button></span></div>`; }
   const c = S.cards.get(r.id), o = lxI(c), m = c.mk || {}, n = lxAdj().get(c.id)?.size || 0, pa = c.paper && c.paper!=='blanca' ? by(PAPERS, c.paper) : null, sw = LX.flat && stackOf(c)!==(LX.ctx.v || INBOX) ? stackName(stackOf(c)) : '';
@@ -4951,7 +4955,7 @@ function fChips(){
   const p = lxP(), m = p.mk;
   const chip = (d, on, h, t) => `<button class="fch" data-f="${d}" aria-pressed="${!!on}"${t ? ` title="${esc(t)}"` : ''}>${h}</button>`;
   const so = p.so || 'm';
-  return {chip, so:chip('so', so!=='m' || p.rv, IC.row.replace(/<path.*?\/>/,'<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M14 6h7M14 12h5M14 18h3"/>') + esc(LXO[so]), 'Cómo se ordena'), sv:chip('sv', p.sv, 'Sin vínculos', 'Las que no se conectan con ninguna'), cf:chip('cf', CF, CF ? `<i style="--c:${by(PAPERS, CF).hex}"></i>${esc(by(PAPERS, CF).name)}` : '<i style="--c:#bcd6ee"></i><i style="--c:#f3e2a6"></i>Color'),
+  return {chip, so:chip('so', so!=='m' || p.rv, IC.row.replace(/<path.*?\/>/,'<path d="M7 4v16M3.500 16.500L7 20l3.500-3.500M14 6h7M14 12h5M14 18h3"/>') + esc(LXO[so]), 'Cómo se ordena'), sv:chip('sv', p.sv, 'Sin vínculos', 'Las que no se conectan con ninguna'), nc:(n=>n || p.nc ? chip('nc', p.nc, `Sin clavar${n ? ' ' + nf(n) : ''}`, 'Las que no están en ningún corcho') : '')($('lmap') ? ncList().length : 0), cf:chip('cf', CF, CF ? `<i style="--c:${by(PAPERS, CF).hex}"></i>${esc(by(PAPERS, CF).name)}` : '<i style="--c:#bcd6ee"></i><i style="--c:#f3e2a6"></i>Color'),
     tg:chip('tg', p.tg, p.tg ? esc(p.tg.replace(/\+/g, ' + ').replace(/ (?=#)/g, m=>p.tg.includes('+') ? m : ' o ')) : '# Etiqueta'),
     mk:chip('mk', m, m ? (m[0]==='p' ? `<i class="dotm e-${by(DOTS, m[1]).id}"></i>Estrellita` : m[0]==='f' ? `<i style="--c:${by(FLAGS, m[1]).hex}"></i>Banderita` : m[0]==='s' ? esc(m[1]) : m[0]==='-' ? 'Sin tilde' : m[0]==='x' ? (m[1]==='d' ? 'Con fecha' : m[1]==='b' ? 'Señaladores' : esc(xNm(xOf(m[1]))[0])) : 'Con marcas') : '<i class="dotm e-amarillo"></i>Marcas')};
 }
@@ -4969,7 +4973,7 @@ function lxSep(){
   c.hidden = !up; c.innerHTML = up ? h.replace('</div>', `<button class="fch" id="lxFun" aria-label="Filtros" aria-pressed="${!!LX.fun || lxFiltered()}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.500V19l-4-2v-4.500z"/></svg></button></div>`) : ''; $('lx').classList.toggle('nofil', up && !LX.fun && !lxFiltered()); $('edSep').innerHTML = on && !up ? h : '';
 }
 function lxFoot(){
-  const f = $('lxE'); let h = ''; if (!LX.rows.length) h = lxFiltered() ? `<div class="lxe">Ninguna ficha con ${[CF, lxP().tg, lxP().mk, lxP().sv].filter(Boolean).length > 1 ? 'esos filtros' : 'ese filtro'}.<br><button class="fch" data-f="0">Ver todas</button></div>` : LX.ctx.q ? '' : '<div class="lxe">Nada por acá todavía.</div>';
+  const f = $('lxE'); let h = ''; if (!LX.rows.length) h = lxFiltered() ? `<div class="lxe">Ninguna ficha con ${[CF, lxP().tg, lxP().mk, lxP().sv, lxP().nc].filter(Boolean).length > 1 ? 'esos filtros' : 'ese filtro'}.<br><button class="fch" data-f="0">Ver todas</button></div>` : LX.ctx.q ? '' : '<div class="lxe">Nada por acá todavía.</div>';
   if (LX.ctx.q) h += foundHTML(LX.ctx.found); else if (!lxFiltered()) h += '<div class="lxfoot"><button id="newCardSlot">Nueva ficha</button><button id="newPile">Nueva pila</button>' + (LX.ctx.v ? '<button data-bring>Traer…</button>' : '') + '</div>'; f.innerHTML = h;
 }
 /* rearma los renglones con lo que hay ahora; keep = mantener a la vista lo elegido */
@@ -5103,10 +5107,10 @@ const lxAt = el => { const r = el.getBoundingClientRect(); return {clientX:r.lef
 function lxLinks(id, at){ const l = [...(lxAdj().get(id) || [])].map(([o, k])=>({c:S.cards.get(o), k})).filter(o=>o.c).sort((a,b)=>LXC.compare(titleOf(a.c), titleOf(b.c)));
   ctxOpen(at, [...l.slice(0, 40).map(({c, k})=>({icon:k==='hilo' ? IC.line : MAP_IC, label:titleOf(c), run:()=>goIndex(c.id)})), '-', {icon:MAP_IC, label:l.length > 40 ? `Ver las ${l.length} en el mapa` : 'Ver en el mapa', run:()=>setMap(id)}]); }
 /* menús de los filtros */
-const lxReset = () => { CF = ''; lxSet({cf:'', tg:null, mk:null, sv:false}); LX.extra = null; };
+const lxReset = () => { CF = ''; lxSet({cf:'', tg:null, mk:null, sv:false, nc:false}); LX.extra = null; };
 function lxFilter(d, b){
-  const p = lxP(), mp = mapOn(), ls = lxOn(), all = mp ? MV.cs : $('q').value.trim() ? [...S.cards.values()] : ls ? lxDeep() : cardsDeep(view() || fileV() || INBOX), ok = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>', at = lxAt(b), go = o => { LX.extra = null; lxSet(o); if (mp){ mapBar(); mapPanel(); mapDim(); paintFilter(); return; } render(); if (ls){ $('lxS').scrollTop = 0; lxPaint(); } }, off = o => ({icon:IC.back, label:'Quitar este filtro', run:()=>go(o)});
-  if (d==='0'){ lxReset(); return go({}); } if (d==='sv') return go({sv:!p.sv}); if (d==='fl') return go({flat:!p.flat});
+  const p = lxP(), mp = mapOn(), ls = lxOn(), all = mp ? MV.cs : $('q').value.trim() ? [...S.cards.values()] : ls ? lxDeep() : cardsDeep(view() || fileV() || INBOX), ok = '<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>', at = lxAt(b), go = o => { LX.extra = null; lxSet(o); if (mp){ mapBar(); mapPanel(); mapDim(); mapNail(); paintFilter(); return; } render(); if (ls){ $('lxS').scrollTop = 0; lxPaint(); } }, off = o => ({icon:IC.back, label:'Quitar este filtro', run:()=>go(o)});
+  if (d==='0'){ lxReset(); return go({}); } if (d==='sv') return go({sv:!p.sv}); if (d==='nc') return go({nc:!p.nc}); if (d==='fl') return go({flat:!p.flat});
   if (d==='so') return ctxOpen(at, [...Object.entries(LXO).map(([k, l])=>({icon:(p.so||'m')===k ? ok : '', label:l, run:()=>go({so:k, rv:false})})), ...((p.so||'m')!=='m' ? ['-', {icon:p.rv ? ok : '', label:'Al revés', run:()=>go({rv:!p.rv})}] : [])]);
   if (d==='cf'){ const u = new Set(all.map(c=>c.paper||'blanca')); return ctxOpen(at, [{label:'Color de la ficha', sw:PAPERS.filter(x=>u.has(x.id) || x.id===CF).map(x=>({hex:x.hex, label:'Ficha ' + x.name.toLowerCase(), on:x.id===CF, run:()=>{ CF = x.id; go({cf:CF}); }}))}, ...(CF ? ['-', {...off({}), run:()=>{ CF = ''; go({cf:''}); }}] : [])]); }
   if (d==='tg'){ const m = new Map(); all.forEach(c=>lxI(c).g.forEach(g=>m.set(g, (m.get(g)||0)+1))); if (!m.size && !p.tg){ toast('Todavía no hay etiquetas. Escribí #algo en una ficha'); return; } return ctxOpen(at, [...(p.tg ? [off({tg:null}), {icon:IC.ring, label:'Llevar al corcho como argolla', run:()=>newRing(p.tg.split(/[ +]/), p.tg.includes('+'))}, '-'] : []), ...[...m].sort((x,y)=>LXC.compare(x[0], y[0])).map(([g, n])=>({icon:g===p.tg ? ok : '', label:g, key:String(n), run:()=>go({tg:g})}))]); }
@@ -5261,6 +5265,7 @@ function saveSheet(keys, at){
 /* si uno se fue a otra pila o fichero, la ficha de antes ya no lo sigue */
 function hereOk(c){ if (!c) return false; const f = fview(), at = view(), st = stackOf(c); if (f) return c.file===f || (S.files.has(f) && P.view!=='grid' && archOf(st)===f); if (isArch(c)) return false; if (at) return inside(at).has(st); return st===INBOX || HERE.v==='map' || (HERE.v==='list' && (LX.flat || !!lxP().open?.[st])); }
 function goView(v){
+  if (iniOn()){ HERE = null; if (v==='map') return setMap(); P.view = v; savePrefs(); location.hash = ''; return; }
   const wasMap = P.view==='map';
   const mine = v==='list' && gPaint.on ? new Set(GS) : v==='grid' && lxOn() && (LX.set.size > 1 || LX.many) ? new Set(lxKeys()) : null; if (P.view!==v) GS.clear(); if (mine && v==='grid') GS = mine;
   if (P.view==='map' && S.cards.has(MV.sel)) HERE = {id:MV.sel, v:'map'};
@@ -5361,6 +5366,166 @@ if (vvp){ vvp.addEventListener('resize', keyb); vvp.addEventListener('scroll', k
 /* iOS agranda la página al tocar un campo con letra chica: acá no hace falta */
 if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints > 1)) document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
 addEventListener('orientationchange', ()=>setTimeout(()=>{ sizeBoard(); drawMini(); }, 250));
+
+/* ---------- Escritorio de inicio: se abre con el logo y junta lo que hay en los otros sistemas ---------- */
+const INI = {rnd:null, job:0, n:null, on:false};
+const iniOn = () => fview()==='HOME' && !$('q').value.trim();
+const WDAY = new Intl.DateTimeFormat('es-AR', {weekday:'long'});
+function ago(t){
+  const d = Date.now() - t, m = Math.floor(d/6e4), day = x => new Date(x).setHours(0, 0, 0, 0), n = Math.round((day(Date.now()) - day(t))/864e5), p = (k, a, b) => `hace ${k===1 ? a : k + ' ' + b}`;
+  if (!t || m < 1) return 'recién'; if (m < 60) return `hace ${m} min`; if (n < 1) return p(Math.floor(m/60), 'una hora', 'horas'); if (n===1) return 'ayer'; if (n < 7) return 'el ' + WDAY.format(t);
+  return n < 31 ? `hace ${n} días` : n < 365 ? p(Math.floor(n/30.4), 'un mes', 'meses') : p(Math.floor(n/365), 'un año', 'años');
+}
+/* el último lugar donde se estuvo, para volver ahí también al otro día */
+function placeKeep(){
+  if (NAV.key===null) return; const [v, b, h, sh] = NAV.key.split('|'); if (['inicio','ficheros','papelera','etiquetas'].includes(h)) return; const w = $('bwrap');
+  P.last = {v, b, h, sh, z:P.zoom, ...(w && v==='free' ? {l:Math.round(w.scrollLeft), t:Math.round(w.scrollTop), w:w.clientWidth} : P.last?.h===h && P.last.b===b && P.last.sh===sh ? {l:P.last.l, t:P.last.t, w:P.last.w} : {})};
+  savePrefs();
+}
+const lastPlace = () => navOk(P.last) ? P.last : {v:P.view, b:BOARD, h:'', sh:'', z:P.zoom};
+const lastPan = L => { if (L.l!=null) PAN[L.sh || L.h || INBOX] = {l:L.l, t:L.t}; };
+function goLast(){
+  const L = lastPlace(); if (L.b!==BOARD){ BOARD = P.board = L.b; UNDO.length = REDO.length = 0; }
+  P.view = L.v; if (L.z) P.zoom = L.z; setSheet(L.h || INBOX, L.sh || null); lastPan(L); savePrefs(); $('q').value = ''; if (navHash()!==L.h) location.hash = L.h; else render();
+}
+const lastName = L => { const b = L.b!==BOARD ? boardName(L.b) + ' › ' : '', at = L.h ? S.files.get(L.h)?.name || S.stacks.get(L.h)?.name || '' : ''; return b + (L.v==='free' ? L.sh ? S.sheets.get(L.sh)?.name || 'Principal' : at || 'Principal' : at || {grid:'Tablero', list:'Índice', map:'Mapa'}[L.v]); };
+const mcHTML = (c, o = {}) => { const i = lxI(c); return `<button class="mc${o.k ? ' ' + o.k : ''}" data-mc="${esc(c.id)}" style="--c:${by(PAPERS, c.paper).hex};--r:${o.r ?? 0}deg" aria-label="Abrir ficha ${esc(titleOf(c))}"><b>${esc(titleOf(c))}</b><span>${esc(i.b)}</span><small>${ago(c.updated || c.created)}</small></button>`; };
+function iniHTML(){
+  const L = lastPlace(), all = [...S.cards.values()], last = [...all].sort((a, b)=>(b.updated||0) - (a.updated||0)).slice(0, 5), fs = files(), rolls = fs.flatMap(f=>rollsIn(f.id)).sort((a, b)=>(b.rt||0) - (a.rt||0)), R = [-1, .7, -.5, 1, -.8];
+  const more = (n, t) => n > 0 ? `<a class="imas" href="#ficheros">${t}</a>` : '';
+  return `<div class="ini${all.length ? '' : ' vacio'}" id="ini">
+    <section class="isig"><h2>Seguí donde estabas</h2><button class="ivent" data-ini="last" aria-label="Volver a ${esc(lastName(L))}"><span class="ivis" id="ivis" aria-hidden="true"></span><em>Volver a “${esc(lastName(L))}”</em></button></section>
+    <section class="iidea"><h2>Una idea nueva</h2><div class="mc idea" id="idea"><input id="idT" placeholder="Escribila acá…" aria-label="Título de la idea" maxlength="80" autocomplete="off"><textarea id="idB" aria-label="Texto de la idea" maxlength="${MAX}"></textarea><button class="idok" id="idOk" hidden>Guardar</button></div></section>
+    <section class="inota"><div class="ipost"><h2>Para ordenar</h2><div id="iord"></div></div></section>
+    ${all.length > 1 ? `<section class="iazar"><h2>Al azar <button class="imas" data-ini="otra">Otra</button></h2><div class="imazo" id="imazo">${iniRnd()}</div></section>` : ''}
+    ${rolls.length ? `<section class="irol"><h2>Pizarras guardadas</h2><div class="rollos">${rolls.slice(0, 2).map(rollHTML).join('')}</div>${more(rolls.length - 2, `y ${rolls.length - 2} más en los ficheros`)}</section>` : ''}
+    ${last.length ? `<section class="iult"><h2>Últimas fichas</h2><div class="ifila">${last.map((c, i)=>mcHTML(c, {r:R[i]})).join('')}</div></section>` : ''}
+    <section class="ific"><h2>Ficheros</h2><div class="icaj">${fs.slice(0, 5).map(drawerHTML).join('')}${fs.length ? '' : '<button class="drawer real newdrawer" id="newDrawer" aria-label="Nuevo fichero"><span class="box"><img class="dimg" src="img/fichero.webp" alt="" draggable="false"><span class="dlabel" style="--n:8"><b>Nuevo…</b></span></span></button>'}</div>${more(fs.length - 5, `y ${fs.length - 5} más`)}</section></div>`;
+}
+/* al azar: la de arriba se abre; abajo asoman dos más */
+function iniRnd(next){
+  const l = [...S.cards.values()]; if (next || !S.cards.has(INI.rnd)){ const o = l.filter(c=>c.id!==INI.rnd); INI.rnd = o[Math.floor(Math.random()*o.length)]?.id; }
+  const i = l.findIndex(c=>c.id===INI.rnd), u = [1, 2].map(k=>l[(i + k*7) % l.length]).filter(c=>c && c.id!==INI.rnd);
+  return u.reverse().map((c, k)=>`<i style="--c:${by(PAPERS, c.paper).hex};--r:${[5, 2][k + 2 - u.length]}deg"></i>`).join('') + (l[i] ? mcHTML(l[i], {r:-2}) : '');
+}
+/* la idea se guarda sola al irse del escritorio; mientras tanto queda en este equipo aunque se cierre todo */
+const idText = () => { const t = $('idT').value.trim(), b = $('idB').value.replace(/\s+$/, ''); return b ? t + '\n' + b : t; };
+function idSave(stay){
+  const e = $('idea'); if (!e) return; const x = idText(); if (P.idea){ delete P.idea; savePrefs(); } if (!x.trim()) return; $('idT').value = $('idB').value = ''; idFit();
+  const t = Date.now(), id = newId('c'); lastRec = 0; put('c', {id, code:nextCode(), links:[], text:x.slice(0, MAX + 1), stack:INBOX, font:P.font, paper:P.paper, ink:P.ink, rule:P.rule, created:t, updated:t}); lastRec = 0; sfx('paper');
+  toast(`Guardada en «${boardName(BOARD)}»`, undo); if (stay){ render(); $('idT')?.focus(); }
+}
+function idFit(){ const t = $('idT').value, b = $('idB').value, on = !!(t.trim() || b.trim()); $('idOk').hidden = !on; $('idB').maxLength = Math.max(0, MAX - t.length); $('idT').maxLength = Math.max(0, Math.min(80, MAX - b.length)); }
+/* lo que falta ordenar se cuenta en ratitos libres, sin frenar la apertura */
+function iniOrd(){
+  const b = $('iord'); if (!b) return; const [l, m, w] = INI.n || [], ro = (k, n, a, c) => n ? `<button data-ini="${k}">${plur(n, a, c)}</button>` : '';
+  b.innerHTML = INI.n ? ro('s', l, 'ficha suelta', 'fichas sueltas') + ro('m', m, 'vínculo que falta', 'vínculos que faltan') + ro('w', w, 'ficha afuera del cajón', 'fichas afuera del cajón') || '<p>Nada: está todo en su lugar.</p>' : '<p>Mirando…</p>';
+}
+function iniCount(){
+  missStop(INI.job); const cs = [...S.cards.values()], A = new Set(), P2 = new Set(), F = []; let i = -1; const key = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+  const step = () => {
+    if (!$('ini')) return; const t = performance.now(); if (i < 0){ missNames(); i = 0; }
+    while (i < cs.length && performance.now() - t < 7){ const c = cs[i++]; for (const o of [...(c.links || []), ...(c.text.includes('[[') ? citesOf(c) : [])]) if (o!==c.id && S.cards.has(o)){ A.add(c.id); A.add(o); P2.add(key(c.id, o)); } for (const h of missScan(c)) F.push([c, h.id]); }
+    if (i < cs.length){ INI.job = missIdle(step); return; }
+    const seen = new Set(); for (const [c, o] of F){ const k = key(c.id, o); if (S.cards.has(o) && !P2.has(k) && !c.nolk?.includes(o)) seen.add(k); }
+    INI.n = [cs.length - A.size, seen.size, [...outOf().values()].reduce((a, l)=>a + l.length, 0)]; iniOrd();
+  };
+  INI.job = missIdle(step);
+}
+/* la ventanita: el mismo corcho, con el mismo encuadre, dibujado aparte y achicado. Solo lo que se alcanza a ver */
+function iniVent(){
+  const box = $('ivis'); if (!box) return; const L = lastPlace(), sc = L.sh || L.h || INBOX, W = box.clientWidth, H = box.clientHeight; if (!W) return; box.textContent = '';
+  if (L.b===BOARD && L.v==='free' && (sc===INBOX || S.stacks.has(sc) || S.files.has(sc) || S.sheets.has(sc))){
+    const z = L.z || 1, s = Math.max(.34, Math.min(1, L.w ? W*z/L.w : .5)), x = Math.max(0, (L.l || 0)/z), y = Math.max(0, (L.t || 0)/z), see = (ox, oy, w = BW, h = 190) => ox < x + W/s + 20 && ox + w > x - 20 && oy < y + H/s + 20 && oy + h > y - 20; let free = 0;
+    const its = xItems(sc).filter(([k, o])=>{ const q = Number.isFinite(o.bx) && Number.isFinite(o.by) ? {x:o.bx, y:o.by} : AUTO.get(k + ':' + o.id); return q ? see(q.x, q.y) : free++ < 40; }).slice(0, 80);
+    const st = document.createElement('div'), geo = {...TGEOM}, hit = {...THIT}, wipe = (m, w) => { for (const k in m) delete m[k]; Object.assign(m, w); }; st.style.cssText = 'position:fixed;left:-30000px;top:0;width:1280px;pointer-events:none'; document.body.prepend(st); XV = {sc, base:homeOf(sc), ring:()=>true};
+    try{
+      wipe(TGEOM, {}); st.innerHTML = boardHTML(its, false); const bd = st.querySelector('.board'); if (!bd) return; bd.style.width = bd.dataset.w + 'px'; bd.style.height = bd.dataset.h + 'px'; bd.insertAdjacentHTML('beforeend', '<div id="tlabels"></div>');
+      fitAll([...bd.querySelectorAll('.bi > .card')]); drawThreads(); bd.querySelectorAll('.lhit,.hit,.hueco,.ndel,.gdel,.gpen,.gres,.pres,.frgs,.tmenu,#tmp,audio').forEach(e=>e.remove());
+      bd.querySelectorAll('[id]').forEach(e=>{ if (!e.closest('defs')){ e.classList.add('v-' + e.id); e.removeAttribute('id'); } }); bd.classList.add('v-board'); bd.removeAttribute('id'); bd.querySelectorAll('[tabindex],a,button').forEach(e=>{ e.tabIndex = -1; }); bd.style.setProperty('--z', s); bd.style.setProperty('--iz', 1/s); bd.style.left = -x*s + 'px'; bd.style.top = -y*s + 'px'; box.append(bd);
+    } finally { XV = null; wipe(TGEOM, geo); wipe(THIT, hit); st.remove(); }
+  } else { const cs = L.b!==BOARD ? [] : L.v==='map' ? [...S.cards.values()].sort(byOrd) : S.files.has(L.h) ? inFile(L.h).cards : cardsIn(L.h || INBOX).filter(c=>!isArch(c)); box.innerHTML = `<span class="ivg">${cs.slice(0, 12).map(c=>mcHTML(c).replace('<button', '<span').replace('</button>', '</span>')).join('')}</span>`; }
+}
+function iniReady(){ if (!$('ini')) return; const t = P.idea; if (t && !$('idT').value && !$('idB').value){ [$('idT').value, $('idB').value] = t; idFit(); } $('stat').innerHTML = plur(S.cards.size, 'ficha', 'fichas'); iniOrd(); requestAnimationFrame(()=>setTimeout(()=>{ iniVent(); iniCount(); }, 0)); }
+$('desk').addEventListener('input', e=>{ if (e.target.id==='idT' || e.target.id==='idB'){ idFit(); P.idea = [$('idT').value, $('idB').value]; savePrefs(); } });
+$('desk').addEventListener('keydown', e=>{
+  if (e.target.id!=='idT' && e.target.id!=='idB') return; e.stopPropagation();
+  if (e.key==='Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); idSave(true); } else if (e.key==='Escape') e.target.blur();
+  else if (e.key==='Enter' && e.target.id==='idT'){ e.preventDefault(); $('idB').focus(); } else if (e.key==='Backspace' && e.target.id==='idB' && !e.target.selectionEnd){ e.preventDefault(); $('idT').focus(); }
+});
+$('desk').addEventListener('click', e=>{
+  if (!$('ini')) return; if (e.target.id==='idOk') return idSave(true); if (e.target.id==='idea') return $('idB').focus();
+  const c = e.target.closest('.mc[data-mc]'); if (c && !c.closest('.ivent')) return open(c.dataset.mc, [c.dataset.mc], true);
+  const b = e.target.closest('[data-ini]'), k = b?.dataset.ini; if (!b) return;
+  if (k==='last') return goLast(); if (k==='otra'){ $('imazo').innerHTML = iniRnd(true); sfx('paper'); return; }
+  if (k==='s' || k==='m'){ lxReset(); MV.tab = k; P.mapFold = false; return setMap(); }
+  const l = [...outOf()].filter(([f])=>S.files.has(f) || S.stacks.has(f)), go = f => { P.view = 'grid'; savePrefs(); lxReset(); location.hash = f; }; if (l.length===1) go(l[0][0]); else ctxOpen(lxAt(b), l.map(([f, x])=>({icon:S.files.has(f) ? IC.file : IC.many, label:S.files.get(f)?.name || stackName(f), key:String(x.length), run:()=>go(f)})));
+});
+$('desk').addEventListener('contextmenu', e=>{ const c = e.target.closest('.ini .mc[data-mc]'); if (!c || c.closest('.ivent')) return; e.preventDefault(); e.stopPropagation(); cardMenu(e, c.dataset.mc, {el:c, now:'', dup:{icon:IC.dup, label:'Duplicar en el corcho', run:()=>dupCard(c.dataset.mc)}}); });
+$('home').addEventListener('click', e=>{ if (e.ctrlKey || e.metaKey) return; e.preventDefault(); if (cur && !DOCK) close(); if (iniOn()) return goLast(); $('q').value = ''; if (navHash()==='inicio') render(); else location.hash = 'inicio'; });
+addEventListener('pagehide', placeKeep, {capture:true}); document.addEventListener('visibilitychange', ()=>{ if (document.hidden) placeKeep(); }, true);
+function paintStart(){ $('stLast').setAttribute('aria-pressed', P.start!=='desk'); $('stDesk').setAttribute('aria-pressed', P.start==='desk'); }
+for (const [id, v] of [['stLast', ''], ['stDesk', 'desk']]) $(id).onclick = () => { if (v) P.start = v; else delete P.start; savePrefs(); paintStart(); };
+let iniT; addEventListener('resize', ()=>{ if (!$('ini')) return; clearTimeout(iniT); iniT = setTimeout(iniVent, 160); });
+
+/* ---------- Avisos entre vistas ---------- */
+/* en el corcho, la ficha elegida dice si le faltan vecinas. `nopl` guarda los corchos donde ya se dijo que no */
+const FA = {t:0, hide:null};
+function faltSoon(){ clearTimeout(FA.t); FA.t = setTimeout(faltPaint, 180); }
+function faltId(){ if (!$('board') || DRAW || SEL.size > 1 || (cur && !DOCK)) return null; if (SEL.size){ const o = keyObj([...SEL][0]); return o?.ref || (o?.text!==undefined && S.cards.has(o.id) ? o.id : null); } return HERE?.v==='free' && FA.hide!==HERE ? HERE.id : null; }
+function faltList(c){
+  const sc = bscope(), b = baseScope(), at = placedIn(sc); if (c.nopl?.includes(sc)) return [];
+  const own = onSheet() ? null : inside(b, true); return linksOf(c).filter(o=>!at.has(o.id) && !(own && (S.files.has(b) ? o.file===b || archOf(stackOf(o))===b : own.has(stackOf(o)) && !isArch(o) && !archOf(stackOf(o)))));
+}
+const cardEl = id => [...($('board')?.querySelectorAll('.bi') || [])].find(e=>e.dataset.id===id || S.notes.get(e.dataset.id)?.ref===id);
+function faltPaint(){
+  const id = faltId(), c = id && S.cards.get(id), el = c && cardEl(id), l = el ? faltList(c) : []; const was = document.querySelector('.falta'); if (was && l.length && was.parentElement===el && +was.dataset.n===l.length) return; was?.remove(); if (!l.length || $('falp')?.dataset.id!==id) $('falp')?.remove(); if (!l.length) return;
+  const b = document.createElement('button'); b.className = 'falta'; b.dataset.n = l.length; b.textContent = `+${l.length} que no ${l.length===1 ? 'está' : 'están'} acá`; b.setAttribute('aria-label', `${titleOf(c)}: ${plur(l.length, 'ficha vinculada no está', 'fichas vinculadas no están')} en este corcho`); el.append(b);
+}
+function faltOpen(b){
+  if ($('falp')) return $('falp').remove(); const el = b.closest('.bi'), id = keyObj(selKey(el))?.ref || el.dataset.id, c = S.cards.get(id), l = c ? faltList(c) : []; if (!l.length) return; const r = rectOf(el), d = document.createElement('div'); d.id = 'falp'; d.className = 'falp'; d.dataset.id = id; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Fichas vinculadas que no están acá');
+  d.innerHTML = `<p><b>${esc(titleOf(c))}</b> tiene ${l.length===1 ? 'un vínculo con esta ficha, que no está' : 'vínculos con estas fichas, que no están'} en este corcho:</p><div>${l.slice(0, 6).map(o=>mcHTML(o)).join('')}</div>${l.length > 6 ? `<small>y ${l.length - 6} más</small>` : ''}<footer><button data-fa="si">${l.length===1 ? 'Traerla' : 'Traerlas'}</button><button data-fa="no">Acá no</button></footer>`;
+  $('board').append(d); const z = Z(), w = $('bwrap'), dw = d.offsetWidth/z, dh = d.offsetHeight/z, R = (w.scrollLeft + w.clientWidth)/z, X = w.scrollLeft/z; let x = r.x + r.w + 14, y = r.y + 20; if (x + dw > R - 8) x = r.x - dw - 14; if (x < X + 8){ x = Math.max(X + 8, Math.min(R - dw - 8, r.x)); y = r.y + r.h + 30; }
+  const Y = w.scrollTop/z, tr = $('btools').getBoundingClientRect(), wr = w.getBoundingClientRect(), B = Math.min(wr.bottom, innerHeight, tr.width && (x - X)*z + wr.left < tr.right ? tr.top : 1e9) - wr.top - 10; y = Math.max(Y + 8, Math.min(y, Y + B/z - dh)); d.style.left = x + 'px'; d.style.top = y + 'px'; d.querySelector('[data-fa]').focus({preventScroll:true});
+}
+/* el hueco más cercano a la ficha */
+function nearSpot(r, ex){
+  const bs = boardEls().filter(b=>!b.matches('.carton')).map(rectOf).concat(ex, scopeLines().map(l=>({x:l.x1, y:l.y1-34, w:l.x2-l.x1, h:230}))), c = [];
+  for (let i = -5; i <= 5; i++) for (let j = -5; j <= 6; j++) if (i || j) c.push({x:r.x + i*GX, y:r.y + j*178, d:Math.hypot(i*GX, j*178) + (i < 0 ? 9 : 0) + (j < 0 ? 5 : 0)});
+  return c.sort((a, b)=>a.d - b.d).find(q=>q.x >= 10 && q.y >= 16 && !bs.some(b=>b.x < q.x + BW + 8 && b.x + b.w + 8 > q.x && b.y < q.y + 150 && b.y + b.h + 8 > q.y)) || freeSpot(ex);
+}
+/* clava acá una ficha de otro lado: si es de este mismo lugar, su chinche; si no, un duplicado */
+function pinHere(o, q){ const b = baseScope(), in_ = S.files.has(b) ? cardsDeep(b).includes(o) : b===INBOX || inside(b, true).has(stackOf(o)); return onSheet() && in_ && (S.files.has(b) || !isArch(o)) ? placeCard(o.id, q.x, q.y) : addCopy(o.id, q.x, q.y); }
+function faltDo(k){
+  const id = $('falp').dataset.id, c = S.cards.get(id), el = cardEl(id); $('falp').remove(); if (!c || !el) return; lastRec = 0;
+  if (k==='no'){ put('c', {...c, nopl:[...(c.nopl || []), bscope()], updated:Date.now()}); render(); toast(`No te lo pregunto más por «${titleOf(c).slice(0, 30)}» en este corcho`, undo); return; }
+  const l = faltList(c), r = rectOf(el), ex = [], ids = l.map(o=>{ const q = nearSpot(r, ex); ex.push({x:q.x, y:q.y, w:BW, h:150}); return pinHere(o, q); }); render(); sfx('pin');
+  ids.forEach(i=>{ const e = document.querySelector(`.bi[data-id="${CSS.escape(i)}"]`); if (e){ e.classList.add('spot'); setTimeout(()=>e.classList.remove('spot'), 2200); } }); toast(l.length===1 ? 'Traje una ficha' : `Traje ${l.length} fichas`, undo);
+}
+document.addEventListener('pointerdown', e=>{ if (e.target.closest?.('.falta, .falp')) return e.stopPropagation(); if (!e.target.closest?.('#desk')) return; $('falp')?.remove(); if ($('board') && !e.button && !e.target.closest('.bi, .btools') && e.target.closest('#bwrap') && HERE?.v==='free'){ FA.hide = HERE; faltSoon(); } }, true);
+document.addEventListener('click', e=>{ const b = e.target.closest?.('.falta'), d = e.target.closest?.('.falp'), nc = e.target.closest?.('[data-nc]'); if (!b && !d) return; e.preventDefault(); e.stopPropagation(); if (nc) return nailMenu(nc); if (b) return faltOpen(b); const k = e.target.closest('[data-fa]'), m = e.target.closest('[data-mc]'); if (k) faltDo(k.dataset.fa); else if (m) open(m.dataset.mc, [m.dataset.mc], true); }, true);
+document.addEventListener('keydown', e=>{ if (e.key==='Escape' && $('falp')){ e.preventDefault(); e.stopPropagation(); $('falp').remove(); } }, true);
+
+/* en el mapa: las que no están clavadas en ningún corcho. Las del tablero están en Principal; las de una pila o un fichero, solo si alguien las acomodó ahí o tienen un duplicado */
+function nailed(){
+  if (LX.cl) return LX.cl; const s = LX.cl = new Set(); S.notes.forEach(n=>{ const sc = n.scope || INBOX; if (n.ref && (sc===INBOX || S.sheets.has(sc) || S.stacks.has(sc) || S.files.has(sc))) s.add(n.ref); });
+  S.cards.forEach(c=>{ if ((!isArch(c) && stackOf(c)===INBOX) || Number.isFinite(c.bx)) s.add(c.id); }); return s;
+}
+const ncList = () => MV.cs.filter(c=>!nailed().has(c.id));
+function mapNail(){
+  $('mnc')?.remove(); if (!$('lmap') || !lxP().nc) return; const n = MV.cs.filter(cardPass).length, d = document.createElement('div'); d.id = 'mnc'; d.className = 'falp mui'; d.setAttribute('role', 'status');
+  d.innerHTML = n ? `<p><b>${plur(n, 'ficha', 'fichas')} sin clavar.</b><br>Todavía no ${n===1 ? 'está' : 'están'} en ningún corcho.</p><footer><button data-nc>${n===1 ? 'Clavarla' : 'Clavarlas'} en…</button></footer>` : '<p><b>Ninguna.</b><br>Todas están en algún corcho.</p>'; $('lmap').append(d);
+}
+function nailMenu(b){
+  const l = MV.cs.filter(cardPass); ctxOpen(lxAt(b), [...corks().filter(c=>c.b===BOARD).map(c=>({icon:vIco('vFree'), label:c.name || 'Principal', run:()=>nailIn(l, c.sc)})), '-', {icon:IC.plus || IC.pin, label:'Un corcho nuevo…', run:()=>askBoardName('Nombre del corcho nuevo', '', b, v=>{ const w = Math.max(3, Math.min(8, Math.ceil(Math.sqrt(l.length*1.4)))); mapToCork({name:v, l, at:new Map(l.map((c, i)=>[c.id, [i % w, Math.floor(i/w)]]))}); }, v=>shTaken(v))}]);
+}
+function nailIn(l, sc){
+  const h = homeOf(sc); lxReset(); lastRec = 0; if (DOCK) lxUndock(); P.view = 'free'; HERE = null; setSheet(h, S.sheets.has(sc) ? sc : null); savePrefs(); const go = () => {
+    const rs = boardEls().map(rectOf), y0 = rs.length ? Math.max(...rs.map(r=>r.y + r.h)) + 50 : 40, w = Math.max(3, Math.min(6, Math.floor($('bwrap').clientWidth/Z()/GX))), ids = [];
+    lastRec = 0; l.forEach((c, i)=>{ const q = {x:40 + (i % w)*GX, y:y0 + Math.floor(i/w)*178}; if (!onSheet() && homeCard(c)===bscope()){ put('c', {...c, bx:q.x, by:q.y, zt:Date.now(), updated:Date.now()}); ids.push(c.id); } else ids.push(pinHere(c, q)); }); lastRec = 0; render(); sfx('pin');
+    toast(`${l.length===1 ? 'Una ficha clavada' : l.length + ' fichas clavadas'}`, undo); const b = $('bwrap'), z = Z(); b.scrollTo({left:0, top:Math.max(0, y0*z - 60)}); ids.slice(0, 30).forEach(i=>{ const e = document.querySelector(`.bi[data-id="${CSS.escape(i)}"]`); e?.classList.add('spot'); setTimeout(()=>e?.classList.remove('spot'), 2200); }); };
+  const to = h===INBOX ? '' : h; if (navHash()!==to){ addEventListener('hashchange', ()=>setTimeout(go, 0), {once:true}); location.hash = to; } else { render(); go(); }
+}
 
 /* ---------- Sincronizar con GitHub (opcional, apagado de entrada) ----------
    La base SQLite sigue siendo la principal. El motor que sube, baja y combina es sync/github.js,
@@ -5626,17 +5791,16 @@ document.addEventListener('keydown', e=>{
   if (DC.app && (e.key==='F5' || (mod && (e.key==='r' || e.key==='R' || e.key==='p' || e.key==='P' || e.key==='u' || e.key==='U' || e.key==='g' || e.key==='G')) || e.key==='F3' || e.key==='F7')){ e.preventDefault(); }
 }, true);
 
-/* recordar dónde estaba la última vez */
-window.addEventListener('hashchange', ()=>{ P.hash = location.hash.slice(1); savePrefs(); });
+/* el último lugar lo recuerda la propia interfaz (P.last); P.hash era lo que guardaban las versiones hasta la 1.16 */
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'hidden') flushNow(); });
 const upTo = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(r, ms))]);
 DC.onUpload = up => ghFile(up, up.size);
 /* la ventana se va enseguida; lo que falte subir sigue unos segundos más, sin que se note */
-DC.onClose(async ()=>{ await upTo(flushNow(), 3000); await ghClose(); });
+DC.onClose(async ()=>{ placeKeep(); await upTo(flushNow(), 3000); await ghClose(); });
 
 async function desktopBoot(){
   setStatus('sync'); histSweep();
-  if (P.hash && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
+  if (P.hash && !P.last && P.start!=='desk' && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
   paintMax();
   /* primero se muestra y después se espera el dibujo: mientras la ventana está oculta el sistema no dibuja nada */
   DC.show().catch(e=>console.warn('ventana', e)).finally(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
@@ -5674,6 +5838,8 @@ document.addEventListener('click', e=>{
 /* arranque */
 applyBg(); CF = P.lx?.cf || '';
 loadLocal();
+/* sin una dirección propia, se abre donde quedó o en el escritorio, según el ajuste */
+if (!location.hash.slice(1)){ const L = P.start==='desk' ? {h:'inicio'} : P.last && P.last.b===BOARD && navOk(P.last) ? P.last : null; if (L?.h!=null){ if (L.b){ setSheet(L.h || INBOX, L.sh || null); lastPan(L); } if (L.h) try{ history.replaceState(null, '', '#' + encodeURIComponent(L.h)); }catch(_){ location.hash = L.h; } } }
 setStatus('');
 render();
 if (P.pad?.open) padToggle(true, false);

@@ -135,6 +135,10 @@ def main(src):
     ), "preferencias", regex=True)
     js = js.replace("/* preferencias (por navegador) */", "/* preferencias (guardadas en la base) */")
 
+    # El último lugar se guarda con los demás ajustes (la ventana lo vuelve a anotar al cerrarse: desktop.js).
+    js = sub(js, r"  try\{ localStorage\.setItem\(LSP, JSON\.stringify\(\{\.\.\.JSON\.parse\(localStorage\.getItem\(LSP\) \|\| '\{\}'\), last:P\.last\}\)\); \}catch\(_\)\{\}[^\n]*\n",
+             "  savePrefs();\n", "último lugar", regex=True)
+
     # Archivos subidos (fotos, y lo que venga): la base local los guarda.
     js = sub(js, r"await window\.claude\?\.use\?\.\('assets'\)\.catch\(\(\)=>null\)", "DC.assets", "subida de archivos", count=0, regex=True)
     js = sub(js, r"'/_blob/' \+ encodeURIComponent\(([^)]+)\)", r"DC.fileUrl(\1)", "dirección de archivo", count=0, regex=True)

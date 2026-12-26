@@ -80,17 +80,16 @@ document.addEventListener('keydown', e=>{
   if (DC.app && (e.key==='F5' || (mod && (e.key==='r' || e.key==='R' || e.key==='p' || e.key==='P' || e.key==='u' || e.key==='U' || e.key==='g' || e.key==='G')) || e.key==='F3' || e.key==='F7')){ e.preventDefault(); }
 }, true);
 
-/* recordar dónde estaba la última vez */
-window.addEventListener('hashchange', ()=>{ P.hash = location.hash.slice(1); savePrefs(); });
+/* el último lugar lo recuerda la propia interfaz (P.last); P.hash era lo que guardaban las versiones hasta la 1.16 */
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState === 'hidden') flushNow(); });
 const upTo = (p, ms) => Promise.race([p, new Promise(r=>setTimeout(r, ms))]);
 DC.onUpload = up => ghFile(up, up.size);
 /* la ventana se va enseguida; lo que falte subir sigue unos segundos más, sin que se note */
-DC.onClose(async ()=>{ await upTo(flushNow(), 3000); await ghClose(); });
+DC.onClose(async ()=>{ placeKeep(); await upTo(flushNow(), 3000); await ghClose(); });
 
 async function desktopBoot(){
   setStatus('sync'); histSweep();
-  if (P.hash && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
+  if (P.hash && !P.last && P.start!=='desk' && !location.hash){ const h = P.hash; if (S.stacks.has(h) || S.files.has(h) || ['ficheros','papelera','etiquetas'].includes(h)){ history.replaceState(null, '', '#' + h); render(); } }
   paintMax();
   /* primero se muestra y después se espera el dibujo: mientras la ventana está oculta el sistema no dibuja nada */
   DC.show().catch(e=>console.warn('ventana', e)).finally(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{
