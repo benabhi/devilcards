@@ -2,7 +2,7 @@
 
 # DevilCards
 
-**[Abrir DevilCards](https://benabhi.github.io/devilcards/)** · [Usar la tuya](#usar-la-tuya) · [Código](https://github.com/benabhi/devilcards/tree/main)
+**[Abrir DevilCards](https://benabhi.github.io/devilcards/)** · **[Descargar para Windows o Linux](https://github.com/benabhi/devilcards/releases/latest)** · [Usar la tuya](#usar-la-tuya) · [Código](https://github.com/benabhi/devilcards/tree/main)
 
 ![Un corcho con fichas, hilos, notas y un cartón](captura.webp)
 
